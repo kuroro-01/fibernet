@@ -1,0 +1,5 @@
+- Nguồn: Free-GIS-Data (Nguyễn Duy Liêm) - chuyển đổi bằng `scripts/prepare_data.py`
+- Phương pháp tọa độ: Tâm hình học của đa giác lớn nhất (bỏ đảo xa), áp dụng bản sửa lỗi mã 31 (Lạng Sơn -> Đồng Tháp)
+- Điều chỉnh so với bản nháp: Chuyển sang `provinces_points.json` do không lấy được tệp điểm trụ sở ban đầu
+- Ngày truy cập: 2026-12-19
+- Quyền riêng tư: Không chứa dữ liệu cá nhân

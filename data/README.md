@@ -1,0 +1,3 @@
+﻿- Nguồn: Free-GIS-Data (Nguyễn Duy Liêm) - chuyển đổi bằng scripts/prepare_data.py
+- Phương pháp tọa độ: Tâm hình học (bỏ đảo xa, sửa mã 31)
+- Ngày truy cập: 2026-12-19
