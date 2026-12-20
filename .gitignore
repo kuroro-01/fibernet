@@ -18,3 +18,5 @@ venv/
 Thumbs.db
 *.tmp
 *.log
+# Kết quả sinh tự động từ benchmark
+outputs/
