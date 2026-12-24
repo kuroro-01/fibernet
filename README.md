@@ -64,7 +64,7 @@ source .venv/bin/activate
 python -m pip install -e ".[dev]"
 ```
 
-Bước này mất khoảng 1 phút, thư mục `.venv` nặng khoảng 540 MB. Giữ nguyên `-e`, vì API đọc dữ liệu ngay trong thư mục dự án.
+Bước này mất khoảng 1 phút, thư mục `.venv` nặng khoảng 540 MB. Giữ nguyên `-e` để mỗi lần sửa mã là có tác dụng ngay, không phải cài lại.
 
 Nếu pip báo không tìm thấy `setup.py` thì Python đang cũ hơn 3.12: xóa thư mục `.venv`, cài bản Python mới rồi làm lại từ bước 2.
 
@@ -80,7 +80,7 @@ Trình duyệt tự mở trang http://127.0.0.1:8501. Muốn tắt, quay lại c
 
 - API chạy ở http://127.0.0.1:8000, trang thử API ở http://127.0.0.1:8000/docs (trang thử này cần Internet). Cả API và trang chỉ mở được trên chính máy đang chạy.
 - Thêm `--no-browser` nếu không muốn trình duyệt tự mở.
-- Bản đồ cần Internet để tải thư viện Leaflet. Mất mạng thì bản đồ trống, các bảng số vẫn đúng.
+- Cài xong thì trang chạy được khi không có Internet, kể cả bản đồ.
 - Nếu lệnh báo cổng 8000 hoặc 8501 đang bận, hãy tắt chương trình đang dùng cổng đó rồi chạy lại.
 
 ### Chạy bằng Docker
@@ -104,18 +104,22 @@ python -m mypy                     # kiểm tra kiểu tĩnh
 python scripts/benchmark_mst.py    # đo Kruskal và Prim, ghi kết quả vào outputs/step4/
 ```
 
-Kết quả ngày 24/12/2026: 345 bài đạt, độ phủ nhánh của lõi 100% (200/200 nhánh), mypy không báo lỗi; như nhau trên Python 3.12 và 3.15. <!-- chờ F -->
+Kết quả ngày 24/12/2026: 453 bài đạt, 2 bài bỏ qua, độ phủ nhánh của lõi 100 % (220/220 nhánh), mypy không báo lỗi; như nhau trên Python 3.12 và 3.15. Hai bài bỏ qua là bài vẽ biểu đồ, cần matplotlib; cài thêm `.[exp]` như dưới đây thì chúng chạy và đạt.
 
 Chạy lại toàn bộ thực nghiệm trong báo cáo:
 
 ```
 python -m pip install -e ".[dev,exp]"
-python scripts/experiments.py         # khoảng 16 phút trên máy 12 lõi, ghi bảng số vào outputs/experiments/
+python scripts/experiments.py         # khoảng 17 phút trên máy 12 lõi, ghi bảng số vào outputs/experiments/
 python scripts/plot_experiments.py    # vẽ bốn biểu đồ từ các bảng đó, ghi vào cùng thư mục
 ```
 
 - Chỉ muốn thử xem lệnh có chạy không: `python scripts/experiments.py --quick`, chưa tới một phút. Bản này lấy ít mẫu hơn nên vài con số khác báo cáo, và nó ghi đè kết quả cũ trong `outputs/experiments/`.
 - Kiểm thử đột biến (sửa sai một chỗ trong lõi rồi xem bài kiểm thử có phát hiện không) là phần E8 của lệnh `experiments.py`, không có lệnh riêng. Phần này cần mutmut và hệ điều hành có `fork`, nên trên Windows nó tự bỏ qua. `--quick` cũng bỏ qua phần này.
+
+Lần chạy dùng trong báo cáo được giữ ở [`docs/thuc-nghiem/`](docs/thuc-nghiem/): `ket-qua.json` là kết quả đầy đủ, 17 tệp CSV là các bảng, bốn tệp PNG là biểu đồ. Lần chạy này bắt đầu lúc 18:49 ngày 24/12/2026 từ commit `bb55b99`, trên máy Apple M4 Pro (12 lõi, RAM 24 GB), macOS 26.7.3, Python 3.15.2.
+
+Muốn đối chiếu, so `ket-qua.json` bạn vừa tạo với tệp này. Phần `results` phải giống hệt khi dùng cùng phiên bản thư viện ghi ở phần `meta`. Phần `timing` là thời gian đo nên đổi theo máy.
 
 ## Chứng minh bằng Lean
 
@@ -149,7 +153,7 @@ scripts/             Mở ứng dụng, chuẩn bị dữ liệu, đo thời gia
                      vẽ biểu đồ (plot_experiments.py), thử các bản Lean viết sai (check_lean.py)
 tests/               Kiểm thử của cả ba lớp
 lean/                Chứng minh hợp–tìm bằng Lean 4
-docs/                Hướng dẫn sử dụng, ảnh và tệp CSV mẫu
+docs/                Hướng dẫn sử dụng, ảnh, tệp CSV mẫu và kết quả thực nghiệm (thuc-nghiem/)
 .github/             CI và mẫu pull request
 ```
 
@@ -182,6 +186,11 @@ Cách chọn điểm, mã SHA-256 và cách tải lại từ OpenStreetMap ghi t
 - Kho Free-GIS-Data không gắn giấy phép chuẩn. README của kho cho dùng công khai miễn phí và yêu cầu trích dẫn. Khi dùng lại, hãy ghi nguồn:
 
 > Nguyễn Duy Liêm. (2025, 10 tháng 7). *Dữ liệu GIS Việt Nam*. GitHub. https://github.com/nguyenduy1133/Free-GIS-Data
+
+**Thư viện vẽ bản đồ Leaflet 1.9.4**, `src/fibernet_ui/leaflet.js` và `leaflet.css`:
+
+- Nguồn: https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/, tải ngày 24/12/2026, giữ nguyên bản gốc.
+- Giấy phép: BSD 2 điều khoản. Toàn văn và mã SHA-256 ở [src/fibernet_ui/LICENSE-leaflet.txt](src/fibernet_ui/LICENSE-leaflet.txt).
 
 ## Nhánh và pull request
 
