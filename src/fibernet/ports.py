@@ -6,7 +6,13 @@ from fibernet.mst import Edge
 
 
 class PortLimitError(ValueError):
-    """Với số cổng đã cho, Kruskal không nối được hết các điểm."""
+    """Với số cổng đã cho, Kruskal không nối được hết các điểm: `points` là hai điểm không tới được nhau."""
+
+    def __init__(self, max_ports: int, apart: int, root: int) -> None:
+        super().__init__(
+            f"Không nối được hết các điểm với {max_ports} cổng mỗi điểm: điểm {apart} không tới được điểm {root}."
+        )
+        self.points = (apart, root)
 
 
 def limited_tree(num_nodes: int, edges: list[Edge], max_ports: int) -> list[Edge]:
@@ -29,5 +35,5 @@ def limited_tree(num_nodes: int, edges: list[Edge], max_ports: int) -> list[Edge
             tree.append(edge)
     if dsu.components > 1:
         apart = next(v for v in range(num_nodes) if not dsu.connected(0, v))
-        raise PortLimitError(f"Không nối được hết các điểm với {max_ports} cổng mỗi điểm: điểm {apart} không tới được điểm 0.")
+        raise PortLimitError(max_ports, apart, 0)
     return tree

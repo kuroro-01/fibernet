@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import json
 import math
-import re
 from pathlib import Path
 from typing import Literal
 
@@ -172,8 +171,7 @@ def _ports_plan(request: PlansRequest, edges: list[Edge]) -> schemas.Plan:
     try:
         links = limited_tree(n, edges, request.max_ports)
     except PortLimitError as error:
-        # shortcut: lõi chỉ nêu số thứ tự điểm trong câu báo lỗi; đọc thẳng thuộc tính khi lõi có.
-        apart, root = (request.points[int(i)].name for i in re.findall(r"điểm (\d+)", str(error)))
+        apart, root = (request.points[i].name for i in error.points)
         return _unbuildable(
             "ports",
             f"Không dựng được: với {request.max_ports} cổng mỗi điểm, cách chọn tuyến từ rẻ đến đắt "

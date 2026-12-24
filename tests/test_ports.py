@@ -28,8 +28,9 @@ def test_one_port_only_connects_two_points() -> None:
 
 
 def test_forbidden_links_can_make_the_limit_impossible() -> None:
-    with pytest.raises(PortLimitError, match="2 cổng"):
+    with pytest.raises(PortLimitError, match="2 cổng mỗi điểm: điểm 3 không tới được điểm 0") as caught:
         limited_tree(4, STAR_CHEAP[:3], 2)
+    assert caught.value.points == (3, 0)
     assert issubclass(PortLimitError, ValueError)
 
 
