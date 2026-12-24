@@ -9,7 +9,8 @@ commit, ngày giờ), `results` (chạy lại phải giống hệt) và `timing`
 
 E1 tổng cây khung đối chứng (N1); E2 bảng phương án (N2); E3 chất lượng F3 (T4, M4); E4 F5 so cận dưới và tối
 ưu; E5 giới hạn cổng; E9 độ nhạy khi cấm tuyến đi ngoài ranh giới tỉnh; E8 kiểm thử đột biến (R3); E6 thời gian
-Kruskal, Prim, và Prim dạng mảng trên đồ thị đầy đủ (T2); E7 điểm nóng và trước/sau (R8).
+Kruskal, Prim, Prim dạng mảng trên đồ thị đầy đủ, và networkx làm cài đặt tham chiếu ở các cỡ lớn nhất (T2);
+E7 điểm nóng và trước/sau (R8). Vẽ biểu đồ từ kết quả: `python scripts/plot_experiments.py`.
 
 Thiếu scipy thì bỏ các cột nghiệm tối ưu; thiếu networkx hoặc mutmut thì bỏ phần cần tới nó. Phần bị bỏ được
 ghi trong `meta.skipped`.
@@ -42,6 +43,7 @@ import time
 from collections import Counter
 from collections.abc import Callable, Iterable
 from contextlib import contextmanager, suppress
+from functools import partial
 from importlib import metadata
 from itertools import pairwise
 from pathlib import Path
@@ -170,6 +172,14 @@ def write_text(path: Path, text: str) -> None:
         with suppress(OSError):  # thư mục cha hỏng thì cũng không có tệp tạm nào để xóa
             temporary.unlink()
         sys.exit(f"Không ghi được {path}: {error}. Kiểm tra quyền ghi hoặc chọn thư mục khác bằng --out.")
+
+
+def check_writable(folder: Path) -> None:
+    """Ghi thử một tệp rồi xóa, để thư mục hỏng được báo ngay chứ không phải sau khi đã chạy hết thực nghiệm."""
+    probe = folder / "ghi-thu"
+    write_text(probe, "")
+    with suppress(OSError):  # còn sót một tệp rỗng cũng không làm hỏng kết quả
+        probe.unlink()
 
 
 def write_csv(path: Path, rows: Rows) -> None:
@@ -830,7 +840,21 @@ def e9_borders(points: list[Province], quick: bool) -> tuple[Rows, dict[str, Any
         for plan, links in plans:
             rows.append({**row_base, "plan": plan, **plan_row(names, center, links, total(tree))})
     pair = tuple(sorted((names.index("Sơn La"), names.index("An Giang"))))
-    info = {"samples_per_link": samples, "links": len(edges), "son_la_an_giang_inside": round(share[pair], 3)}
+    tree = kruskal_mst(n, edges).edges
+    weakest = min(tree, key=lambda e: share[e.u, e.v])
+    # Thử hết các tuyến ngoài cây: thêm đúng một tuyến thì mức tệ nhất thấp nhất là bao nhiêu, tuyến nào đạt.
+    worst = {e: max(map(len, edge_failures(n, [*tree, e], center))) for e in edges if e not in tree}
+    least = min(worst.values())
+    best = [e for e, lost in worst.items() if lost == least]
+    info = {
+        "samples_per_link": samples, "links": len(edges), "son_la_an_giang_inside": round(share[pair], 3),
+        "tree_least_inside_link": f"{names[weakest.u]} – {names[weakest.v]}",
+        "tree_least_inside": round(share[weakest.u, weakest.v], 3),
+        "r1_worst_lost": least, "r1_links_at_worst": len(best),
+        "r1_inside_min": round(min(share[e.u, e.v] for e in best), 3),
+        "r1_inside_max": round(max(share[e.u, e.v] for e in best), 3),
+        "r1_km_min": round4(min(e.weight_km for e in best)), "r1_km_max": longest(best),
+    }
     return rows, info
 
 
@@ -910,20 +934,50 @@ def slope(xs: list[float], ys: list[float]) -> float:
     return round(statistics.linear_regression([math.log(x) for x in xs], [math.log(y) for y in ys]).slope, 3)
 
 
-def e6_timing(quick: bool) -> tuple[Rows, Rows]:
+def networkx_calls(n: int, edges: list[Edge]) -> dict[str, Callable[[], Any]]:
+    """Hai lời gọi networkx trên một đồ thị dựng sẵn, đã kiểm là cho cùng tổng với Kruskal của FiberNet."""
+    import networkx as nx
+
+    graph = nx.Graph()
+    graph.add_weighted_edges_from((e.u, e.v, e.weight_km) for e in edges)
+    calls = {f"networkx {name}": partial(nx.minimum_spanning_tree, graph, algorithm=name)
+             for name in ("kruskal", "prim")}
+    ours = total(kruskal_mst(n, edges).edges)
+    for name, call in calls.items():
+        theirs = math.fsum(w for _, _, w in call().edges(data="weight"))
+        assert theirs == ours, f"{name} cho tổng {theirs}, Kruskal của FiberNet cho {ours}."
+    return calls
+
+
+def e6_timing(quick: bool, skipped: list[str]) -> tuple[Rows, Rows]:
+    """Thời gian Kruskal, Prim (đống nhị phân), Prim (mảng, chỉ trên đồ thị đầy đủ), và networkx làm tham chiếu.
+
+    networkx chỉ đo ở hai cỡ lớn nhất của mỗi loại đồ thị, nên không có độ dốc. Đồ thị networkx được dựng trước:
+    số đo chỉ gồm lời gọi `minimum_spanning_tree` (kể cả việc hàm đó dựng đồ thị kết quả), không gồm việc chuyển
+    danh sách tuyến thành `nx.Graph`. Các bản của FiberNet nhận thẳng danh sách tuyến; Kruskal và Prim (đống nhị
+    phân) còn ghi nhật ký từng bước cho giao diện, networkx thì không.
+    """
     repeats = 3 if quick else 30
-    dense = (20, 40) if quick else (50, 100, 200, 400, 800)
-    sparse = (100, 200) if quick else (250, 500, 1000, 2000, 4000, 8000)
+    dense = (10, 20, 40) if quick else (50, 100, 200, 400, 800)
+    sparse = (50, 100, 200) if quick else (250, 500, 1000, 2000, 4000, 8000)
     cases = [("đầy đủ", n, weight_graph(n, f"e6-{n}")) for n in dense]
     cases += [("thưa m = 4n", n, connected_sparse(n, 4 * n, f"e6s-{n}")) for n in sparse]
     everywhere = (("kruskal", kruskal_mst), ("prim", prim_mst))
     algorithms = {"đầy đủ": (*everywhere, ("prim_dense", prim_dense)), "thưa m = 4n": everywhere}
+    reference: dict[tuple[str, int], dict[str, Callable[[], Any]]] = {}
+    if have("networkx"):
+        reference = {(kind, n): networkx_calls(n, edges) for kind, n, edges in cases
+                     if n in (dense if kind == "đầy đủ" else sparse)[-2:]}
+    else:
+        skipped.append("E6: networkx làm cài đặt tham chiếu (thiếu networkx)")
     samples: dict[tuple[str, int, str], list[float]] = {}
     # Xen kẽ mọi cấu hình trong mỗi vòng, để tải máy thay đổi chia đều cho các cấu hình.
     for _ in range(repeats):
         for kind, n, edges in cases:
             for name, algorithm in algorithms[kind]:
                 samples.setdefault((kind, n, name), []).append(once_ms(lambda: algorithm(n, edges)))
+            for name, call in reference.get((kind, n), {}).items():
+                samples.setdefault((kind, n, name), []).append(once_ms(call))
     sizes = {(kind, n): len(edges) for kind, n, edges in cases}
     rows = [{"graph": kind, "n": n, "m": sizes[kind, n], "algorithm": name, **spread(values)}
             for (kind, n, name), values in samples.items()]
@@ -1088,6 +1142,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--out", type=Path, default=ROOT / "outputs/experiments", help="thư mục kết quả")
     options = parser.parse_args(argv)
     quick: bool = options.quick
+    check_writable(options.out)
 
     started = time.perf_counter()
     skipped: list[str] = []
@@ -1118,7 +1173,7 @@ def main(argv: list[str] | None = None) -> None:
 
     note("E6, E7: đo thời gian")
     meta["load_before_timing"] = load_average()
-    timing["e6_runs"], timing["e6_slopes"] = e6_timing(quick)
+    timing["e6_runs"], timing["e6_slopes"] = e6_timing(quick, skipped)
     timing["e7_profile"], timing["e7_bridges"], timing["e7_union_find"] = e7_before_after(points, quick)
     meta["load_after_timing"] = load_average()
     meta["total_seconds"] = round(time.perf_counter() - started, 1)
