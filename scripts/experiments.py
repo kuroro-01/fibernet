@@ -77,7 +77,7 @@ MUTATION_TESTS = (
     "tests/test_core_errors.py",
     "tests/test_core_scripts.py",
 )
-# Đột biến sống sót ở resilience.py và dsu.py đã xem tay: lý do nó không đổi kết quả (mutmut 3.10.0).
+# Đột biến sống sót đã xem tay: lý do nó không đổi kết quả (mutmut 3.10.0).
 EQUIVALENT = {
     "resilience._check_input#1": "giá trị mặc định của center không nơi gọi nào dùng",
     "resilience.edge_failures#14": "tin chỉ được xét dấu âm, -2 cũng như -1",
@@ -122,6 +122,9 @@ EQUIVALENT = {
     "resilience.add_backup_edges#72": "mặt nạ chỉ khác ở các bit không điểm nào dùng",
     "resilience.add_backup_edges#73": "mặt nạ chỉ khác ở các bit không điểm nào dùng",
     "dsu.DisjointSetUnion.union#9": "chỉ đổi gốc được chọn khi hai tập bằng cỡ; hợp đồng không quy định",
+    "mst.kruskal_mst#29": "còn một cụm khi và chỉ khi đã đủ n - 1 cạnh, nên hai điều kiện dừng là một",
+    "mst.kruskal_mst#33": "điều kiện còn một cụm đã đủ để dừng",
+    "mst.prim_mst#94": "hai đầu của tuyến được chọn luôn khác nhau",
 }
 
 Rows = list[dict[str, Any]]
@@ -887,7 +890,7 @@ def e8_mutation(skipped: list[str]) -> tuple[Rows, Rows]:
                          "survived": seen["survived"], "other": len(own) - detected - seen["survived"],
                          "detected_pct": round(100 * detected / max(1, len(own)), 1)})
     for key, status in sorted(statuses.items()):
-        if status == "survived" and key.split(".")[0] in ("resilience", "dsu"):
+        if status == "survived":
             survivors.append({"mutant": key, "verdict": "tương đương" if key in EQUIVALENT else "chưa xem",
                               "reason": EQUIVALENT.get(key, "")})
     return rows, survivors

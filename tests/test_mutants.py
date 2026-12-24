@@ -1,4 +1,4 @@
-"""Các bài thêm sau khi xem đột biến sống sót của resilience.py và dsu.py (R3, `scripts/experiments.py`).
+"""Các bài thêm sau khi xem đột biến sống sót của lõi (R3, `scripts/experiments.py`).
 
 Mỗi bài nhắm vào một chỗ mà trước đó đổi mã không làm bài nào hỏng.
 """
@@ -11,7 +11,16 @@ import re
 import pytest
 
 from fibernet.dsu import DisjointSetUnion
-from fibernet.mst import Edge, kruskal_mst
+from fibernet.geo import Province, haversine_km
+from fibernet.mst import (
+    Edge,
+    MstResult,
+    StepLog,
+    build_complete_graph_edges,
+    kruskal_mst,
+    prim_mst,
+)
+from fibernet.ports import PortLimitError, limited_tree
 from fibernet.resilience import (
     NoBackupError,
     _leximin_greedy,
@@ -171,3 +180,67 @@ def test_backup_links_judge_the_tree_edge_of_point_zero_too() -> None:
     tree = kruskal_mst(n, edges).edges
     assert center == 1
     assert [(e.u, e.v) for e in add_backup_edges(n, edges, tree, r, center)] == [(5, 9), (0, 1)]
+
+
+# --- Nhật ký từng bước của mst.py: giao diện và API dùng nó để chạy từng bước -------------------------------------
+# Đồ thị 5 đỉnh, tính tay. Đỉnh 4 cố ý không có tên, nên nhật ký phải ghi số thứ tự.
+
+STEP_EDGES = [Edge(1, 4, 8.0), Edge(0, 4, 7.0), Edge(1, 3, 6.0), Edge(0, 3, 5.0),
+              Edge(2, 3, 4.0), Edge(0, 2, 3.0), Edge(1, 2, 2.0), Edge(0, 1, 1.0)]
+STEP_POINTS = [Province(name, name, 21.0, 105.0 + i, "thử") for i, name in enumerate("ABCD")]
+
+
+def test_kruskal_step_log_by_hand() -> None:
+    accepted = [Edge(0, 1, 1.0), Edge(1, 2, 2.0), Edge(2, 3, 4.0), Edge(0, 4, 7.0)]
+    assert kruskal_mst(5, STEP_EDGES, STEP_POINTS) == MstResult("kruskal", 5, accepted, 14.0, [
+        StepLog(1, "kruskal", "accept", 0, 1, 1.0, 1, 1.0, "Chọn cạnh (0:A - 1:B), còn 4 cụm."),
+        StepLog(2, "kruskal", "accept", 1, 2, 2.0, 2, 3.0, "Chọn cạnh (1:B - 2:C), còn 3 cụm."),
+        StepLog(3, "kruskal", "skip_cycle", 0, 2, 3.0, 2, 3.0, "Bỏ cạnh (0:A - 2:C) vì tạo chu trình."),
+        StepLog(4, "kruskal", "accept", 2, 3, 4.0, 3, 7.0, "Chọn cạnh (2:C - 3:D), còn 2 cụm."),
+        StepLog(5, "kruskal", "skip_cycle", 0, 3, 5.0, 3, 7.0, "Bỏ cạnh (0:A - 3:D) vì tạo chu trình."),
+        StepLog(6, "kruskal", "skip_cycle", 1, 3, 6.0, 3, 7.0, "Bỏ cạnh (1:B - 3:D) vì tạo chu trình."),
+        StepLog(7, "kruskal", "accept", 0, 4, 7.0, 4, 14.0, "Chọn cạnh (0:A - 4), còn 1 cụm."),
+        StepLog(8, "kruskal", "stop_early", 1, 4, 8.0, 4, 14.0,
+                "Đã đủ n-1 cạnh (1 thành phần liên thông), dừng sớm."),
+    ], comparisons=7, skipped_edges=3)
+
+
+def test_prim_step_log_by_hand() -> None:
+    accepted = [Edge(0, 1, 1.0), Edge(1, 2, 2.0), Edge(2, 3, 4.0), Edge(0, 4, 7.0)]
+    assert prim_mst(5, STEP_EDGES, 0, STEP_POINTS) == MstResult("prim", 5, accepted, 14.0, [
+        StepLog(1, "prim", "accept", 0, 1, 1.0, 1, 1.0, "Thêm đỉnh 1:B qua cạnh (0:A - 1:B)."),
+        StepLog(2, "prim", "accept", 1, 2, 2.0, 2, 3.0, "Thêm đỉnh 2:C qua cạnh (1:B - 2:C)."),
+        StepLog(3, "prim", "skip_visited", 0, 2, 3.0, 2, 3.0, "Bỏ cạnh (0:A -> 2:C) vì đỉnh đích đã thuộc cây."),
+        StepLog(4, "prim", "accept", 2, 3, 4.0, 3, 7.0, "Thêm đỉnh 3:D qua cạnh (2:C - 3:D)."),
+        StepLog(5, "prim", "skip_visited", 0, 3, 5.0, 3, 7.0, "Bỏ cạnh (0:A -> 3:D) vì đỉnh đích đã thuộc cây."),
+        StepLog(6, "prim", "skip_visited", 1, 3, 6.0, 3, 7.0, "Bỏ cạnh (1:B -> 3:D) vì đỉnh đích đã thuộc cây."),
+        StepLog(7, "prim", "accept", 0, 4, 7.0, 4, 14.0, "Thêm đỉnh 4 qua cạnh (0:A - 4)."),
+    ], comparisons=7, skipped_edges=3)
+
+
+def test_spanning_tree_error_messages() -> None:
+    for algorithm in (kruskal_mst, prim_mst):
+        with pytest.raises(ValueError, match=exact("num_nodes phải > 0")):
+            algorithm(0, [])
+    with pytest.raises(IndexError, match=exact("Đỉnh xuất phát 5 nằm ngoài [0, 4]")):
+        prim_mst(5, STEP_EDGES, 5)
+    with pytest.raises(ValueError, match=exact("Đồ thị không liên thông, không tồn tại cây khung bao trùm.")):
+        prim_mst(3, [Edge(0, 1, 1.0)])
+    with pytest.raises(ValueError, match=exact("Hệ số địa hình k phải >= 1.0")):
+        build_complete_graph_edges(STEP_POINTS, 0.9)
+
+
+def test_complete_graph_uses_plain_distance_by_default() -> None:
+    first, second = STEP_POINTS[:2]
+    assert build_complete_graph_edges([first, second]) == [Edge(0, 1, haversine_km(first, second))]
+
+
+def test_port_limit_error_messages() -> None:
+    with pytest.raises(ValueError, match=exact("Số điểm phải từ 1 trở lên.")):
+        limited_tree(0, [], 2)
+    with pytest.raises(ValueError, match=exact("Số cổng mỗi điểm phải từ 1 trở lên.")):
+        limited_tree(3, [], 0)
+    message = "Không nối được hết các điểm với 2 cổng mỗi điểm: điểm 1 không tới được điểm 0."
+    with pytest.raises(PortLimitError, match=exact(message)) as caught:  # điểm 0 đứng riêng, 1 và 2 nối nhau
+        limited_tree(3, [Edge(1, 2, 1.0)], 2)
+    assert caught.value.points == (1, 0)
