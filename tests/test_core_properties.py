@@ -358,7 +358,7 @@ def test_4_10_reduction_from_hamiltonian_cycle(n: int, data: st.DataObject) -> N
 
 @settings(max_examples=150, deadline=None)
 @given(graphs(min_n=2, max_n=6), st.integers(0, 3), st.data())
-def test_4_11_floor_is_a_lower_bound(graph: tuple[int, list[Edge]], r: int, data: st.DataObject) -> None:
+def test_4_12_floor_is_a_lower_bound(graph: tuple[int, list[Edge]], r: int, data: st.DataObject) -> None:
     n, edges = graph
     center = data.draw(st.integers(0, n - 1))
     tree = kruskal_mst(n, edges).edges
@@ -368,7 +368,7 @@ def test_4_11_floor_is_a_lower_bound(graph: tuple[int, list[Edge]], r: int, data
 
 
 @given(graphs(min_n=2), st.integers(0, 6), st.data())
-def test_4_11_floor_matches_leaf_count(graph: tuple[int, list[Edge]], r: int, data: st.DataObject) -> None:
+def test_4_12_floor_matches_leaf_count(graph: tuple[int, list[Edge]], r: int, data: st.DataObject) -> None:
     n, edges = graph
     center = data.draw(st.integers(0, n - 1))
     tree = kruskal_mst(n, edges).edges
@@ -385,7 +385,7 @@ def test_4_11_floor_matches_leaf_count(graph: tuple[int, list[Edge]], r: int, da
 
 
 @given(point_graphs(min_n=1), st.integers(2, 5))
-def test_4_12_port_limit_on_complete_graph_always_gives_a_tree(graph: tuple[int, list[Edge]], ports: int) -> None:
+def test_4_13_port_limit_on_complete_graph_always_gives_a_tree(graph: tuple[int, list[Edge]], ports: int) -> None:
     n, edges = graph
     tree = limited_tree(n, edges, ports)
     built = nx_graph(n, tree)
@@ -396,7 +396,7 @@ def test_4_12_port_limit_on_complete_graph_always_gives_a_tree(graph: tuple[int,
 @settings(max_examples=60, deadline=None)
 @given(link_sets(min_n=2))
 @example((4, {(0, 1), (0, 2), (0, 3)}))  # hình sao: cây bậc 3 chỉ tốn n - 1 nhưng không có đường Hamilton
-def test_4_12_reduction_from_hamiltonian_path(case: tuple[int, set[tuple[int, int]]]) -> None:
+def test_4_13_reduction_from_hamiltonian_path(case: tuple[int, set[tuple[int, int]]]) -> None:
     """Giá 1 cho cạnh của đồ thị cho trước, giá 2 cho cặp còn lại: cây bậc ≤ 2 rẻ nhất = n - 1 ⇔ có đường Hamilton."""
     n, links = case
     priced = [Edge(u, v, 1.0 if (u, v) in links else 2.0) for u, v in combinations(range(n), 2)]
@@ -406,7 +406,7 @@ def test_4_12_reduction_from_hamiltonian_path(case: tuple[int, set[tuple[int, in
 @settings(max_examples=60, deadline=None)
 @given(link_sets(min_n=3), st.integers(0, 2))
 @example((4, {(0, 1), (1, 2), (2, 3)}), 1)  # đường thẳng: có đường Hamilton nhưng không có chu trình
-def test_4_12_reduction_from_hamiltonian_cycle_to_path(case: tuple[int, set[tuple[int, int]]], v: int) -> None:
+def test_4_13_reduction_from_hamiltonian_cycle_to_path(case: tuple[int, set[tuple[int, int]]], v: int) -> None:
     """Thêm v' kề mọi láng giềng của v, s chỉ kề v, t chỉ kề v': có chu trình Hamilton ⇔ đồ thị mới có đường Hamilton."""
     n, links = case
     graph = plain_graph(n, links)
@@ -416,7 +416,7 @@ def test_4_12_reduction_from_hamiltonian_cycle_to_path(case: tuple[int, set[tupl
 
 
 @given(st.integers(3, 8), st.data())
-def test_4_13_one_unread_weight_can_spoil_any_answer(n: int, data: st.DataObject) -> None:
+def test_4_14_one_unread_weight_can_spoil_any_answer(n: int, data: st.DataObject) -> None:
     """Đổi trọng số của bất kỳ một tuyến nào cũng có thể làm cây đang đúng thành sai, nên thuật toán phải đọc đủ."""
     edges = [Edge(u, v, float(data.draw(st.integers(1, 9)))) for u, v in combinations(range(n), 2)]
     answer = prim_dense(n, edges)
@@ -477,7 +477,7 @@ def test_lean_kruskal_forest_even_when_links_leave_parts_apart(
 
 @given(graphs(min_n=2), st.data())
 @settings(max_examples=300, deadline=None)
-def test_f5_more_links_never_make_the_worst_loss_bigger(graph: tuple[int, list[Edge]], data: st.DataObject) -> None:
+def test_4_11_more_links_never_make_f5_worse(graph: tuple[int, list[Edge]], data: st.DataObject) -> None:
     """Tăng r thì thiệt hại lớn nhất không tăng; thiệt hại giữ nguyên thì phần thêm không dài hơn."""
     n, edges = graph
     center = data.draw(st.integers(0, n - 1))
