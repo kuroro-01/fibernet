@@ -131,6 +131,18 @@ function drawBackdrop(map, provinces, islands, names) {
     });
   }
 
+  // Cho trình đọc màn hình: khung bản đồ là một trang riêng nên phải tự khai báo tiếng Việt và có tên;
+  // phím Tab dừng ở từng tuyến mà Leaflet không đặt tên cho tuyến.
+  document.documentElement.lang = 'vi';
+  if (window.frameElement) window.frameElement.title = 'Bản đồ mạng cáp';
+  map.on('layeradd', ({layer}) => {
+    const tooltip = layer instanceof L.Path && layer.getTooltip();
+    if (!tooltip) return;
+    const label = new DOMParser().parseFromString(tooltip.getContent(), 'text/html').body.textContent.trim();
+    layer.getElement().setAttribute('role', 'img');
+    layer.getElement().setAttribute('aria-label', label);
+  });
+
   map.on('zoomend', arrange);
   arrange();
 }

@@ -123,6 +123,11 @@ def test_network_shows_the_numbers_of_the_api(page: AppTest) -> None:
     assert drawn(page, maps.SOLID) == 34
 
 
+def test_page_is_declared_vietnamese(page: AppTest) -> None:
+    (script,) = [html.proto for html in page.get("html") if "<script>" in html.proto.body]
+    assert "documentElement.lang = 'vi'" in script.body and script.unsafe_allow_javascript
+
+
 def test_map_has_its_own_labels_and_no_outside_tiles(page: AppTest) -> None:
     args = map_args(page)
     base = args["script"]

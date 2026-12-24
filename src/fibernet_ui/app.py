@@ -39,6 +39,7 @@ SIDE_BY_SIDE = [2, 3]
 # và thấp lại (chiều cao này phải khớp với chiều cao đặt bên trong khung bản đồ, ở maps.py).
 STYLE = """<style>
   [data-testid="stMainBlockContainer"] { padding: 2rem 3rem 1rem; }
+  [data-testid="stCaptionContainer"] { opacity: 0.85; }
   @media (max-width: 640px) {
     [data-testid="stMainBlockContainer"] { padding: 3rem 1rem 1rem; }
     [data-testid="stMainBlockContainer"] h1 { font-size: 1.6rem; }
@@ -491,6 +492,9 @@ def main() -> None:
     except api.Unavailable:
         show_unavailable()
     st.session_state["drawn"] = st.session_state["drawing"]
+    # Streamlit khai báo trang là tiếng Anh nên trình đọc màn hình đọc sai giọng.
+    # Thẻ này chiếm một hàng trống, nên để cuối.
+    st.html("<script>document.documentElement.lang = 'vi'</script>", unsafe_allow_javascript=True)
 
 
 if __name__ == "__main__":
