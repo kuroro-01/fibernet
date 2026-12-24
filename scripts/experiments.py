@@ -1190,4 +1190,6 @@ def main(argv: list[str] | None = None) -> None:
 
 
 if __name__ == "__main__":
+    for stream in (sys.stdout, sys.stderr):  # Windows, trước Python 3.15: xem run_app.py
+        stream.reconfigure(encoding="utf-8")
     main()

@@ -105,6 +105,8 @@ def validate(points):
 
 
 if __name__ == "__main__":
+    for stream in (sys.stdout, sys.stderr):  # Windows, trước Python 3.15: xem run_app.py
+        stream.reconfigure(encoding="utf-8")
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     try:

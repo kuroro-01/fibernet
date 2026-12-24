@@ -124,6 +124,8 @@ def main(arguments: list[str], raw: Path = RAW) -> None:
 
 
 if __name__ == "__main__":
+    for stream in (sys.stdout, sys.stderr):  # Windows, trước Python 3.15: xem run_app.py
+        stream.reconfigure(encoding="utf-8")
     if sys.argv[1:] not in ([], ["--download"]):
         sys.exit(__doc__)
     try:
