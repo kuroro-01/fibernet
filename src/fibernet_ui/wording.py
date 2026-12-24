@@ -33,6 +33,18 @@ def plain(text: str) -> str:
     return re.sub(r"([\\`*_\[\]<>~$:#!|&+-])", r"\\\1", " ".join(text.split()))
 
 
+def tree_change(total: float, tree_total: float, unit: str) -> str:
+    """Phần tăng thêm so với cây khung, theo đơn vị và phần trăm."""
+    more = total - tree_total
+    if not round(more, 2):
+        return "0"
+    amount = f"+{number(more)}" + (" km" if unit == "km" else "")
+    if not tree_total:
+        return amount
+    percent = f"{100 * more / tree_total:.1f}".replace(".", ",")
+    return f"{amount} (+{percent} %)"
+
+
 def joined(steps: Sequence[Step], start: int | None) -> set[int]:
     """Các điểm đã nằm trong mạng sau những bước này; Prim có sẵn điểm xuất phát."""
     inside = {end for step in steps if step["action"] == "accept" for end in (step["u"], step["v"])}
