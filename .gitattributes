@@ -1,2 +1,4 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# Giữ nguyên từng byte để khớp SHA-256 ghi trong data/README.md, kể cả khi lấy mã về trên Windows
+data/raw/osm_seats.json -text

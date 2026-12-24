@@ -451,7 +451,11 @@ def show_problems(problems: Sequence[tuple[str, str]]) -> None:
 def show_unavailable() -> None:
     st.error(f"Không kết nối được với phần tính toán của FiberNet ở địa chỉ {api.URL}.")
     st.markdown("Mở một cửa sổ dòng lệnh ở thư mục dự án, chạy lệnh dưới đây rồi bấm **Thử lại**.")
-    st.code(f"python -m uvicorn fibernet_api.main:app --port {httpx.URL(api.URL).port or 8000}", language="bash")
+    try:
+        port = httpx.URL(api.URL).port or 8000
+    except httpx.InvalidURL:  # FIBERNET_API_URL viết sai
+        port = 8000
+    st.code(f"python -m uvicorn fibernet_api.main:app --port {port}", language="bash")
     st.button("Thử lại")
 
 

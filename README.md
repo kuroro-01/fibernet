@@ -42,6 +42,8 @@ git clone https://github.com/kuroro-01/fibernet.git
 cd fibernet
 ```
 
+Có bản nén rồi thì không cần Git: giải nén, mở cửa sổ lệnh ở thư mục `fibernet` vừa có và làm tiếp từ bước 2.
+
 **2. Tạo môi trường ảo và bật nó lên**
 
 Windows (PowerShell):

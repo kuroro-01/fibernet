@@ -1,10 +1,11 @@
 """Chuẩn bị dữ liệu 34 tỉnh cho FiberNet.
 
-Dùng được với một trong hai tệp của kho Free-GIS-Data (Nguyễn Duy Liêm):
-  - Provincial_capitals.geojson : điểm trụ sở tỉnh (nên dùng)
-  - Provinces.geojson           : ranh giới tỉnh (dự phòng, lấy tâm hình học)
+Nhận một trong hai tệp:
+  - data/raw/Provincial_capitals.geojson : trụ sở cấp tỉnh từ OpenStreetMap, do make_capitals.py tạo (đang dùng)
+  - Provinces.geojson của Free-GIS-Data  : ranh giới tỉnh (dự phòng, lấy tâm hình học)
 
-Chạy:  python prepare_data.py  <tệp vào>  data/provinces_points.json
+Chạy ở gốc dự án:
+  python scripts/prepare_data.py data/raw/Provincial_capitals.geojson data/processed/provinces_points.json
 Chỉ dùng thư viện chuẩn của Python.
 """
 import json
@@ -114,7 +115,7 @@ if __name__ == "__main__":
     except DataError as e:
         sys.exit(f"LỖI DỮ LIỆU: {e}")
     except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError) as e:
-        sys.exit(f"Không đọc được {sys.argv[1]}: {e!r}. Cần một trong hai tệp GeoJSON của kho Free-GIS-Data.")
+        sys.exit(f"Không đọc được {sys.argv[1]}: {e!r}. Cần Provincial_capitals.geojson (make_capitals.py tạo) hoặc Provinces.geojson của Free-GIS-Data.")
     target = Path(sys.argv[2])
     temporary = target.with_name(target.name + ".tmp")
     try:  # ghi ra tệp tạm rồi đổi tên, để lỗi giữa chừng không làm hỏng bộ điểm đang có
