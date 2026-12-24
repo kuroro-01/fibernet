@@ -4,6 +4,7 @@ Cùng tệp này kiểm `scripts/plot_experiments.py`, script vẽ biểu đồ 
 """
 from __future__ import annotations
 
+import heapq
 import importlib.util
 import json
 import sys
@@ -15,8 +16,9 @@ import pytest
 from hypothesis import given
 from test_core_properties import graphs, union_sequences
 
+from fibernet import mst
 from fibernet.dsu import DisjointSetUnion
-from fibernet.mst import Edge
+from fibernet.mst import Edge, prim_mst
 
 SCRIPTS = Path(__file__).parents[1] / "scripts"
 CHARTS = ("f-danh-doi", "f-ty-so-f3", "f-thoi-gian", "f-low-link")
@@ -179,6 +181,16 @@ def test_plain_and_compressed_union_find_agree(
         assert plain.components == current.components
     assert all(plain.connected(x, y) == current.connected(x, y) for x, y in combinations(range(n), 2))
     assert script.kruskal_with(script.PlainUnionFind, *graph) == script.kruskal_with(DisjointSetUnion, *graph)
+
+
+@given(graphs())
+def test_prim_baselines_choose_the_links_of_prim(script: Any, graph: tuple[int, list[Edge]]) -> None:
+    """Các bản Prim đem đo trước và sau ở E7 phải chọn đúng các tuyến của `prim_mst`, kể cả khi trọng số bằng nhau."""
+    n, edges = graph
+    expected = prim_mst(n, edges).edges
+    assert script.prim_with(script.WAITING_LIST, n, edges) == expected
+    assert script.prim_quiet(n, edges, matrix=True) == script.prim_quiet(n, edges, matrix=False) == expected
+    assert mst.heapq is heapq  # đo xong phải trả lại đống thật
 
 
 def test_solvers_on_the_smallest_inputs() -> None:

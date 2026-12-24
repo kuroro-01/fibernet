@@ -28,6 +28,7 @@ import argparse
 import cProfile
 import csv
 import gc
+import heapq
 import importlib.util
 import io
 import json
@@ -49,6 +50,7 @@ from functools import partial
 from importlib import metadata
 from itertools import pairwise
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -1060,6 +1062,60 @@ def kruskal_with(kind: type[DisjointSetUnion], n: int, edges: list[Edge]) -> lis
         mst.DisjointSetUnion = original  # type: ignore[misc]
 
 
+def scan_pop(waiting: list[Any]) -> Any:
+    """Lấy phần tử nhỏ nhất bằng cách quét hết danh sách chờ."""
+    best = min(range(len(waiting)), key=waiting.__getitem__)
+    waiting[best], waiting[-1] = waiting[-1], waiting[best]
+    return waiting.pop()
+
+
+# Bản cơ sở để đo: danh sách chờ không giữ thứ tự, thay cho mô-đun heapq trong `prim_mst`.
+WAITING_LIST = SimpleNamespace(heappush=list.append, heappop=scan_pop)
+
+
+def prim_with(queue: Any, n: int, edges: list[Edge]) -> list[Edge]:
+    """Chính `prim_mst`, chỉ đổi cấu trúc dữ liệu giữ các tuyến đang chờ."""
+    original = mst.heapq
+    mst.heapq = queue
+    try:
+        return prim_mst(n, edges).edges
+    finally:
+        mst.heapq = original
+
+
+def scan_row(row: list[Edge | None]) -> list[Edge]:
+    """Láng giềng của một đỉnh, tìm bằng cách xem đủ n ô trong hàng của nó ở ma trận kề."""
+    return [link for link in row if link is not None]
+
+
+def prim_quiet(n: int, edges: list[Edge], matrix: bool) -> list[Edge]:
+    """Prim với đống nhị phân nhưng không ghi nhật ký, để đo riêng cách tìm láng giềng.
+
+    Bản cơ sở (`matrix`) quét cả hàng của ma trận kề n × n, bản sau dùng danh sách kề như `prim_mst`; phần còn lại
+    là cùng một đoạn mã. Dành cho đồ thị liên thông, mỗi cặp đỉnh có nhiều nhất một tuyến.
+    """
+    rows: list[list[Any]] = [[None] * n if matrix else [] for _ in range(n)]
+    for e in edges:
+        if matrix:
+            rows[e.u][e.v] = rows[e.v][e.u] = e
+        else:
+            rows[e.u].append(e)
+            rows[e.v].append(e)
+    v, visited = 0, [True] + [False] * (n - 1)
+    queue: list[tuple[float, int, int, int]] = []
+    tree: list[Edge] = []
+    while len(tree) < n - 1:
+        for link in scan_row(rows[v]) if matrix else rows[v]:
+            other = link.u + link.v - v
+            if not visited[other]:
+                heapq.heappush(queue, (link.weight_km, link.u, link.v, other))
+        while visited[v]:
+            weight, a, b, v = heapq.heappop(queue)
+        visited[v] = True
+        tree.append(Edge(a, b, weight))
+    return tree
+
+
 def e7_before_after(points: list[Province], quick: bool) -> tuple[Rows, Rows, Rows]:
     repeats = 3 if quick else 30
     big = 60 if quick else 200
@@ -1073,6 +1129,17 @@ def e7_before_after(points: list[Province], quick: bool) -> tuple[Rows, Rows, Ro
     dense = weight_graph(large, "e7-k")
     profiles += profile_top(lambda: kruskal_mst(large, dense), f"Kruskal, đồ thị đầy đủ n = {large}")
     profiles += profile_top(lambda: prim_mst(large, dense), f"Prim (đống nhị phân), đồ thị đầy đủ n = {large}")
+    # Ba bản cơ sở còn lại của vòng tối ưu, trên đúng các đồ thị đem đo trước và sau ở dưới.
+    sparse_n = 200 if quick else 8000
+    sparse_edges = connected_sparse(sparse_n, 4 * sparse_n, "e7-d")
+    middle = 100 if quick else 1000
+    middle_edges = connected_sparse(middle, 4 * middle, "e7-m")
+    profiles += profile_top(lambda: kruskal_with(PlainUnionFind, sparse_n, sparse_edges),
+                            f"Kruskal với hợp–tìm thường, đồ thị thưa n = {sparse_n}")
+    profiles += profile_top(lambda: prim_with(WAITING_LIST, big, edges),
+                            f"Prim quét danh sách chờ, đồ thị đầy đủ n = {big}")
+    profiles += profile_top(lambda: prim_quiet(middle, middle_edges, matrix=True),
+                            f"Prim quét ma trận kề, đồ thị thưa n = {middle}")
 
     bridges: Rows = []
     provinces = build_complete_graph_edges(points)
@@ -1109,13 +1176,18 @@ def e7_before_after(points: list[Province], quick: bool) -> tuple[Rows, Rows, Ro
         ("Kruskal, thưa n = 8000, m = 32000" if not quick else "Kruskal, thưa n = 200", 200 if quick else 8000,
          None),  # type: ignore[list-item]
     ]
-    sparse_n = 200 if quick else 8000
-    sparse_edges = connected_sparse(sparse_n, 4 * sparse_n, "e7-d")
     workloads[2] = (workloads[2][0], sparse_n, lambda kind: kruskal_with(kind, sparse_n, sparse_edges))
     for name, n, work in workloads:
         assert work(PlainUnionFind) == work(DisjointSetUnion), "Hai bản hợp–tìm cho kết quả khác nhau."
         unions.append(compared(name, n, lambda: work(PlainUnionFind), lambda: work(DisjointSetUnion)))
-    # Cùng bảng với hợp–tìm: "plain" là bản đống nhị phân, "current" là bản mảng khoảng cách.
+    # Ba cặp Prim cùng bảng với hợp–tìm: "plain" là bản trước, "current" là bản sau.
+    assert prim_with(WAITING_LIST, big, edges) == prim_mst(big, edges).edges, "Hai cách giữ tuyến chờ khác nhau."
+    unions.append(compared(f"Prim, đầy đủ n = {big}: quét danh sách chờ → đống nhị phân", big,
+                           lambda: prim_with(WAITING_LIST, big, edges), lambda: prim_mst(big, edges)))
+    by_matrix, by_lists = (partial(prim_quiet, middle, middle_edges, matrix=matrix) for matrix in (True, False))
+    assert by_matrix() == by_lists() == prim_mst(middle, middle_edges).edges, "Hai cách tìm láng giềng khác nhau."
+    unions.append(compared(f"Prim không nhật ký, thưa n = {middle}, m = {4 * middle}: quét ma trận kề → danh sách kề",
+                           middle, by_matrix, by_lists))
     assert total(prim_mst(large, dense).edges) == total(prim_dense(large, dense)), "Hai bản Prim cho tổng khác nhau."
     unions.append(compared(f"Prim trên đồ thị đầy đủ n = {large}: đống nhị phân → mảng khoảng cách", large,
                            lambda: prim_mst(large, dense), lambda: prim_dense(large, dense)))
