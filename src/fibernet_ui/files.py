@@ -74,11 +74,9 @@ def read_points(data: bytes) -> tuple[list[Any], list[int]]:
         raise FileProblem((f"{place}, dòng {first}", advice))
 
     width = len(columns)
+    advice = "Số thập phân viết bằng dấu chấm (21.03); tên có dấu phẩy đặt trong ngoặc kép."
     too_wide = [
-        (
-            f"{place}, dòng {line}",
-            f"Có {len(cells)} ô, nhiều hơn {width} cột ở dòng đầu. Tên có dấu phẩy phải đặt trong ngoặc kép.",
-        )
+        (f"{place}, dòng {line}", f"Có {len(cells)} ô, nhiều hơn {width} cột ở dòng đầu. {advice}")
         for line, cells in body
         if any(cells[width:])
     ]

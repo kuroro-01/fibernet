@@ -51,6 +51,11 @@ CROSS = (
 )
 
 
+def _ring(color: str) -> str:
+    """Vòng quanh một điểm, vẽ chồng lên ký hiệu của điểm đó."""
+    return f'<circle r="8.5" stroke="{color}" stroke-width="2.5"/>'
+
+
 def _bundled(name: str) -> str:
     """Nội dung một tệp đi kèm mã nguồn."""
     try:
@@ -177,10 +182,13 @@ def step_layer(
         if step["action"] == "accept":
             _draw(layer, points, step, unit, USED)
     now = steps[-1]
+    shapes = dict.fromkeys(set(range(len(points))) - joined(steps, start), HOLLOW)
     if now["action"] != "stop_early":
-        _draw(layer, points, now, unit, TAKEN if now["action"] == "accept" else CUT)
-    waiting = set(range(len(points))) - joined(steps, start)
-    _mark_points(layer, points, dict.fromkeys(waiting, HOLLOW))
+        style = TAKEN if now["action"] == "accept" else CUT
+        _draw(layer, points, now, unit, style)
+        for end in (now["u"], now["v"]):  # hai điểm sát nhau thì hai chấm che hết đường nối
+            shapes[end] = shapes.get(end, SOLID) + _ring(style["color"])
+    _mark_points(layer, points, shapes)
     return layer
 
 
@@ -244,6 +252,7 @@ STEP_LEGEND = _legend(
     (_line_sample(USED), "Tuyến đã chọn"),
     (_line_sample(TAKEN), "Đang xét: được chọn"),
     (_line_sample(CUT, CROSS), "Đang xét: bị bỏ"),
+    (_svg(SOLID + _ring(ORANGE)), "Hai đầu tuyến đang xét"),
     (_svg(SOLID), "Đã vào mạng"),
     (_svg(HOLLOW), "Chưa vào mạng"),
 )

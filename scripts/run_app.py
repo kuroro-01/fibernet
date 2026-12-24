@@ -64,7 +64,8 @@ def find_stopped(running: Running) -> str | None:
         if process.poll() is not None:
             return (
                 f"{service.name} đã dừng (mã thoát {process.returncode}). Xem lỗi ở các dòng phía trên.\n"
-                'Nếu thiếu thư viện, hãy chạy: python -m pip install -e ".[dev]"'
+                'Nếu ở đó có chữ "No module named", hãy bật môi trường ảo (cách làm ở README) rồi chạy lại.\n'
+                'Vẫn báo như vậy thì cài thư viện: python -m pip install -e ".[dev]"'
             )
     return None
 
