@@ -10,6 +10,8 @@ Chỉ dùng thư viện chuẩn của Python.
 import json
 import sys
 import unicodedata
+from contextlib import suppress
+from pathlib import Path
 
 NAME_KEYS = ("TinhThanh", "ten_tinh", "TenTinh", "name", "Name", "NAME")
 CODE_KEYS = ("Ma", "ma", "MaTinh", "code", "Code", "ma_tinh")
@@ -109,8 +111,17 @@ if __name__ == "__main__":
         pts, notes = load_points(sys.argv[1])
     except DataError as e:
         sys.exit(f"LỖI DỮ LIỆU: {e}")
-    with open(sys.argv[2], "w", encoding="utf-8") as f:
-        json.dump(pts, f, ensure_ascii=False, indent=1)
+    except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError) as e:
+        sys.exit(f"Không đọc được {sys.argv[1]}: {e!r}. Cần một trong hai tệp GeoJSON của kho Free-GIS-Data.")
+    target = Path(sys.argv[2])
+    temporary = target.with_name(target.name + ".tmp")
+    try:  # ghi ra tệp tạm rồi đổi tên, để lỗi giữa chừng không làm hỏng bộ điểm đang có
+        temporary.write_text(json.dumps(pts, ensure_ascii=False, indent=1), encoding="utf-8")
+        temporary.replace(target)
+    except OSError as e:
+        with suppress(OSError):
+            temporary.unlink()
+        sys.exit(f"Không ghi được {target}: {e}. Kiểm tra thư mục đích và quyền ghi.")
     for n in notes:
         print("Lưu ý:", n)
     print(f"Đã ghi {len(pts)} tỉnh ({pts[0]['method']}) vào {sys.argv[2]}")

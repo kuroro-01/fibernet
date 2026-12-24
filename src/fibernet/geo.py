@@ -38,6 +38,7 @@ def haversine_km(a: Province, b: Province, terrain_factor: float = 1.0) -> float
 def load_provinces_json(
     json_path: str | Path = "data/processed/provinces_points.json",
 ) -> list[Province]:
+    """Đọc và kiểm bộ 34 điểm. Nơi gọi bắt lỗi: OSError khi không mở được tệp, còn lại là dữ liệu sai."""
     path = Path(json_path)
     raw = json.loads(path.read_text(encoding="utf-8"))
 
