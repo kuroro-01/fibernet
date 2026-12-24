@@ -10,6 +10,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unicodedata
 from pathlib import Path
 from typing import Any
@@ -103,6 +104,11 @@ def check_mst(body: dict[str, Any], request: dict[str, Any]) -> None:
 def test_health() -> None:
     response = client.get("/health")
     assert response.status_code == 200 and response.json() == {"status": "ok"}
+
+
+def test_api_version_is_the_package_version() -> None:
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    assert client.get("/openapi.json").json()["info"]["version"] == project["version"]
 
 
 def test_points_are_the_built_in_provinces() -> None:

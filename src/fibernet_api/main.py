@@ -29,7 +29,7 @@ FAILURES_EXAMPLE = {
     "edges": [{"u": 0, "v": 1, "weight": 48.3}, {"u": 1, "v": 2, "weight": 60.5}],
 }
 
-app = FastAPI(title="FiberNet API", responses={422: {"model": schemas.ErrorResponse}})
+app = FastAPI(title="FiberNet API", version="1.0.0", responses={422: {"model": schemas.ErrorResponse}})
 
 
 def _error_response(
