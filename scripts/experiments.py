@@ -132,7 +132,7 @@ EQUIVALENT = {
     "dsu.DisjointSetUnion.union#9": "chỉ đổi gốc được chọn khi hai tập bằng cỡ; hợp đồng không quy định",
     "mst.kruskal_mst#29": "còn một cụm khi và chỉ khi đã đủ n - 1 cạnh, nên hai điều kiện dừng là một",
     "mst.kruskal_mst#33": "điều kiện còn một cụm đã đủ để dừng",
-    "mst.prim_mst#94": "hai đầu của tuyến được chọn luôn khác nhau",
+    "mst.prim_mst#98": "hai đầu của tuyến được chọn luôn khác nhau",
     "mst.prim_dense#17": "tuyến song song cùng giá: chỉ ghi lại đúng giá đang có",
 }
 
