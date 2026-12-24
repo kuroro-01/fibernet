@@ -242,6 +242,14 @@ def test_4_5_distinct_weights_give_a_unique_tree(graph: tuple[int, list[Edge]], 
     assert set(kruskal_mst(n, distinct).edges) == set(prim_mst(n, distinct).edges) == set(prim_dense(n, distinct))
 
 
+@given(graphs(), st.data())
+def test_kruskal_and_prim_choose_the_same_tree_even_with_ties(graph: tuple[int, list[Edge]], data: st.DataObject) -> None:
+    """Hai thuật toán so cùng khóa (w, u, v), nên mục Phương án và mục Cắt cáp trên trang luôn nói về cùng một cây."""
+    n, edges = graph
+    start = data.draw(st.integers(0, n - 1))
+    assert set(prim_mst(n, edges, start).edges) == set(kruskal_mst(n, edges).edges)
+
+
 def test_4_5_prim_dense_picks_the_same_33_links_on_the_34_points() -> None:
     path = Path(__file__).parents[1] / "data/processed/provinces_points.json"
     try:

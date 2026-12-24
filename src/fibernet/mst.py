@@ -153,18 +153,20 @@ def prim_mst(
     if not (0 <= start < num_nodes):
         raise IndexError(f"Đỉnh xuất phát {start} nằm ngoài [0, {num_nodes - 1}]")
 
-    adj: list[list[tuple[float, int, int]]] = [[] for _ in range(num_nodes)]
+    # (w, u, v) là khóa sắp xếp của Kruskal, nên khi trọng số bằng nhau hai thuật toán vẫn chọn cùng một cây.
+    # Số thứ tư là đỉnh ở đầu bên kia.
+    adj: list[list[tuple[float, int, int, int]]] = [[] for _ in range(num_nodes)]
     for e in edges:
-        adj[e.u].append((e.weight_km, e.u, e.v))
-        adj[e.v].append((e.weight_km, e.v, e.u))
+        adj[e.u].append((e.weight_km, e.u, e.v, e.v))
+        adj[e.v].append((e.weight_km, e.u, e.v, e.u))
 
     visited = [False] * num_nodes
     visited[start] = True
     visited_count = 1
 
-    pq: list[tuple[float, int, int]] = []
-    for w, u, v in adj[start]:
-        heapq.heappush(pq, (w, u, v))
+    pq: list[tuple[float, int, int, int]] = []
+    for link in adj[start]:
+        heapq.heappush(pq, link)
 
     mst_edges: list[Edge] = []
     steps: list[StepLog] = []
@@ -177,7 +179,8 @@ def prim_mst(
         return f"{idx}:{provinces[idx].name}" if provinces and idx < len(provinces) else str(idx)
 
     while pq and len(mst_edges) < num_nodes - 1:
-        w, u, v = heapq.heappop(pq)
+        w, a, b, v = heapq.heappop(pq)
+        u = a if v == b else b
         comparisons += 1
         step_idx += 1
 
@@ -219,9 +222,9 @@ def prim_mst(
             )
         )
 
-        for nw, nu, nv in adj[v]:
-            if not visited[nv]:
-                heapq.heappush(pq, (nw, nu, nv))
+        for link in adj[v]:
+            if not visited[link[3]]:
+                heapq.heappush(pq, link)
 
     if visited_count != num_nodes:
         raise ValueError("Đồ thị không liên thông, không tồn tại cây khung bao trùm.")
