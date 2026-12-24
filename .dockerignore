@@ -1,0 +1,8 @@
+# Chặn tất cả, chỉ cho vào ảnh những gì ứng dụng cần khi chạy.
+*
+!pyproject.toml
+!.streamlit
+!data
+!src
+**/__pycache__
+**/*.egg-info

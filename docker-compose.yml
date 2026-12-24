@@ -1,0 +1,32 @@
+# Hai dịch vụ dùng chung một ảnh: api dựng ảnh, ui dùng lại ảnh vừa dựng.
+# pull_policy để Compose không đi tìm ảnh fibernet:local trên Docker Hub.
+services:
+  api:
+    build: .
+    image: fibernet:local
+    pull_policy: build
+    command: python -m uvicorn fibernet_api.main:app --host 0.0.0.0 --port 8000
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  ui:
+    image: fibernet:local
+    pull_policy: never
+    command: python -m streamlit run src/fibernet_ui/app.py --server.address 0.0.0.0 --server.port 8501
+    environment:
+      FIBERNET_API_URL: http://api:8000
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12

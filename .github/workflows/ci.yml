@@ -43,6 +43,16 @@ jobs:
               raise SystemExit("Chưa đạt 85%.")
       - name: Kiểm tra kiểu tĩnh
         run: python -m mypy
+      # pytest không chạy tệp này; Node có sẵn trên máy của GitHub.
+      - name: Cú pháp phần vẽ bản đồ
+        run: node --check src/fibernet_ui/backdrop.js
+      # Runner tự dọn các tiến trình còn chạy khi xong việc.
+      - name: Mở API và trang bằng một lệnh
+        shell: bash
+        run: |
+          python scripts/run_app.py --no-browser &
+          curl -fsS --retry 90 --retry-delay 1 --retry-connrefused http://127.0.0.1:8501/_stcore/health
+          curl -fsS --retry 10 --retry-delay 1 --retry-connrefused http://127.0.0.1:8000/health
 
   lean:
     name: Lean
@@ -60,3 +70,25 @@ jobs:
       # Lean chỉ cảnh báo khi còn sorry; cờ này biến mọi cảnh báo thành lỗi.
       - name: Biên dịch tệp Lean
         run: lean -DwarningAsError=true lean/FibernetMst.lean
+
+  docker:
+    name: Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Dựng ảnh, chạy và chờ cả hai dịch vụ khỏe
+        run: docker compose up --build --wait --wait-timeout 180
+      - name: Gọi thử API và trang
+        run: |
+          curl -fsS http://127.0.0.1:8000/health
+          curl -fsS -o /dev/null http://127.0.0.1:8000/points
+          curl -fsS -o /dev/null http://127.0.0.1:8501/
+      - name: Trang gọi được API qua mạng nội bộ, không chạy bằng root
+        run: |
+          docker compose exec -T ui python -c "from fibernet_ui import api; assert len(api.get_points()['points']) == 34"
+          test "$(docker compose exec -T api id -u)" -gt 0
+          test "$(docker compose exec -T ui id -u)" -gt 0
+      - name: Nhật ký khi có lỗi
+        if: failure()
+        run: docker compose logs
