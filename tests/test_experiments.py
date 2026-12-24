@@ -7,10 +7,16 @@ from __future__ import annotations
 import importlib.util
 import json
 import sys
+from itertools import combinations
 from pathlib import Path
 from typing import Any
 
 import pytest
+from hypothesis import given
+from test_core_properties import graphs, union_sequences
+
+from fibernet.dsu import DisjointSetUnion
+from fibernet.mst import Edge
 
 SCRIPTS = Path(__file__).parents[1] / "scripts"
 CHARTS = ("f-danh-doi", "f-ty-so-f3", "f-thoi-gian", "f-low-link")
@@ -31,6 +37,11 @@ def runs(tmp_path_factory: pytest.TempPathFactory) -> list[dict[str, Any]]:
         assert "gap" in (out / "e3_medium.csv").read_text(encoding="utf-8").splitlines()[0].split(",")
         documents.append(document)
     return documents
+
+
+@pytest.fixture(scope="module")
+def script() -> Any:
+    return load_script()
 
 
 def test_results_are_reproducible(runs: list[dict[str, Any]]) -> None:
@@ -144,6 +155,20 @@ def test_unwritable_out_stops_before_any_experiment(tmp_path: Path, monkeypatch:
     with pytest.raises(SystemExit, match="Không ghi được .*tep.*--out"):
         module.main(["--quick", "--out", str(not_a_folder / "ket-qua")])
     assert capsys.readouterr().err == ""  # chưa phần nào báo bắt đầu
+
+
+@given(union_sequences(), graphs())
+def test_plain_and_compressed_union_find_agree(
+    script: Any, sequence: tuple[int, list[tuple[int, int]]], graph: tuple[int, list[Edge]]
+) -> None:
+    """Hai bản hợp–tìm đem đo trước và sau (E7) phải nói cùng một điều ở từng phép hợp và cho cùng cây Kruskal."""
+    n, pairs = sequence
+    plain, current = script.PlainUnionFind(n), DisjointSetUnion(n)
+    for a, b in pairs:
+        assert plain.union(a, b) == current.union(a, b)
+        assert plain.components == current.components
+    assert all(plain.connected(x, y) == current.connected(x, y) for x, y in combinations(range(n), 2))
+    assert script.kruskal_with(script.PlainUnionFind, *graph) == script.kruskal_with(DisjointSetUnion, *graph)
 
 
 def test_solvers_on_the_smallest_inputs() -> None:
