@@ -234,7 +234,7 @@ def plan_name(plan: api.Plan, answer: api.Plans) -> str:
     return PLAN_NAMES[plan["id"]]
 
 
-def comparison_table(answer: api.Plans, noun: str) -> pd.DataFrame:
+def comparison_table(answer: api.Plans) -> pd.DataFrame:
     n, unit, tree = len(answer["points"]), answer["unit"], answer["plans"][0]
     total = f"Tổng ({unit})"
     rows = []
@@ -266,7 +266,7 @@ def explain_plan(plan: api.Plan, answer: api.Plans, noun: str) -> str:
     nowhere = f"không {noun.split(',')[0]} nào"
     worst = f"{plan['worst_lost_count']}/{n} {noun}"
     pairs = {frozenset((edge["u"], edge["v"])) for edge in plan["edges"]}
-    new = [e for e in tree["edges"] if frozenset((e["u"], e["v"])) not in pairs]
+    dropped = [e for e in tree["edges"] if frozenset((e["u"], e["v"])) not in pairs]
 
     if plan["id"] == "tree":
         edge = plan["edges"][plan["worst_edge"] or 0]
@@ -305,9 +305,9 @@ def explain_plan(plan: api.Plan, answer: api.Plans, noun: str) -> str:
                 "Hai đầu của mỗi tuyến vẫn còn một đường khác để tới nhau, "
                 f"nên đứt một tuyến bất kỳ thì {nowhere} mất kết nối."
             )
-        dropped = f" Có {len(new)} tuyến của cây khung bị bỏ." if new else ""
-        return f"{why}{dropped} Mạng này không chắc là mạng dự phòng rẻ nhất."
-    same = "Cây khung rẻ nhất vốn đã nằm trong giới hạn này. " if not new else ""
+        dropped_note = f" Có {len(dropped)} tuyến của cây khung bị bỏ." if dropped else ""
+        return f"{why}{dropped_note} Mạng này không chắc là mạng dự phòng rẻ nhất."
+    same = "Cây khung rẻ nhất vốn đã nằm trong giới hạn này. " if not dropped else ""
     return (
         f"{same}Mỗi {noun.split(',')[0]} dùng không quá {answer['max_ports']} cổng. Mạng vẫn là một cây nên đứt tuyến nào cũng có nơi "
         "mất kết nối: giới hạn cổng không phải là dự phòng."
@@ -325,7 +325,7 @@ def show_plans(inputs: Inputs, mst: api.Mst) -> None:
     with third:
         center = choose_center(inputs, names)
     answer = find_plans(inputs, center)
-    st.table(comparison_table(answer, inputs.noun), hide_index=True)
+    st.table(comparison_table(answer), hide_index=True)
 
     view = st.radio("Xem trên bản đồ", list(PLAN_NAMES), format_func=PLAN_NAMES.__getitem__, horizontal=True, **kept("view"))
     shown = next(plan for plan in answer["plans"] if plan["id"] == view)
@@ -335,6 +335,10 @@ def show_plans(inputs: Inputs, mst: api.Mst) -> None:
         tree = answer["plans"][0]["edges"]
         layer = maps.plan_layer(points, shown["edges"], tree if shown["edges"] else [], unit)
         show_map(inputs, mst, layer, maps.PLAN_LEGEND)
+        st.caption(
+            "Đường vẽ là đường thẳng nối hai điểm, có thể chạy ra ngoài lãnh thổ hoặc qua biển. "
+            "Tuyến nào không kéo được thì thêm vào ô Tuyến bị cấm ở thanh bên rồi xem lại."
+        )
     with left:
         for plan in answer["plans"]:
             text = wording.plain(plan["problem"]) if plan["problem"] else explain_plan(plan, answer, inputs.noun)

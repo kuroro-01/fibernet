@@ -593,6 +593,7 @@ def test_plans_table_shows_the_numbers_of_the_api(page: AppTest) -> None:
     assert [row["Thêm so với cây"] for row in table][:2] == ["0", "+1391,07 km (+51,2 %)"]
     assert "vòng khép kín qua cả 34" in text(page) and "6 tuyến của cây khung bị bỏ" in text(page)
     assert "không thể thấp hơn" in text(page)
+    assert "đường thẳng nối hai điểm" in text(page) and "Tuyến bị cấm" in text(page)
 
 
 def test_map_tells_kept_added_and_dropped_links_apart(page: AppTest) -> None:
