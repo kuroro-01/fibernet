@@ -180,7 +180,9 @@ def test_backup_links_judge_the_tree_edge_of_point_zero_too() -> None:
     n, edges, center, r = random_instance(9249)
     tree = kruskal_mst(n, edges).edges
     assert center == 1
-    assert [(e.u, e.v) for e in add_backup_edges(n, edges, tree, r, center)] == [(5, 9), (0, 1)]
+    added = add_backup_edges(n, edges, tree, r, center)
+    assert [(e.u, e.v) for e in added] == [(1, 7), (2, 4), (5, 9), (0, 1)]
+    assert not any(edge_failures(n, tree + added, center))
 
 
 # --- Nhật ký từng bước của mst.py: giao diện và API dùng nó để chạy từng bước -------------------------------------

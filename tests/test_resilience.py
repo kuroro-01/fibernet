@@ -202,6 +202,49 @@ def test_backup_edges_stay_out_when_the_worst_case_cannot_improve() -> None:
     assert add_backup_edges(4, edges, kruskal_mst(4, edges).edges, 1, 0) == []
 
 
+@pytest.mark.parametrize(
+    ("tree", "extra", "expected"),
+    [
+        pytest.param(
+            links((0, 1), (0, 2), (1, 6), (1, 9), (2, 3), (2, 7), (2, 12), (3, 4), (4, 5), (4, 8), (7, 10), (10, 11), (12, 13)),
+            weighted((0, 3, 4), (4, 12, 2), (5, 11, 2), (6, 11, 2)),
+            [(10, 0), (3, 4), (1, 4), (1, 4), (1, 4)],  # bản đầu: r = 2 mất 1 điểm, r = 3 lại mất 2
+            id="14-points",
+        ),
+        pytest.param(
+            links((0, 1), (0, 2), (0, 3), (0, 6), (1, 4), (2, 5), (4, 7), (5, 8)),
+            weighted((1, 8, 8), (2, 4, 2), (2, 7, 3), (4, 5, 8), (6, 7, 4)),
+            [(3, 0), (1, 8), (1, 8), (1, 8), (1, 8)],  # bản đầu: từ r = 3 vẫn mất 1 điểm mà phần thêm dài 10
+            id="9-points",
+        ),
+    ],
+)
+def test_backup_edges_do_not_get_worse_when_more_are_allowed(
+    tree: list[Edge], extra: list[Edge], expected: list[tuple[int, float]]
+) -> None:
+    """Hai đồ thị mà bản đầu của F5 cho kết quả tệ hơn khi tăng r: (thiệt hại lớn nhất, phần thêm) theo r = 0, 1, …
+
+    Các giá trị mong đợi đều là tối ưu, tìm bằng vét cạn.
+    """
+    n = len(tree) + 1
+    for r, best in enumerate(expected):
+        added = add_backup_edges(n, tree + extra, tree, r, 0)
+        assert (worst(n, tree + added, 0), total(added)) == best == brute_force(n, tree + extra, tree, r, 0)
+
+
+def test_backup_edges_may_miss_a_fix_when_links_are_banned() -> None:
+    """Giới hạn đã biết của F5 (F5 tốt lên thì sửa bài này): không thêm tuyến nào chưa chắc là không có cách.
+
+    Hình sao bốn lá, chỉ được thêm bốn tuyến. 1-2 và 3-4 là đủ để không điểm nào mất kết nối. Nhưng tham lam lấy 1-3
+    trước vì rẻ hơn 1-2; hai lá còn lại, 2 và 4, không được nối với nhau nên phải thêm hai tuyến nữa.
+    """
+    star = links((0, 1), (0, 2), (0, 3), (0, 4))
+    edges = star + weighted((1, 2, 9), (1, 3, 4), (1, 4, 4), (3, 4, 4))
+    assert brute_force(5, edges, star, 2, 0) == (0, 13)
+    assert add_backup_edges(5, edges, star, 2, 0) == []
+    assert pairs_of(add_backup_edges(5, edges, star, 3, 0)) == {(1, 2), (1, 3), (1, 4)}
+
+
 @st.composite
 def cover_cases(draw: st.DrawFn) -> tuple[list[tuple[Edge, int]], int, float]:
     masks = draw(st.lists(st.tuples(st.integers(0, 9), st.integers(1, 255)), min_size=1, max_size=20))

@@ -52,6 +52,20 @@ def graphs(draw: st.DrawFn, min_n: int = 1, max_n: int = 11, weights: st.SearchS
 
 
 @st.composite
+def graphs_near_the_f5_counterexample(draw: st.DrawFn) -> tuple[int, list[Edge]]:
+    """Phản ví dụ 14 điểm của bản F5 đầu (trung tâm 0), đổi giá, thêm tới 1 lá và 2 tuyến."""
+    n = draw(st.integers(14, 15))
+    tree = [(0, 1), (0, 2), (1, 6), (1, 9), (2, 3), (2, 7), (2, 12), (3, 4), (4, 5), (4, 8), (7, 10), (10, 11), (12, 13)]
+    tree += [(draw(st.integers(0, v - 1)), v) for v in range(14, n)]
+    low, high = st.integers(1, 3), st.integers(2, 6)
+    same = draw(low)  # 4-12 và 5-11 phải cùng giá thì lỗi mới lộ
+    weights = {(4, 12): same, (5, 11): same, (6, 11): draw(low), (0, 3): draw(high)}
+    others = [p for p in combinations(range(n), 2) if p not in tree and p not in weights]
+    weights |= {p: draw(high) for p in draw(st.sets(st.sampled_from(others), max_size=2))}
+    return n, [Edge(u, v, 0.0) for u, v in tree] + [Edge(u, v, float(w)) for (u, v), w in weights.items()]
+
+
+@st.composite
 def point_graphs(draw: st.DrawFn, min_n: int = 3, max_n: int = 12) -> tuple[int, list[Edge]]:
     """Đồ thị đầy đủ trên các điểm ngẫu nhiên: trọng số thỏa bất đẳng thức tam giác."""
     coordinate = st.integers(0, 100)
@@ -462,14 +476,19 @@ def test_lean_kruskal_forest_even_when_links_leave_parts_apart(
 
 
 @given(graphs(min_n=2), st.data())
+@settings(max_examples=300, deadline=None)
 def test_f5_more_links_never_make_the_worst_loss_bigger(graph: tuple[int, list[Edge]], data: st.DataObject) -> None:
+    """Tăng r thì thiệt hại lớn nhất không tăng; thiệt hại giữ nguyên thì phần thêm không dài hơn."""
     n, edges = graph
     center = data.draw(st.integers(0, n - 1))
+    if data.draw(st.booleans()):  # đồ thị bất kỳ hầu như không bao giờ chạm lỗi của bản đầu, nên thử cả quanh phản ví dụ
+        (n, edges), center = data.draw(graphs_near_the_f5_counterexample()), 0
     tree = kruskal_mst(n, edges).edges
-    previous = n
-    for r in range(8):
+    previous = (n, 0.0)
+    for r in range(n + 1):
         added = add_backup_edges(n, edges, tree, r, center)
         assert len(added) <= r and set(added) <= set(edges) - set(tree)
-        current = worst(n, tree + added, center)
-        assert worst_loss_floor(n, tree, r, center) <= current <= previous
+        current = (worst(n, tree + added, center), total(added))
+        assert worst_loss_floor(n, tree, r, center) <= current[0]
+        assert current <= previous
         previous = current
