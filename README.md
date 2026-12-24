@@ -70,7 +70,9 @@ Bước này mất khoảng 1 phút, thư mục `.venv` nặng khoảng 540 MB. 
 
 Nếu pip báo không tìm thấy `setup.py` thì Python đang cũ hơn 3.12: xóa thư mục `.venv`, cài bản Python mới rồi làm lại từ bước 2.
 
-Nếu PowerShell không cho chạy `Activate.ps1`, gõ `Set-ExecutionPolicy -Scope Process RemoteSigned` rồi bật lại. Lệnh này chỉ có hiệu lực trong cửa sổ đang mở.
+Nếu PowerShell không cho chạy `Activate.ps1` (Windows mặc định chặn), gõ `Set-ExecutionPolicy -Scope Process -Force RemoteSigned` rồi bật lại. Lệnh này chỉ có hiệu lực trong cửa sổ đang mở; mở cửa sổ mới thì gõ lại, hoặc khỏi bật mà chạy thẳng `.venv\Scripts\python scripts/run_app.py`.
+
+Trên Windows, nếu bước 3 báo `UnicodeEncodeError` thì đường dẫn tới thư mục `fibernet` có chữ có dấu, còn Python là bản 3.12.0 đến 3.12.3. Chuyển cả thư mục sang chỗ không dấu, ví dụ `C:\fibernet`, hoặc cài bản Python mới hơn; sau đó xóa thư mục `.venv` và làm lại từ bước 2.
 
 ## Chạy
 

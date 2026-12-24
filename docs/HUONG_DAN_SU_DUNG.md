@@ -275,6 +275,7 @@ HN,Đà Nẵng,16.05,
 | Bạn thấy | Vì sao | Cách sửa |
 |---|---|---|
 | Cửa sổ lệnh báo "Cổng 8000 (API) đang bận" | FiberNet đang chạy ở một cửa sổ khác | Dùng luôn trang đang mở, hoặc nhấn Ctrl+C ở cửa sổ kia rồi chạy lại |
+| PowerShell báo "running scripts is disabled on this system" khi bật môi trường ảo | Windows mặc định không cho chạy tệp `Activate.ps1` | Bỏ qua bước bật môi trường ảo. Ở bước 3, gõ `.venv\Scripts\python scripts/run_app.py` |
 | Cửa sổ lệnh báo "command not found: python" hoặc "No module named uvicorn" | Chưa bật môi trường ảo, hoặc chưa cài FiberNet | Làm lại bước 2 ở mục [Mở FiberNet](#mở-fibernet). Vẫn báo thì cài lại theo README |
 | Trang báo "Connection error" | Cửa sổ lệnh đã đóng hoặc FiberNet đã tắt | Chạy lại `python scripts/run_app.py` rồi tải lại trang |
 | Trang báo "Không kết nối được với phần tính toán" | Trang đang chạy nhưng phần tính toán thì không | Nhấn Ctrl+C trong cửa sổ lệnh, chạy lại `python scripts/run_app.py` rồi tải lại trang |
