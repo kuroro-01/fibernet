@@ -1,0 +1,16 @@
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = "none"  # chi tiết lỗi chỉ in ra cửa sổ dòng lệnh
+
+[server]
+address = "127.0.0.1"  # chỉ mở cho máy đang chạy; Docker đặt lại bằng tham số
+headless = true
+maxUploadSize = 2
+
+# Bản đồ chỉ có bản nền sáng, nên trang cũng cố định nền sáng.
+[theme]
+base = "light"
+primaryColor = "#1c6dd0"
