@@ -95,8 +95,8 @@ def problems(at: AppTest) -> list[tuple[str, str]]:
 
 def test_network_shows_the_numbers_of_the_api(page: AppTest) -> None:
     mst = raw("/mst", {})
-    assert page.subheader[0].value == "33 tuyến cáp, tổng chiều dài 2894,95 km, nối đủ 34 tỉnh, thành"
-    assert f"{mst['total_weight']:.2f}" == "2894.95" and len(mst["edges"]) == 33
+    assert page.subheader[0].value == "33 tuyến cáp, tổng chiều dài 2718,86 km, nối đủ 34 tỉnh, thành"
+    assert f"{mst['total_weight']:.2f}" == "2718.86" and len(mst["edges"]) == 33
 
     names = [point["name"] for point in mst["points"]]
     table = page.dataframe[0].value
@@ -145,10 +145,10 @@ def test_map_puts_points_and_links_at_their_coordinates(page: AppTest) -> None:
 
 def test_forbidden_link_disappears_from_the_network(page: AppTest) -> None:
     picker = widget(page.multiselect, "Tuyến bị cấm")
-    ok(picker.select("Hải Phòng – Hưng Yên").run())
+    ok(picker.select("Quảng Ninh – Hải Phòng").run())
     pairs = page.dataframe[0].value[["Từ", "Đến"]].itertuples(index=False, name=None)
-    assert ("Hải Phòng", "Hưng Yên") not in list(pairs)
-    total = raw("/mst", {"forbidden_edges": [[3, 4]]})["total_weight"]
+    assert ("Quảng Ninh", "Hải Phòng") not in list(pairs)
+    total = raw("/mst", {"forbidden_edges": [[2, 3]]})["total_weight"]
     assert wording.number(total) in page.subheader[0].value
 
 
@@ -263,8 +263,8 @@ def test_choices_survive_switching_sections(page: AppTest) -> None:
 
 def test_data_section_says_what_the_coordinates_are(page: AppTest) -> None:
     open_section(page, "Dữ liệu")
-    assert "tâm hình học phần đất liền" in text(page) and "không phải vị trí trụ sở" in text(page)
-    assert "Free-GIS-Data" in text(page)
+    assert "trụ sở cấp tỉnh" in text(page)
+    assert "OpenStreetMap" in text(page)
     assert list(page.dataframe[0].value["Tên"])[:2] == ["Hà Nội", "Bắc Ninh"]
 
 
@@ -278,7 +278,7 @@ def test_own_points_from_excel_replace_the_provinces(page: AppTest) -> None:
     points = [dict(zip(files.COLUMNS, ["HN", "Hà Nội", 21.03, 105.85]))]
     assert "nối đủ 4 điểm" in page.subheader[0].value
     open_section(page, "Dữ liệu")
-    assert "tâm hình học" not in text(page)
+    assert "trụ sở" not in text(page)
     row = page.dataframe[0].value.iloc[0]
     assert [row["Mã"], row["Tên"], row["Vĩ độ"], row["Kinh độ"]] == list(points[0].values())
     open_section(page, "Cắt cáp")
@@ -511,12 +511,12 @@ def test_unreachable_api_says_how_to_start_it(
 
     monkeypatch.setattr(api, "open_client", alive)
     ok(widget(page.button, "Thử lại").click().run())
-    assert not page.error and "2894,95 km" in page.subheader[0].value
+    assert not page.error and "2718,86 km" in page.subheader[0].value
 
 
 def test_choices_survive_an_outage(page: AppTest, monkeypatch: pytest.MonkeyPatch) -> None:
     ok(widget(page.number_input, "Hệ số địa hình k").set_value(2.0).run())
-    ok(widget(page.multiselect, "Tuyến bị cấm").select("Hải Phòng – Hưng Yên").run())
+    ok(widget(page.multiselect, "Tuyến bị cấm").select("Quảng Ninh – Hải Phòng").run())
     ok(widget(page.radio, "Thuật toán").set_value("Prim").run())
     ok(widget(page.selectbox, "Điểm xuất phát").set_value("Cà Mau").run())
     before = page.subheader[0].value
@@ -527,7 +527,7 @@ def test_choices_survive_an_outage(page: AppTest, monkeypatch: pytest.MonkeyPatc
     monkeypatch.setattr(api, "open_client", alive)
     ok(widget(page.button, "Thử lại").click().run())
     assert page.subheader[0].value == before
-    assert widget(page.multiselect, "Tuyến bị cấm").value == ["Hải Phòng – Hưng Yên"]
+    assert widget(page.multiselect, "Tuyến bị cấm").value == ["Quảng Ninh – Hải Phòng"]
     assert widget(page.selectbox, "Điểm xuất phát").value == "Cà Mau"
 
 

@@ -4,7 +4,7 @@ from fibernet.geo import haversine_km, load_provinces_json
 def main() -> None:
     provinces = load_provinces_json()
     assert len(provinces) == 34
-    assert all(p.method == "tâm hình học" for p in provinces)
+    assert all(p.method == "trụ sở" for p in provinces)
 
     by_name = {p.name: p for p in provinces}
     assert "Hà Nội" in by_name and "TP. Hồ Chí Minh" in by_name
@@ -22,7 +22,7 @@ def main() -> None:
     # Đối xứng w(u, v) == w(v, u)
     assert abs(haversine_km(hn, hcm, 1.0) - haversine_km(hcm, hn, 1.0)) < 1e-12
 
-    print(f"OK - Đã nạp {len(provinces)} tỉnh (tâm hình học). Hà Nội -> TP.HCM: {d1:.2f} km")
+    print(f"OK - Đã nạp {len(provinces)} tỉnh (trụ sở). Hà Nội -> TP.HCM: {d1:.2f} km")
 
 
 if __name__ == "__main__":

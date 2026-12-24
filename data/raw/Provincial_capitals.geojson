@@ -1,0 +1,550 @@
+{
+ "type": "FeatureCollection",
+ "note": "Trụ sở cấp tỉnh, © những người đóng góp OpenStreetMap, giấy phép ODbL 1.0.",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "Ma": "01",
+    "TinhThanh": "Hà Nội",
+    "TrungTam": "Hà Nội",
+    "OSM": "relation/16523383"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.8541925,
+     21.0283068
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "Ma": "02",
+    "TinhThanh": "Bắc Ninh",
+    "TrungTam": "Bắc Giang",
+    "OSM": "way/1050691180"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     106.2004835,
+     21.2756681
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "Ma": "03",
+    "TinhThanh": "Quảng Ninh",
+    "TrungTam": "Hạ Long",
+    "OSM": "way/676535790"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     107.1235059,
+     20.942851
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "Ma": "04",
+    "TinhThanh": "Hải Phòng",
+    "TrungTam": "Thủy Nguyên",
+    "OSM": "node/14097507731"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     106.6780209,
+     20.8821679
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "Ma": "05",
+    "TinhThanh": "Hưng Yên",
+    "TrungTam": "Hưng Yên",
+    "OSM": "relation/13109152"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     106.0546614,
+     20.6557682
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "Ma": "06",
+    "TinhThanh": "Ninh Bình",
+    "TrungTam": "Hoa Lư",
+    "OSM": "way/1072923010"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.9765957,
+     20.2581609
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "Ma": "07",
+    "TinhThanh": "Cao Bằng",
+    "TrungTam": "Cao Bằng",
+    "OSM": "way/1368088429"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     106.2216499,
+     22.6766438
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "Ma": "08",
+    "TinhThanh": "Tuyên Quang",
+    "TrungTam": "Tuyên Quang",
+    "OSM": "way/1597161018"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.2170713,
+     21.8222126
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "Ma": "09",
+    "TinhThanh": "Lào Cai",
+    "TrungTam": "Yên Bái",
+    "OSM": "way/921166028"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.9113553,
+     21.7229364
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "Ma": "10",
+    "TinhThanh": "Thái Nguyên",
+    "TrungTam": "Thái Nguyên",
+    "OSM": "way/1084250487"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.8404952,
+     21.5952358
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "Ma": "11",
+    "TinhThanh": "Lạng Sơn",
+    "TrungTam": "Lạng Sơn",
+    "OSM": "way/718355095"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     106.7577333,
+     21.846588
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "Ma": "12",
+    "TinhThanh": "Phú Thọ",
+    "TrungTam": "Việt Trì",
+    "OSM": "way/1018689172"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.4017451,
+     21.3231043
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "Ma": "13",
+    "TinhThanh": "Điện Biên",
+    "TrungTam": "Điện Biên Phủ",
+    "OSM": "way/1457481236"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     103.0161183,
+     21.3853449
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "Ma": "14",
+    "TinhThanh": "Lai Châu",
+    "TrungTam": "Lai Châu",
+    "OSM": "node/7935777059"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     103.4763827,
+     22.3893332
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "Ma": "15",
+    "TinhThanh": "Sơn La",
+    "TrungTam": "Sơn La",
+    "OSM": "way/1028612040"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     103.9114169,
+     21.3208813
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "Ma": "16",
+    "TinhThanh": "Thanh Hóa",
+    "TrungTam": "Thanh Hóa",
+    "OSM": "way/973977753"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.7752004,
+     19.8073496
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "Ma": "17",
+    "TinhThanh": "Nghệ An",
+    "TrungTam": "Vinh",
+    "OSM": "way/974063624"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.6923178,
+     18.6732046
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "Ma": "18",
+    "TinhThanh": "Hà Tĩnh",
+    "TrungTam": "Hà Tĩnh",
+    "OSM": "way/367547102"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.9054156,
+     18.3431482
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "Ma": "19",
+    "TinhThanh": "Quảng Trị",
+    "TrungTam": "Đồng Hới",
+    "OSM": "node/10756203748"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     106.6228635,
+     17.4672967
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "Ma": "20",
+    "TinhThanh": "Huế",
+    "TrungTam": "Huế",
+    "OSM": "way/695770476"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     107.5852412,
+     16.4619415
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "Ma": "21",
+    "TinhThanh": "Đà Nẵng",
+    "TrungTam": "Hải Châu",
+    "OSM": "way/295178275"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     108.2226948,
+     16.0770805
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "Ma": "22",
+    "TinhThanh": "Quảng Ngãi",
+    "TrungTam": "Quảng Ngãi",
+    "OSM": "way/593624179"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     108.8008713,
+     15.1222137
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "Ma": "23",
+    "TinhThanh": "Khánh Hòa",
+    "TrungTam": "Nha Trang",
+    "OSM": "way/1588483332"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     109.1961759,
+     12.2555349
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "Ma": "24",
+    "TinhThanh": "Gia Lai",
+    "TrungTam": "Quy Nhơn",
+    "OSM": "node/14444889301"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     109.2291884,
+     13.7702192
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "Ma": "25",
+    "TinhThanh": "Đắk Lắk",
+    "TrungTam": "Buôn Ma Thuột",
+    "OSM": "way/318391531"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     108.0435034,
+     12.6740357
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "Ma": "26",
+    "TinhThanh": "Lâm Đồng",
+    "TrungTam": "Đà Lạt",
+    "OSM": "way/542486101"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     108.4429137,
+     11.9359249
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "Ma": "27",
+    "TinhThanh": "Tây Ninh",
+    "TrungTam": "Tân An",
+    "OSM": "way/513005923"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     106.413917,
+     10.5412886
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "Ma": "28",
+    "TinhThanh": "Đồng Nai",
+    "TrungTam": "Biên Hòa",
+    "OSM": "way/1039825139"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     106.8177563,
+     10.9456356
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "Ma": "30",
+    "TinhThanh": "Vĩnh Long",
+    "TrungTam": "Vĩnh Long",
+    "OSM": "way/1378832883"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.9469725,
+     10.2512457
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "Ma": "31",
+    "TinhThanh": "Đồng Tháp",
+    "TrungTam": "Mỹ Tho",
+    "OSM": "way/427215715"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     106.3631235,
+     10.3531797
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "Ma": "32",
+    "TinhThanh": "An Giang",
+    "TrungTam": "Rạch Giá",
+    "OSM": "way/684391515"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.0808751,
+     10.0126512
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "Ma": "33",
+    "TinhThanh": "Cần Thơ",
+    "TrungTam": "Ninh Kiều",
+    "OSM": "way/89608639"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.7883889,
+     10.0371837
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "Ma": "34",
+    "TinhThanh": "Cà Mau",
+    "TrungTam": "Cà Mau",
+    "OSM": "way/1058235442"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.1521039,
+     9.1760846
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "Ma": "79",
+    "TinhThanh": "TP. Hồ Chí Minh",
+    "TrungTam": "Quận 1",
+    "OSM": "way/341504305"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     106.7009554,
+     10.7765959
+    ]
+   }
+  }
+ ]
+}

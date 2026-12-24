@@ -110,16 +110,16 @@ def test_points_are_the_built_in_provinces() -> None:
     raw = json.loads((ROOT / "data/processed/provinces_points.json").read_text(encoding="utf-8"))
     assert set(body) == {"source", "method", "center", "points"}
     assert body["points"] == [{key: item[key] for key in ("code", "name", "lat", "lon")} for item in raw]
-    assert len(raw) == 34 and {item["method"] for item in raw} == {body["method"]} == {"tâm hình học"}
+    assert len(raw) == 34 and {item["method"] for item in raw} == {body["method"]} == {"trụ sở"}
     assert body["center"] == 0 and body["points"][0]["name"] == "Hà Nội"
-    assert "Free-GIS-Data" in body["source"]
+    assert "OpenStreetMap" in body["source"] and "ODbL" in body["source"]
 
 
 @pytest.mark.parametrize("algorithm", ["kruskal", "prim"])
 def test_built_in_mst_equals_networkx(algorithm: str) -> None:
     body = post("/mst", {"algorithm": algorithm}).json()
     assert len(body["edges"]) == 33
-    assert body["total_weight"] == pytest.approx(2894.9485, abs=1e-4)
+    assert body["total_weight"] == pytest.approx(2718.8588, abs=1e-4)
     assert body["algorithm"] == algorithm and body["unit"] == "km"
     assert body["points"] == client.get("/points").json()["points"]
     check_mst(body, {})
@@ -149,7 +149,7 @@ def test_response_fields_and_step_log(algorithm: str) -> None:
 
 def test_kruskal_counts_from_the_contract() -> None:
     body = post("/mst", {}).json()
-    assert (body["comparisons"], body["skipped_edges"]) == (69, 36)
+    assert (body["comparisons"], body["skipped_edges"]) == (122, 89)
 
 
 def test_missing_fields_mean_the_documented_defaults() -> None:
