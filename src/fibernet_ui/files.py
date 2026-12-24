@@ -72,6 +72,9 @@ def read_points(data: bytes) -> tuple[list[Any], list[int]]:
     if missing:
         advice = f"Thiếu cột {', '.join(missing)}. Dòng này phải là tên các cột: {','.join(COLUMNS)}"
         raise FileProblem((f"{place}, dòng {first}", advice))
+    repeated = [column for column in COLUMNS if columns.count(column) > 1]
+    if repeated:
+        raise FileProblem((f"{place}, dòng {first}", f"Tên cột bị lặp: {', '.join(repeated)}. Hãy bỏ cột thừa."))
 
     width = len(columns)
     advice = "Số thập phân viết bằng dấu chấm (21.03); tên có dấu phẩy đặt trong ngoặc kép."

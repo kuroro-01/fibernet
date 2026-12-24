@@ -508,6 +508,7 @@ def test_matrix_errors_point_at_line_and_column(page: AppTest) -> None:
         ("code;name;lat;lon\nHN;Hà Nội;21,03;105,85\n", "Tệp điểm", "dấu chấm phẩy"),
         ("code,name;lat;lon\nHN,Hà Nội;21;105\n", "Tệp điểm", "dấu chấm phẩy"),
         ("code,name,lat\nHN,Hà Nội,21\n", "Tệp điểm, dòng 1", "Thiếu cột lon"),
+        ("code,name,lat,Lat,lon\nHN,Hà Nội,21,16,105\n", "Tệp điểm, dòng 1", "Tên cột bị lặp: lat."),
         (POINTS + "X,Đảo, Bé,10,107\n", "Tệp điểm, dòng 6", "ngoặc kép"),
         ("code,name,lat,lon\nHN,Hà Nội,21,03,105,85\n", "Tệp điểm, dòng 2", "dấu chấm (21.03)"),
         ("code,name,lat,lon\n", "Tệp điểm", "[2, 200]"),
