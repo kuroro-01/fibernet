@@ -1,7 +1,7 @@
 {
  "meta": {
-  "date": "2026-12-24 18:49:09 +0700",
-  "commit": "bb55b9951eb121578cb63d3f11e9c2ebc01b1395",
+  "date": "2026-12-25 02:50:32 +0700",
+  "commit": "282e2059e49df77d1463b1039b975c431891cba6",
   "uncommitted_files": 0,
   "python": "3.15.2",
   "system": "macOS-26.7.3-arm64-arm-64bit-Mach-O",
@@ -17,16 +17,16 @@
   "quick": false,
   "skipped": [],
   "load_before_timing": [
-   5.53,
-   6.44,
-   6.02
+   19.72,
+   15.84,
+   11.45
   ],
   "load_after_timing": [
-   3.45,
-   5.24,
-   5.6
+   12.18,
+   13.72,
+   11.29
   ],
-  "total_seconds": 1025.2
+  "total_seconds": 1081.6
  },
  "results": {
   "e1_tree_totals": {
@@ -1936,7 +1936,8 @@
     "floor": 2,
     "optimum_lost": 2,
     "optimum_km": 1263.6112,
-    "length_ratio": 1.0
+    "length_ratio": 1.0,
+    "stop": "đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
    },
    {
     "center": "Hà Nội",
@@ -1947,7 +1948,8 @@
     "floor": 1,
     "optimum_lost": 1,
     "optimum_km": 1391.0682,
-    "length_ratio": 1.0
+    "length_ratio": 1.0,
+    "stop": "đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
    },
    {
     "center": "Hà Nội",
@@ -1958,7 +1960,8 @@
     "floor": 0,
     "optimum_lost": 0,
     "optimum_km": 1681.2067,
-    "length_ratio": 1.0871
+    "length_ratio": 1.0871,
+    "stop": "đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
    },
    {
     "center": "Hà Nội",
@@ -1969,7 +1972,8 @@
     "floor": 0,
     "optimum_lost": 0,
     "optimum_km": 1681.2067,
-    "length_ratio": 1.0871
+    "length_ratio": 1.0871,
+    "stop": "đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
    },
    {
     "center": "Hà Nội",
@@ -1980,7 +1984,8 @@
     "floor": 0,
     "optimum_lost": 0,
     "optimum_km": 1681.2067,
-    "length_ratio": 1.0871
+    "length_ratio": 1.0871,
+    "stop": "đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
    },
    {
     "center": "Hà Nội",
@@ -1991,7 +1996,8 @@
     "floor": 0,
     "optimum_lost": 0,
     "optimum_km": 1681.2067,
-    "length_ratio": 1.0871
+    "length_ratio": 1.0871,
+    "stop": "đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
    },
    {
     "center": "Đà Nẵng",
@@ -2002,7 +2008,8 @@
     "floor": 2,
     "optimum_lost": 2,
     "optimum_km": 1263.6112,
-    "length_ratio": 1.0
+    "length_ratio": 1.0,
+    "stop": "đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
    },
    {
     "center": "Đà Nẵng",
@@ -2013,7 +2020,8 @@
     "floor": 1,
     "optimum_lost": 1,
     "optimum_km": 1391.0682,
-    "length_ratio": 1.0
+    "length_ratio": 1.0,
+    "stop": "đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
    },
    {
     "center": "Đà Nẵng",
@@ -2024,7 +2032,8 @@
     "floor": 0,
     "optimum_lost": 0,
     "optimum_km": 1681.2067,
-    "length_ratio": 1.0871
+    "length_ratio": 1.0871,
+    "stop": "đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
    },
    {
     "center": "Đà Nẵng",
@@ -2035,7 +2044,8 @@
     "floor": 0,
     "optimum_lost": 0,
     "optimum_km": 1681.2067,
-    "length_ratio": 1.0871
+    "length_ratio": 1.0871,
+    "stop": "đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
    },
    {
     "center": "Đà Nẵng",
@@ -2046,7 +2056,8 @@
     "floor": 0,
     "optimum_lost": 0,
     "optimum_km": 1681.2067,
-    "length_ratio": 1.0871
+    "length_ratio": 1.0871,
+    "stop": "đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
    },
    {
     "center": "Đà Nẵng",
@@ -2057,7 +2068,8 @@
     "floor": 0,
     "optimum_lost": 0,
     "optimum_km": 1681.2067,
-    "length_ratio": 1.0871
+    "length_ratio": 1.0871,
+    "stop": "đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
    },
    {
     "center": "TP. Hồ Chí Minh",
@@ -2068,7 +2080,8 @@
     "floor": 2,
     "optimum_lost": 2,
     "optimum_km": 1263.6112,
-    "length_ratio": 1.0
+    "length_ratio": 1.0,
+    "stop": "đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
    },
    {
     "center": "TP. Hồ Chí Minh",
@@ -2079,7 +2092,8 @@
     "floor": 1,
     "optimum_lost": 1,
     "optimum_km": 1391.0682,
-    "length_ratio": 1.0
+    "length_ratio": 1.0,
+    "stop": "đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
    },
    {
     "center": "TP. Hồ Chí Minh",
@@ -2090,7 +2104,8 @@
     "floor": 0,
     "optimum_lost": 0,
     "optimum_km": 1681.2067,
-    "length_ratio": 1.0871
+    "length_ratio": 1.0871,
+    "stop": "đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
    },
    {
     "center": "TP. Hồ Chí Minh",
@@ -2101,7 +2116,8 @@
     "floor": 0,
     "optimum_lost": 0,
     "optimum_km": 1681.2067,
-    "length_ratio": 1.0871
+    "length_ratio": 1.0871,
+    "stop": "đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
    },
    {
     "center": "TP. Hồ Chí Minh",
@@ -2112,7 +2128,8 @@
     "floor": 0,
     "optimum_lost": 0,
     "optimum_km": 1681.2067,
-    "length_ratio": 1.0871
+    "length_ratio": 1.0871,
+    "stop": "đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
    },
    {
     "center": "TP. Hồ Chí Minh",
@@ -2123,7 +2140,8 @@
     "floor": 0,
     "optimum_lost": 0,
     "optimum_km": 1681.2067,
-    "length_ratio": 1.0871
+    "length_ratio": 1.0871,
+    "stop": "đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
    }
   ],
   "e4_random": [
@@ -2619,19 +2637,22 @@
     "b": 2,
     "total_km": 2983.5633,
     "over_tree_pct": 9.74,
-    "longest_km": 283.756
+    "longest_km": 283.756,
+    "stop": "đã xét hết các tuyến từ rẻ đến đắt, mỗi tuyến một lần"
    },
    {
     "b": 3,
     "total_km": 2731.9063,
     "over_tree_pct": 0.48,
-    "longest_km": 208.5542
+    "longest_km": 208.5542,
+    "stop": "đã xét hết các tuyến từ rẻ đến đắt, mỗi tuyến một lần"
    },
    {
     "b": 4,
     "total_km": 2718.8588,
     "over_tree_pct": 0.0,
-    "longest_km": 208.5542
+    "longest_km": 208.5542,
+    "stop": "đã xét hết các tuyến từ rẻ đến đắt, mỗi tuyến một lần"
    }
   ],
   "e5_failures": [
@@ -3293,325 +3314,617 @@
     "data": "ngẫu nhiên 10",
     "instance": 0,
     "n": 10,
-    "f3_ms": 0.341,
-    "solver_ms": 5.102
+    "f3_ms": 0.3105,
+    "f3_q1_ms": 0.3037,
+    "f3_q3_ms": 0.3234,
+    "f3_runs": 30,
+    "solver_ms": 4.588
    },
    {
     "data": "ngẫu nhiên 10",
     "instance": 1,
     "n": 10,
-    "f3_ms": 0.363,
-    "solver_ms": 6.097
+    "f3_ms": 0.3617,
+    "f3_q1_ms": 0.3275,
+    "f3_q3_ms": 0.3798,
+    "f3_runs": 30,
+    "solver_ms": 6.894
    },
    {
     "data": "ngẫu nhiên 10",
     "instance": 2,
     "n": 10,
-    "f3_ms": 0.248,
-    "solver_ms": 4.18
+    "f3_ms": 0.2599,
+    "f3_q1_ms": 0.2487,
+    "f3_q3_ms": 0.2789,
+    "f3_runs": 30,
+    "solver_ms": 4.635
    },
    {
     "data": "ngẫu nhiên 10",
     "instance": 3,
     "n": 10,
     "f3_ms": 0.234,
-    "solver_ms": 4.137
+    "f3_q1_ms": 0.2275,
+    "f3_q3_ms": 0.246,
+    "f3_runs": 30,
+    "solver_ms": 4.613
    },
    {
     "data": "ngẫu nhiên 10",
     "instance": 4,
     "n": 10,
-    "f3_ms": 0.355,
-    "solver_ms": 2.297
+    "f3_ms": 0.3424,
+    "f3_q1_ms": 0.3367,
+    "f3_q3_ms": 0.3622,
+    "f3_runs": 30,
+    "solver_ms": 2.606
    },
    {
     "data": "ngẫu nhiên 10",
     "instance": 5,
     "n": 10,
-    "f3_ms": 0.358,
-    "solver_ms": 4.274
+    "f3_ms": 0.3726,
+    "f3_q1_ms": 0.3658,
+    "f3_q3_ms": 0.3839,
+    "f3_runs": 30,
+    "solver_ms": 4.749
    },
    {
     "data": "ngẫu nhiên 10",
     "instance": 6,
     "n": 10,
-    "f3_ms": 0.237,
-    "solver_ms": 4.226
+    "f3_ms": 0.2489,
+    "f3_q1_ms": 0.2442,
+    "f3_q3_ms": 0.2529,
+    "f3_runs": 30,
+    "solver_ms": 4.715
    },
    {
     "data": "ngẫu nhiên 10",
     "instance": 7,
     "n": 10,
-    "f3_ms": 0.201,
-    "solver_ms": 4.257
+    "f3_ms": 0.2421,
+    "f3_q1_ms": 0.2213,
+    "f3_q3_ms": 0.2623,
+    "f3_runs": 30,
+    "solver_ms": 4.408
    },
    {
     "data": "ngẫu nhiên 10",
     "instance": 8,
     "n": 10,
-    "f3_ms": 0.316,
-    "solver_ms": 4.092
+    "f3_ms": 0.339,
+    "f3_q1_ms": 0.3282,
+    "f3_q3_ms": 0.3475,
+    "f3_runs": 30,
+    "solver_ms": 4.627
    },
    {
     "data": "ngẫu nhiên 10",
     "instance": 9,
     "n": 10,
-    "f3_ms": 0.284,
-    "solver_ms": 4.218
+    "f3_ms": 0.2691,
+    "f3_q1_ms": 0.26,
+    "f3_q3_ms": 0.2762,
+    "f3_runs": 30,
+    "solver_ms": 4.871
    },
    {
     "data": "ngẫu nhiên 20",
     "instance": 0,
     "n": 20,
-    "f3_ms": 2.007,
-    "solver_ms": 12.044
+    "f3_ms": 2.021,
+    "f3_q1_ms": 1.9874,
+    "f3_q3_ms": 2.0568,
+    "f3_runs": 30,
+    "solver_ms": 13.059
    },
    {
     "data": "ngẫu nhiên 20",
     "instance": 1,
     "n": 20,
-    "f3_ms": 1.984,
-    "solver_ms": 2.352
+    "f3_ms": 2.0074,
+    "f3_q1_ms": 1.9807,
+    "f3_q3_ms": 2.0611,
+    "f3_runs": 30,
+    "solver_ms": 2.669
    },
    {
     "data": "ngẫu nhiên 20",
     "instance": 2,
     "n": 20,
-    "f3_ms": 1.8,
-    "solver_ms": 9.822
+    "f3_ms": 1.8608,
+    "f3_q1_ms": 1.8459,
+    "f3_q3_ms": 1.8831,
+    "f3_runs": 30,
+    "solver_ms": 10.77
    },
    {
     "data": "ngẫu nhiên 20",
     "instance": 3,
     "n": 20,
-    "f3_ms": 1.915,
-    "solver_ms": 10.863
+    "f3_ms": 1.8733,
+    "f3_q1_ms": 1.8612,
+    "f3_q3_ms": 1.8804,
+    "f3_runs": 30,
+    "solver_ms": 12.007
    },
    {
     "data": "ngẫu nhiên 20",
     "instance": 4,
     "n": 20,
-    "f3_ms": 2.05,
-    "solver_ms": 7.265
+    "f3_ms": 2.0829,
+    "f3_q1_ms": 2.0748,
+    "f3_q3_ms": 2.1212,
+    "f3_runs": 30,
+    "solver_ms": 7.587
    },
    {
     "data": "ngẫu nhiên 20",
     "instance": 5,
     "n": 20,
-    "f3_ms": 1.259,
-    "solver_ms": 6.697
+    "f3_ms": 1.2575,
+    "f3_q1_ms": 1.2384,
+    "f3_q3_ms": 1.2828,
+    "f3_runs": 30,
+    "solver_ms": 7.318
    },
    {
     "data": "ngẫu nhiên 20",
     "instance": 6,
     "n": 20,
-    "f3_ms": 1.87,
-    "solver_ms": 6.676
+    "f3_ms": 1.9143,
+    "f3_q1_ms": 1.8735,
+    "f3_q3_ms": 1.979,
+    "f3_runs": 30,
+    "solver_ms": 7.086
    },
    {
     "data": "ngẫu nhiên 20",
     "instance": 7,
     "n": 20,
-    "f3_ms": 1.851,
-    "solver_ms": 23.035
+    "f3_ms": 1.921,
+    "f3_q1_ms": 1.8695,
+    "f3_q3_ms": 1.9373,
+    "f3_runs": 30,
+    "solver_ms": 25.06
    },
    {
     "data": "ngẫu nhiên 20",
     "instance": 8,
     "n": 20,
-    "f3_ms": 1.176,
-    "solver_ms": 25.182
+    "f3_ms": 1.2172,
+    "f3_q1_ms": 1.1938,
+    "f3_q3_ms": 1.2368,
+    "f3_runs": 30,
+    "solver_ms": 26.574
    },
    {
     "data": "ngẫu nhiên 20",
     "instance": 9,
     "n": 20,
-    "f3_ms": 1.99,
-    "solver_ms": 4.522
+    "f3_ms": 2.037,
+    "f3_q1_ms": 2.012,
+    "f3_q3_ms": 2.0525,
+    "f3_runs": 30,
+    "solver_ms": 4.852
    },
    {
     "data": "ngẫu nhiên 30",
     "instance": 0,
     "n": 30,
-    "f3_ms": 5.805,
-    "solver_ms": 27.548
+    "f3_ms": 5.9723,
+    "f3_q1_ms": 5.9513,
+    "f3_q3_ms": 6.0047,
+    "f3_runs": 30,
+    "solver_ms": 28.428
    },
    {
     "data": "ngẫu nhiên 30",
     "instance": 1,
     "n": 30,
-    "f3_ms": 5.783,
-    "solver_ms": 137.547
+    "f3_ms": 5.8617,
+    "f3_q1_ms": 5.8154,
+    "f3_q3_ms": 5.9278,
+    "f3_runs": 30,
+    "solver_ms": 146.225
    },
    {
     "data": "ngẫu nhiên 30",
     "instance": 2,
     "n": 30,
-    "f3_ms": 5.854,
-    "solver_ms": 136.908
+    "f3_ms": 5.9352,
+    "f3_q1_ms": 5.867,
+    "f3_q3_ms": 5.9951,
+    "f3_runs": 30,
+    "solver_ms": 157.007
    },
    {
     "data": "ngẫu nhiên 30",
     "instance": 3,
     "n": 30,
-    "f3_ms": 5.827,
-    "solver_ms": 27.614
+    "f3_ms": 5.8955,
+    "f3_q1_ms": 5.8559,
+    "f3_q3_ms": 5.9334,
+    "f3_runs": 30,
+    "solver_ms": 28.969
    },
    {
     "data": "ngẫu nhiên 30",
     "instance": 4,
     "n": 30,
-    "f3_ms": 5.586,
-    "solver_ms": 50.117
+    "f3_ms": 5.657,
+    "f3_q1_ms": 5.6168,
+    "f3_q3_ms": 5.7361,
+    "f3_runs": 30,
+    "solver_ms": 53.033
    },
    {
     "data": "ngẫu nhiên 30",
     "instance": 5,
     "n": 30,
-    "f3_ms": 5.091,
-    "solver_ms": 10.836
+    "f3_ms": 5.2007,
+    "f3_q1_ms": 5.1525,
+    "f3_q3_ms": 5.2527,
+    "f3_runs": 30,
+    "solver_ms": 11.528
    },
    {
     "data": "ngẫu nhiên 30",
     "instance": 6,
     "n": 30,
-    "f3_ms": 5.691,
-    "solver_ms": 26.589
+    "f3_ms": 5.7718,
+    "f3_q1_ms": 5.7248,
+    "f3_q3_ms": 5.8339,
+    "f3_runs": 30,
+    "solver_ms": 27.897
    },
    {
     "data": "ngẫu nhiên 30",
     "instance": 7,
     "n": 30,
-    "f3_ms": 5.763,
-    "solver_ms": 252.8
+    "f3_ms": 5.8404,
+    "f3_q1_ms": 5.819,
+    "f3_q3_ms": 5.8819,
+    "f3_runs": 30,
+    "solver_ms": 257.107
    },
    {
     "data": "ngẫu nhiên 30",
     "instance": 8,
     "n": 30,
-    "f3_ms": 5.613,
-    "solver_ms": 17.287
+    "f3_ms": 5.5373,
+    "f3_q1_ms": 5.5118,
+    "f3_q3_ms": 5.5643,
+    "f3_runs": 30,
+    "solver_ms": 18.086
    },
    {
     "data": "ngẫu nhiên 30",
     "instance": 9,
     "n": 30,
-    "f3_ms": 3.575,
-    "solver_ms": 17.976
+    "f3_ms": 3.606,
+    "f3_q1_ms": 3.553,
+    "f3_q3_ms": 3.6663,
+    "f3_runs": 30,
+    "solver_ms": 19.242
    },
    {
     "data": "ngẫu nhiên 40",
     "instance": 0,
     "n": 40,
-    "f3_ms": 11.926,
-    "solver_ms": 60.574
+    "f3_ms": 12.0698,
+    "f3_q1_ms": 11.9746,
+    "f3_q3_ms": 12.2268,
+    "f3_runs": 30,
+    "solver_ms": 63.104
    },
    {
     "data": "ngẫu nhiên 40",
     "instance": 1,
     "n": 40,
-    "f3_ms": 11.836,
-    "solver_ms": 92.509
+    "f3_ms": 12.1761,
+    "f3_q1_ms": 12.1371,
+    "f3_q3_ms": 12.2256,
+    "f3_runs": 30,
+    "solver_ms": 97.812
    },
    {
     "data": "ngẫu nhiên 40",
     "instance": 2,
     "n": 40,
-    "f3_ms": 12.026,
-    "solver_ms": 164.146
+    "f3_ms": 12.2868,
+    "f3_q1_ms": 12.1972,
+    "f3_q3_ms": 12.4437,
+    "f3_runs": 30,
+    "solver_ms": 176.056
    },
    {
     "data": "ngẫu nhiên 40",
     "instance": 3,
     "n": 40,
-    "f3_ms": 8.089,
-    "solver_ms": 81.339
+    "f3_ms": 8.311,
+    "f3_q1_ms": 8.265,
+    "f3_q3_ms": 8.4247,
+    "f3_runs": 30,
+    "solver_ms": 86.909
    },
    {
     "data": "ngẫu nhiên 40",
     "instance": 4,
     "n": 40,
-    "f3_ms": 12.029,
-    "solver_ms": 173.605
+    "f3_ms": 12.2649,
+    "f3_q1_ms": 12.2059,
+    "f3_q3_ms": 12.3654,
+    "f3_runs": 30,
+    "solver_ms": 175.174
    },
    {
     "data": "ngẫu nhiên 40",
     "instance": 5,
     "n": 40,
-    "f3_ms": 12.152,
-    "solver_ms": 16.315
+    "f3_ms": 12.4485,
+    "f3_q1_ms": 12.3402,
+    "f3_q3_ms": 12.5453,
+    "f3_runs": 30,
+    "solver_ms": 17.309
    },
    {
     "data": "ngẫu nhiên 40",
     "instance": 6,
     "n": 40,
-    "f3_ms": 12.15,
-    "solver_ms": 174.566
+    "f3_ms": 12.2895,
+    "f3_q1_ms": 12.2543,
+    "f3_q3_ms": 12.3348,
+    "f3_runs": 30,
+    "solver_ms": 187.556
    },
    {
     "data": "ngẫu nhiên 40",
     "instance": 7,
     "n": 40,
-    "f3_ms": 12.055,
-    "solver_ms": 21.482
+    "f3_ms": 12.1765,
+    "f3_q1_ms": 12.1134,
+    "f3_q3_ms": 12.2249,
+    "f3_runs": 30,
+    "solver_ms": 23.451
    },
    {
     "data": "ngẫu nhiên 40",
     "instance": 8,
     "n": 40,
-    "f3_ms": 12.355,
-    "solver_ms": 121.695
+    "f3_ms": 12.603,
+    "f3_q1_ms": 12.516,
+    "f3_q3_ms": 12.7139,
+    "f3_runs": 30,
+    "solver_ms": 127.405
    },
    {
     "data": "ngẫu nhiên 40",
     "instance": 9,
     "n": 40,
-    "f3_ms": 12.816,
-    "solver_ms": 349.135
+    "f3_ms": 12.9518,
+    "f3_q1_ms": 12.9184,
+    "f3_q3_ms": 12.9884,
+    "f3_runs": 30,
+    "solver_ms": 371.084
    },
    {
     "data": "34 tỉnh, thành",
     "instance": 0,
     "n": 34,
-    "f3_ms": 8.037,
-    "solver_ms": 105.973
+    "f3_ms": 7.981,
+    "f3_q1_ms": 7.9175,
+    "f3_q3_ms": 8.0344,
+    "f3_runs": 30,
+    "solver_ms": 106.848
    }
   ],
   "e3_loops": [
    {
     "n": 10,
-    "f3_median_ms": 0.311,
-    "f3_max_ms": 0.373
+    "f3_median_ms": 0.346,
+    "f3_max_ms": 0.381
    },
    {
     "n": 20,
-    "f3_median_ms": 1.883,
-    "f3_max_ms": 2.019
+    "f3_median_ms": 1.972,
+    "f3_max_ms": 2.056
    },
    {
     "n": 34,
-    "f3_median_ms": 7.853,
-    "f3_max_ms": 10.717
+    "f3_median_ms": 8.0,
+    "f3_max_ms": 11.183
    },
    {
     "n": 50,
-    "f3_median_ms": 23.173,
-    "f3_max_ms": 35.332
+    "f3_median_ms": 23.009,
+    "f3_max_ms": 23.996
    },
    {
     "n": 100,
-    "f3_median_ms": 165.931,
-    "f3_max_ms": 366.825
+    "f3_median_ms": 158.917,
+    "f3_max_ms": 221.372
    },
    {
     "n": 150,
-    "f3_median_ms": 510.748,
-    "f3_max_ms": 549.549
+    "f3_median_ms": 511.012,
+    "f3_max_ms": 537.081
    },
    {
     "n": 200,
-    "f3_median_ms": 1175.002,
-    "f3_max_ms": 1778.765
+    "f3_median_ms": 1197.549,
+    "f3_max_ms": 1708.094
+   }
+  ],
+  "e4_provinces": [
+   {
+    "center": "Hà Nội",
+    "r": 1,
+    "median_ms": 6.3478,
+    "q1_ms": 6.2787,
+    "q3_ms": 6.4175,
+    "runs": 30
+   },
+   {
+    "center": "Hà Nội",
+    "r": 2,
+    "median_ms": 6.2965,
+    "q1_ms": 6.2503,
+    "q3_ms": 6.3731,
+    "runs": 30
+   },
+   {
+    "center": "Hà Nội",
+    "r": 3,
+    "median_ms": 6.2466,
+    "q1_ms": 6.1894,
+    "q3_ms": 6.2856,
+    "runs": 30
+   },
+   {
+    "center": "Hà Nội",
+    "r": 4,
+    "median_ms": 6.2803,
+    "q1_ms": 6.2034,
+    "q3_ms": 6.3932,
+    "runs": 30
+   },
+   {
+    "center": "Hà Nội",
+    "r": 5,
+    "median_ms": 6.3407,
+    "q1_ms": 6.2955,
+    "q3_ms": 6.4024,
+    "runs": 30
+   },
+   {
+    "center": "Hà Nội",
+    "r": 6,
+    "median_ms": 6.2631,
+    "q1_ms": 6.1931,
+    "q3_ms": 6.3526,
+    "runs": 30
+   },
+   {
+    "center": "Đà Nẵng",
+    "r": 1,
+    "median_ms": 6.2477,
+    "q1_ms": 6.1616,
+    "q3_ms": 6.2941,
+    "runs": 30
+   },
+   {
+    "center": "Đà Nẵng",
+    "r": 2,
+    "median_ms": 6.2488,
+    "q1_ms": 6.226,
+    "q3_ms": 6.2922,
+    "runs": 30
+   },
+   {
+    "center": "Đà Nẵng",
+    "r": 3,
+    "median_ms": 6.2624,
+    "q1_ms": 6.2271,
+    "q3_ms": 6.2879,
+    "runs": 30
+   },
+   {
+    "center": "Đà Nẵng",
+    "r": 4,
+    "median_ms": 6.2284,
+    "q1_ms": 6.1916,
+    "q3_ms": 6.2791,
+    "runs": 30
+   },
+   {
+    "center": "Đà Nẵng",
+    "r": 5,
+    "median_ms": 6.3128,
+    "q1_ms": 6.2648,
+    "q3_ms": 6.3582,
+    "runs": 30
+   },
+   {
+    "center": "Đà Nẵng",
+    "r": 6,
+    "median_ms": 6.3162,
+    "q1_ms": 6.2779,
+    "q3_ms": 6.3779,
+    "runs": 30
+   },
+   {
+    "center": "TP. Hồ Chí Minh",
+    "r": 1,
+    "median_ms": 6.1706,
+    "q1_ms": 6.115,
+    "q3_ms": 6.2058,
+    "runs": 30
+   },
+   {
+    "center": "TP. Hồ Chí Minh",
+    "r": 2,
+    "median_ms": 6.1035,
+    "q1_ms": 6.0606,
+    "q3_ms": 6.1397,
+    "runs": 30
+   },
+   {
+    "center": "TP. Hồ Chí Minh",
+    "r": 3,
+    "median_ms": 6.1087,
+    "q1_ms": 6.0711,
+    "q3_ms": 6.1348,
+    "runs": 30
+   },
+   {
+    "center": "TP. Hồ Chí Minh",
+    "r": 4,
+    "median_ms": 6.0478,
+    "q1_ms": 6.0121,
+    "q3_ms": 6.1184,
+    "runs": 30
+   },
+   {
+    "center": "TP. Hồ Chí Minh",
+    "r": 5,
+    "median_ms": 6.1467,
+    "q1_ms": 6.1057,
+    "q3_ms": 6.1936,
+    "runs": 30
+   },
+   {
+    "center": "TP. Hồ Chí Minh",
+    "r": 6,
+    "median_ms": 6.1429,
+    "q1_ms": 6.0818,
+    "q3_ms": 6.2068,
+    "runs": 30
+   }
+  ],
+  "e5_provinces": [
+   {
+    "b": 2,
+    "median_ms": 0.0922,
+    "q1_ms": 0.0878,
+    "q3_ms": 0.0997,
+    "runs": 30
+   },
+   {
+    "b": 3,
+    "median_ms": 0.1957,
+    "q1_ms": 0.1906,
+    "q3_ms": 0.2037,
+    "runs": 30
+   },
+   {
+    "b": 4,
+    "median_ms": 0.2086,
+    "q1_ms": 0.2036,
+    "q3_ms": 0.2152,
+    "runs": 30
    }
   ],
   "e6_runs": [
@@ -3620,9 +3933,9 @@
     "n": 50,
     "m": 1225,
     "algorithm": "kruskal",
-    "median_ms": 0.3679,
-    "q1_ms": 0.36,
-    "q3_ms": 0.3784,
+    "median_ms": 0.4007,
+    "q1_ms": 0.3936,
+    "q3_ms": 0.4102,
     "runs": 30
    },
    {
@@ -3630,9 +3943,9 @@
     "n": 50,
     "m": 1225,
     "algorithm": "prim",
-    "median_ms": 0.4473,
-    "q1_ms": 0.4255,
-    "q3_ms": 0.4614,
+    "median_ms": 0.473,
+    "q1_ms": 0.4652,
+    "q3_ms": 0.4812,
     "runs": 30
    },
    {
@@ -3640,9 +3953,9 @@
     "n": 50,
     "m": 1225,
     "algorithm": "prim_dense",
-    "median_ms": 0.1281,
-    "q1_ms": 0.125,
-    "q3_ms": 0.136,
+    "median_ms": 0.1433,
+    "q1_ms": 0.1405,
+    "q3_ms": 0.1462,
     "runs": 30
    },
    {
@@ -3650,9 +3963,9 @@
     "n": 100,
     "m": 4950,
     "algorithm": "kruskal",
-    "median_ms": 1.1859,
-    "q1_ms": 1.1733,
-    "q3_ms": 1.1952,
+    "median_ms": 1.2332,
+    "q1_ms": 1.2208,
+    "q3_ms": 1.2503,
     "runs": 30
    },
    {
@@ -3660,9 +3973,9 @@
     "n": 100,
     "m": 4950,
     "algorithm": "prim",
-    "median_ms": 1.2623,
-    "q1_ms": 1.2453,
-    "q3_ms": 1.2803,
+    "median_ms": 1.3037,
+    "q1_ms": 1.2898,
+    "q3_ms": 1.3274,
     "runs": 30
    },
    {
@@ -3670,9 +3983,9 @@
     "n": 100,
     "m": 4950,
     "algorithm": "prim_dense",
-    "median_ms": 0.4415,
-    "q1_ms": 0.4286,
-    "q3_ms": 0.4556,
+    "median_ms": 0.4823,
+    "q1_ms": 0.4747,
+    "q3_ms": 0.4914,
     "runs": 30
    },
    {
@@ -3680,9 +3993,9 @@
     "n": 200,
     "m": 19900,
     "algorithm": "kruskal",
-    "median_ms": 5.0522,
-    "q1_ms": 5.0295,
-    "q3_ms": 5.1299,
+    "median_ms": 5.2015,
+    "q1_ms": 5.1545,
+    "q3_ms": 5.3766,
     "runs": 30
    },
    {
@@ -3690,9 +4003,9 @@
     "n": 200,
     "m": 19900,
     "algorithm": "prim",
-    "median_ms": 4.829,
-    "q1_ms": 4.7963,
-    "q3_ms": 4.905,
+    "median_ms": 4.8809,
+    "q1_ms": 4.8081,
+    "q3_ms": 5.2216,
     "runs": 30
    },
    {
@@ -3700,9 +4013,9 @@
     "n": 200,
     "m": 19900,
     "algorithm": "prim_dense",
-    "median_ms": 1.5862,
-    "q1_ms": 1.5621,
-    "q3_ms": 1.5972,
+    "median_ms": 1.63,
+    "q1_ms": 1.607,
+    "q3_ms": 1.6557,
     "runs": 30
    },
    {
@@ -3710,9 +4023,9 @@
     "n": 400,
     "m": 79800,
     "algorithm": "kruskal",
-    "median_ms": 20.937,
-    "q1_ms": 20.8528,
-    "q3_ms": 21.1844,
+    "median_ms": 21.957,
+    "q1_ms": 21.297,
+    "q3_ms": 22.7589,
     "runs": 30
    },
    {
@@ -3720,9 +4033,9 @@
     "n": 400,
     "m": 79800,
     "algorithm": "prim",
-    "median_ms": 19.5798,
-    "q1_ms": 19.3977,
-    "q3_ms": 20.365,
+    "median_ms": 22.7031,
+    "q1_ms": 21.2827,
+    "q3_ms": 24.1692,
     "runs": 30
    },
    {
@@ -3730,9 +4043,9 @@
     "n": 400,
     "m": 79800,
     "algorithm": "prim_dense",
-    "median_ms": 5.8281,
-    "q1_ms": 5.7803,
-    "q3_ms": 5.9,
+    "median_ms": 6.1907,
+    "q1_ms": 6.074,
+    "q3_ms": 6.2549,
     "runs": 30
    },
    {
@@ -3740,9 +4053,9 @@
     "n": 400,
     "m": 79800,
     "algorithm": "networkx kruskal",
-    "median_ms": 29.6863,
-    "q1_ms": 29.5009,
-    "q3_ms": 29.9751,
+    "median_ms": 31.6494,
+    "q1_ms": 31.0111,
+    "q3_ms": 32.5255,
     "runs": 30
    },
    {
@@ -3750,9 +4063,9 @@
     "n": 400,
     "m": 79800,
     "algorithm": "networkx prim",
-    "median_ms": 35.9726,
-    "q1_ms": 35.3443,
-    "q3_ms": 37.3096,
+    "median_ms": 41.5293,
+    "q1_ms": 38.9009,
+    "q3_ms": 43.401,
     "runs": 30
    },
    {
@@ -3760,9 +4073,9 @@
     "n": 800,
     "m": 319600,
     "algorithm": "kruskal",
-    "median_ms": 112.0544,
-    "q1_ms": 110.8843,
-    "q3_ms": 114.4818,
+    "median_ms": 125.1991,
+    "q1_ms": 121.0456,
+    "q3_ms": 127.7713,
     "runs": 30
    },
    {
@@ -3770,9 +4083,9 @@
     "n": 800,
     "m": 319600,
     "algorithm": "prim",
-    "median_ms": 113.623,
-    "q1_ms": 112.8872,
-    "q3_ms": 115.5506,
+    "median_ms": 124.9107,
+    "q1_ms": 123.3256,
+    "q3_ms": 125.7991,
     "runs": 30
    },
    {
@@ -3780,9 +4093,9 @@
     "n": 800,
     "m": 319600,
     "algorithm": "prim_dense",
-    "median_ms": 24.7167,
-    "q1_ms": 24.6014,
-    "q3_ms": 25.088,
+    "median_ms": 26.983,
+    "q1_ms": 26.4699,
+    "q3_ms": 27.3983,
     "runs": 30
    },
    {
@@ -3790,9 +4103,9 @@
     "n": 800,
     "m": 319600,
     "algorithm": "networkx kruskal",
-    "median_ms": 210.3779,
-    "q1_ms": 208.0613,
-    "q3_ms": 212.8642,
+    "median_ms": 216.2078,
+    "q1_ms": 214.1351,
+    "q3_ms": 219.5926,
     "runs": 30
    },
    {
@@ -3800,9 +4113,9 @@
     "n": 800,
     "m": 319600,
     "algorithm": "networkx prim",
-    "median_ms": 256.7374,
-    "q1_ms": 253.1669,
-    "q3_ms": 259.3298,
+    "median_ms": 269.7746,
+    "q1_ms": 264.036,
+    "q3_ms": 272.0086,
     "runs": 30
    },
    {
@@ -3810,9 +4123,9 @@
     "n": 250,
     "m": 1000,
     "algorithm": "kruskal",
-    "median_ms": 0.9872,
-    "q1_ms": 0.9701,
-    "q3_ms": 1.0016,
+    "median_ms": 1.0015,
+    "q1_ms": 0.9944,
+    "q3_ms": 1.0243,
     "runs": 30
    },
    {
@@ -3820,9 +4133,9 @@
     "n": 250,
     "m": 1000,
     "algorithm": "prim",
-    "median_ms": 1.0832,
-    "q1_ms": 1.0553,
-    "q3_ms": 1.1106,
+    "median_ms": 1.1176,
+    "q1_ms": 1.1011,
+    "q3_ms": 1.1311,
     "runs": 30
    },
    {
@@ -3830,9 +4143,9 @@
     "n": 500,
     "m": 2000,
     "algorithm": "kruskal",
-    "median_ms": 2.2148,
-    "q1_ms": 2.1922,
-    "q3_ms": 2.2394,
+    "median_ms": 2.2472,
+    "q1_ms": 2.2361,
+    "q3_ms": 2.2714,
     "runs": 30
    },
    {
@@ -3840,9 +4153,9 @@
     "n": 500,
     "m": 2000,
     "algorithm": "prim",
-    "median_ms": 2.5685,
-    "q1_ms": 2.5346,
-    "q3_ms": 2.5931,
+    "median_ms": 2.6137,
+    "q1_ms": 2.5908,
+    "q3_ms": 2.6494,
     "runs": 30
    },
    {
@@ -3850,9 +4163,9 @@
     "n": 1000,
     "m": 4000,
     "algorithm": "kruskal",
-    "median_ms": 5.3735,
-    "q1_ms": 5.3456,
-    "q3_ms": 5.4039,
+    "median_ms": 5.456,
+    "q1_ms": 5.4105,
+    "q3_ms": 5.5757,
     "runs": 30
    },
    {
@@ -3860,9 +4173,9 @@
     "n": 1000,
     "m": 4000,
     "algorithm": "prim",
-    "median_ms": 5.8963,
-    "q1_ms": 5.867,
-    "q3_ms": 5.9362,
+    "median_ms": 5.991,
+    "q1_ms": 5.9242,
+    "q3_ms": 6.0373,
     "runs": 30
    },
    {
@@ -3870,9 +4183,9 @@
     "n": 2000,
     "m": 8000,
     "algorithm": "kruskal",
-    "median_ms": 10.9736,
-    "q1_ms": 10.9077,
-    "q3_ms": 11.0405,
+    "median_ms": 11.1432,
+    "q1_ms": 11.0018,
+    "q3_ms": 11.2947,
     "runs": 30
    },
    {
@@ -3880,9 +4193,9 @@
     "n": 2000,
     "m": 8000,
     "algorithm": "prim",
-    "median_ms": 12.563,
-    "q1_ms": 12.4986,
-    "q3_ms": 12.6811,
+    "median_ms": 12.7413,
+    "q1_ms": 12.5847,
+    "q3_ms": 12.935,
     "runs": 30
    },
    {
@@ -3890,9 +4203,9 @@
     "n": 4000,
     "m": 16000,
     "algorithm": "kruskal",
-    "median_ms": 22.0935,
-    "q1_ms": 21.8726,
-    "q3_ms": 22.5468,
+    "median_ms": 22.7796,
+    "q1_ms": 22.3198,
+    "q3_ms": 23.2626,
     "runs": 30
    },
    {
@@ -3900,9 +4213,9 @@
     "n": 4000,
     "m": 16000,
     "algorithm": "prim",
-    "median_ms": 24.5467,
-    "q1_ms": 24.4815,
-    "q3_ms": 24.7835,
+    "median_ms": 25.4804,
+    "q1_ms": 24.7095,
+    "q3_ms": 26.0586,
     "runs": 30
    },
    {
@@ -3910,9 +4223,9 @@
     "n": 4000,
     "m": 16000,
     "algorithm": "networkx kruskal",
-    "median_ms": 18.5016,
-    "q1_ms": 18.3073,
-    "q3_ms": 19.1207,
+    "median_ms": 18.9484,
+    "q1_ms": 18.4994,
+    "q3_ms": 19.7855,
     "runs": 30
    },
    {
@@ -3920,9 +4233,9 @@
     "n": 4000,
     "m": 16000,
     "algorithm": "networkx prim",
-    "median_ms": 17.9161,
-    "q1_ms": 17.8108,
-    "q3_ms": 18.0676,
+    "median_ms": 18.6681,
+    "q1_ms": 17.9313,
+    "q3_ms": 19.7117,
     "runs": 30
    },
    {
@@ -3930,9 +4243,9 @@
     "n": 8000,
     "m": 32000,
     "algorithm": "kruskal",
-    "median_ms": 47.4584,
-    "q1_ms": 47.1413,
-    "q3_ms": 48.7951,
+    "median_ms": 50.0195,
+    "q1_ms": 48.265,
+    "q3_ms": 51.9687,
     "runs": 30
    },
    {
@@ -3940,9 +4253,9 @@
     "n": 8000,
     "m": 32000,
     "algorithm": "prim",
-    "median_ms": 54.19,
-    "q1_ms": 53.8988,
-    "q3_ms": 55.3723,
+    "median_ms": 59.1822,
+    "q1_ms": 56.3609,
+    "q3_ms": 60.8359,
     "runs": 30
    },
    {
@@ -3950,9 +4263,9 @@
     "n": 8000,
     "m": 32000,
     "algorithm": "networkx kruskal",
-    "median_ms": 38.6789,
-    "q1_ms": 38.317,
-    "q3_ms": 42.3534,
+    "median_ms": 42.9779,
+    "q1_ms": 40.4655,
+    "q3_ms": 45.0895,
     "runs": 30
    },
    {
@@ -3960,9 +4273,9 @@
     "n": 8000,
     "m": 32000,
     "algorithm": "networkx prim",
-    "median_ms": 40.1765,
-    "q1_ms": 39.4494,
-    "q3_ms": 41.7358,
+    "median_ms": 46.7301,
+    "q1_ms": 42.3224,
+    "q3_ms": 48.4346,
     "runs": 30
    }
   ],
@@ -3970,31 +4283,31 @@
    {
     "graph": "đầy đủ",
     "algorithm": "kruskal",
-    "slope_vs_m": 1.029,
+    "slope_vs_m": 1.033,
     "theory_m_log_m": 1.103
    },
    {
     "graph": "đầy đủ",
     "algorithm": "prim",
-    "slope_vs_m": 0.993,
+    "slope_vs_m": 1.007,
     "theory_m_log_m": 1.103
    },
    {
     "graph": "đầy đủ",
     "algorithm": "prim_dense",
-    "slope_vs_m": 0.942,
+    "slope_vs_m": 0.937,
     "theory_m_log_m": 1.103
    },
    {
     "graph": "thưa m = 4n",
     "algorithm": "kruskal",
-    "slope_vs_m": 1.112,
+    "slope_vs_m": 1.122,
     "theory_m_log_m": 1.117
    },
    {
     "graph": "thưa m = 4n",
     "algorithm": "prim",
-    "slope_vs_m": 1.117,
+    "slope_vs_m": 1.131,
     "theory_m_log_m": 1.117
    }
   ],
@@ -4003,28 +4316,28 @@
     "workload": "F4 bản BFS, mạng thưa n = 200",
     "function": "resilience.py:unreached",
     "calls": 401,
-    "own_share_pct": 65.8,
-    "cumulative_s": 0.0215
+    "own_share_pct": 66.0,
+    "cumulative_s": 0.0219
    },
    {
     "workload": "F4 bản BFS, mạng thưa n = 200",
     "function": "dựng sẵn:<method 'append' of 'collections.deque' objects>",
     "calls": 79789,
-    "own_share_pct": 15.1,
-    "cumulative_s": 0.0034
+    "own_share_pct": 15.2,
+    "cumulative_s": 0.0035
    },
    {
     "workload": "F4 bản BFS, mạng thưa n = 200",
     "function": "dựng sẵn:<method 'popleft' of 'collections.deque' objects>",
     "calls": 72926,
-    "own_share_pct": 13.5,
+    "own_share_pct": 13.3,
     "cumulative_s": 0.0031
    },
    {
     "workload": "F4 bản BFS, mạng thưa n = 200",
     "function": "experiments.py:connected_sparse",
     "calls": 1,
-    "own_share_pct": 1.3,
+    "own_share_pct": 1.2,
     "cumulative_s": 0.0009
    },
    {
@@ -4032,49 +4345,49 @@
     "function": "resilience.py:edge_failures_bfs",
     "calls": 1,
     "own_share_pct": 0.6,
-    "cumulative_s": 0.0218
+    "cumulative_s": 0.0221
    },
    {
     "workload": "F4 bản BFS, mạng thưa n = 200",
     "function": "random.py:_randbelow_with_getrandbits",
     "calls": 611,
-    "own_share_pct": 0.6,
+    "own_share_pct": 0.5,
     "cumulative_s": 0.0002
    },
    {
     "workload": "F4 bản BFS, mạng thưa n = 1000",
     "function": "resilience.py:unreached",
     "calls": 2001,
-    "own_share_pct": 73.1,
-    "cumulative_s": 0.6384
+    "own_share_pct": 72.9,
+    "cumulative_s": 0.6393
    },
    {
     "workload": "F4 bản BFS, mạng thưa n = 1000",
     "function": "dựng sẵn:<method 'append' of 'collections.deque' objects>",
     "calls": 1998916,
-    "own_share_pct": 13.3,
-    "cumulative_s": 0.0857
+    "own_share_pct": 13.4,
+    "cumulative_s": 0.0868
    },
    {
     "workload": "F4 bản BFS, mạng thưa n = 1000",
     "function": "dựng sẵn:<method 'popleft' of 'collections.deque' objects>",
     "calls": 1998976,
     "own_share_pct": 12.6,
-    "cumulative_s": 0.0815
+    "cumulative_s": 0.0813
    },
    {
     "workload": "F4 bản BFS, mạng thưa n = 1000",
     "function": "resilience.py:edge_failures_bfs",
     "calls": 1,
-    "own_share_pct": 0.7,
-    "cumulative_s": 0.6443
+    "own_share_pct": 0.8,
+    "cumulative_s": 0.6459
    },
    {
     "workload": "F4 bản BFS, mạng thưa n = 1000",
     "function": "resilience.py:_adjacency_list",
     "calls": 1,
     "own_share_pct": 0.2,
-    "cumulative_s": 0.0014
+    "cumulative_s": 0.0018
    },
    {
     "workload": "F4 bản BFS, mạng thưa n = 1000",
@@ -4088,34 +4401,34 @@
     "function": "dựng sẵn:<built-in method builtins.sorted>",
     "calls": 1,
     "own_share_pct": 74.5,
-    "cumulative_s": 0.0235
+    "cumulative_s": 0.0241
    },
    {
     "workload": "Kruskal, đồ thị đầy đủ n = 400",
     "function": "mst.py:<lambda>",
     "calls": 79800,
-    "own_share_pct": 11.7,
-    "cumulative_s": 0.0032
+    "own_share_pct": 12.0,
+    "cumulative_s": 0.0033
    },
    {
     "workload": "Kruskal, đồ thị đầy đủ n = 400",
     "function": "mst.py:kruskal_mst",
     "calls": 1,
     "own_share_pct": 4.8,
-    "cumulative_s": 0.027
+    "cumulative_s": 0.0275
    },
    {
     "workload": "Kruskal, đồ thị đầy đủ n = 400",
     "function": "<string>:__init__",
     "calls": 1233,
-    "own_share_pct": 2.8,
-    "cumulative_s": 0.0008
+    "own_share_pct": 2.6,
+    "cumulative_s": 0.0007
    },
    {
     "workload": "Kruskal, đồ thị đầy đủ n = 400",
     "function": "dsu.py:find",
     "calls": 2464,
-    "own_share_pct": 1.5,
+    "own_share_pct": 1.4,
     "cumulative_s": 0.0007
    },
    {
@@ -4123,13 +4436,13 @@
     "function": "experiments.py:<lambda>",
     "calls": 1,
     "own_share_pct": 1.0,
-    "cumulative_s": 0.0272
+    "cumulative_s": 0.0278
    },
    {
     "workload": "Prim (đống nhị phân), đồ thị đầy đủ n = 400",
     "function": "mst.py:prim_mst",
     "calls": 1,
-    "own_share_pct": 54.5,
+    "own_share_pct": 53.7,
     "cumulative_s": 0.0389
    },
    {
@@ -4137,21 +4450,21 @@
     "function": "dựng sẵn:<method 'append' of 'list' objects>",
     "calls": 161231,
     "own_share_pct": 18.6,
-    "cumulative_s": 0.0076
+    "cumulative_s": 0.0077
    },
    {
     "workload": "Prim (đống nhị phân), đồ thị đầy đủ n = 400",
     "function": "dựng sẵn:<built-in method _heapq.heappush>",
     "calls": 79800,
-    "own_share_pct": 17.2,
-    "cumulative_s": 0.007
+    "own_share_pct": 17.0,
+    "cumulative_s": 0.0071
    },
    {
     "workload": "Prim (đống nhị phân), đồ thị đầy đủ n = 400",
     "function": "experiments.py:<lambda>",
     "calls": 1,
-    "own_share_pct": 5.3,
-    "cumulative_s": 0.0411
+    "own_share_pct": 6.3,
+    "cumulative_s": 0.0415
    },
    {
     "workload": "Prim (đống nhị phân), đồ thị đầy đủ n = 400",
@@ -4166,6 +4479,132 @@
     "calls": 1232,
     "own_share_pct": 1.6,
     "cumulative_s": 0.0007
+   },
+   {
+    "workload": "Kruskal với hợp–tìm thường, đồ thị thưa n = 8000",
+    "function": "experiments.py:find",
+    "calls": 58500,
+    "own_share_pct": 83.3,
+    "cumulative_s": 0.63
+   },
+   {
+    "workload": "Kruskal với hợp–tìm thường, đồ thị thưa n = 8000",
+    "function": "mst.py:kruskal_mst",
+    "calls": 1,
+    "own_share_pct": 9.3,
+    "cumulative_s": 0.7448
+   },
+   {
+    "workload": "Kruskal với hợp–tìm thường, đồ thị thưa n = 8000",
+    "function": "<string>:__init__",
+    "calls": 29251,
+    "own_share_pct": 2.4,
+    "cumulative_s": 0.0179
+   },
+   {
+    "workload": "Kruskal với hợp–tìm thường, đồ thị thưa n = 8000",
+    "function": "dựng sẵn:<built-in method builtins.sorted>",
+    "calls": 1,
+    "own_share_pct": 1.1,
+    "cumulative_s": 0.0103
+   },
+   {
+    "workload": "Kruskal với hợp–tìm thường, đồ thị thưa n = 8000",
+    "function": "experiments.py:union",
+    "calls": 29250,
+    "own_share_pct": 0.9,
+    "cumulative_s": 0.6368
+   },
+   {
+    "workload": "Kruskal với hợp–tìm thường, đồ thị thưa n = 8000",
+    "function": "dsu.py:_check_node",
+    "calls": 58500,
+    "own_share_pct": 0.9,
+    "cumulative_s": 0.0086
+   },
+   {
+    "workload": "Prim quét danh sách chờ, đồ thị đầy đủ n = 200",
+    "function": "dựng sẵn:<built-in method builtins.min>",
+    "calls": 490,
+    "own_share_pct": 94.5,
+    "cumulative_s": 0.1888
+   },
+   {
+    "workload": "Prim quét danh sách chờ, đồ thị đầy đủ n = 200",
+    "function": "mst.py:prim_mst",
+    "calls": 1,
+    "own_share_pct": 3.2,
+    "cumulative_s": 0.1991
+   },
+   {
+    "workload": "Prim quét danh sách chờ, đồ thị đầy đủ n = 200",
+    "function": "dựng sẵn:<method 'append' of 'list' objects>",
+    "calls": 60389,
+    "own_share_pct": 1.5,
+    "cumulative_s": 0.003
+   },
+   {
+    "workload": "Prim quét danh sách chờ, đồ thị đầy đủ n = 200",
+    "function": "experiments.py:prim_with",
+    "calls": 1,
+    "own_share_pct": 0.4,
+    "cumulative_s": 0.1999
+   },
+   {
+    "workload": "Prim quét danh sách chờ, đồ thị đầy đủ n = 200",
+    "function": "<string>:__init__",
+    "calls": 490,
+    "own_share_pct": 0.2,
+    "cumulative_s": 0.0003
+   },
+   {
+    "workload": "Prim quét danh sách chờ, đồ thị đầy đủ n = 200",
+    "function": "experiments.py:scan_pop",
+    "calls": 490,
+    "own_share_pct": 0.1,
+    "cumulative_s": 0.1891
+   },
+   {
+    "workload": "Prim quét ma trận kề, đồ thị thưa n = 1000",
+    "function": "experiments.py:prim_quiet",
+    "calls": 1,
+    "own_share_pct": 41.3,
+    "cumulative_s": 0.0108
+   },
+   {
+    "workload": "Prim quét ma trận kề, đồ thị thưa n = 1000",
+    "function": "experiments.py:scan_row",
+    "calls": 999,
+    "own_share_pct": 35.7,
+    "cumulative_s": 0.0042
+   },
+   {
+    "workload": "Prim quét ma trận kề, đồ thị thưa n = 1000",
+    "function": "experiments.py:<lambda>",
+    "calls": 1,
+    "own_share_pct": 9.1,
+    "cumulative_s": 0.0118
+   },
+   {
+    "workload": "Prim quét ma trận kề, đồ thị thưa n = 1000",
+    "function": "dựng sẵn:<built-in method _heapq.heappop>",
+    "calls": 3033,
+    "own_share_pct": 6.8,
+    "cumulative_s": 0.0008
+   },
+   {
+    "workload": "Prim quét ma trận kề, đồ thị thưa n = 1000",
+    "function": "dựng sẵn:<built-in method _heapq.heappush>",
+    "calls": 4000,
+    "own_share_pct": 3.8,
+    "cumulative_s": 0.0005
+   },
+   {
+    "workload": "Prim quét ma trận kề, đồ thị thưa n = 1000",
+    "function": "<string>:__init__",
+    "calls": 999,
+    "own_share_pct": 2.2,
+    "cumulative_s": 0.0003
    }
   ],
   "e7_bridges": [
@@ -4173,143 +4612,143 @@
     "network": "cây khung",
     "n": 34,
     "links": 33,
-    "bfs_median_ms": 0.0849,
-    "bfs_q1_ms": 0.0836,
-    "bfs_q3_ms": 0.0898,
-    "lowlink_median_ms": 0.0267,
-    "lowlink_q1_ms": 0.024,
-    "lowlink_q3_ms": 0.0321,
-    "speedup": 3.18,
+    "bfs_median_ms": 0.0955,
+    "bfs_q1_ms": 0.0933,
+    "bfs_q3_ms": 0.102,
+    "lowlink_median_ms": 0.0314,
+    "lowlink_q1_ms": 0.0258,
+    "lowlink_q3_ms": 0.0339,
+    "speedup": 3.04,
     "runs": 30
    },
    {
     "network": "mạng dự phòng",
     "n": 34,
     "links": 34,
-    "bfs_median_ms": 0.1029,
-    "bfs_q1_ms": 0.1,
-    "bfs_q3_ms": 0.1096,
-    "lowlink_median_ms": 0.0161,
-    "lowlink_q1_ms": 0.015,
-    "lowlink_q3_ms": 0.0177,
-    "speedup": 6.39,
+    "bfs_median_ms": 0.1113,
+    "bfs_q1_ms": 0.1104,
+    "bfs_q3_ms": 0.1137,
+    "lowlink_median_ms": 0.0188,
+    "lowlink_q1_ms": 0.0176,
+    "lowlink_q3_ms": 0.0214,
+    "speedup": 5.92,
     "runs": 30
    },
    {
     "network": "đồ thị đầy đủ",
     "n": 34,
     "links": 561,
-    "bfs_median_ms": 0.8861,
-    "bfs_q1_ms": 0.8772,
-    "bfs_q3_ms": 0.8961,
-    "lowlink_median_ms": 0.1107,
-    "lowlink_q1_ms": 0.1081,
-    "lowlink_q3_ms": 0.1187,
-    "speedup": 8.0,
+    "bfs_median_ms": 0.8959,
+    "bfs_q1_ms": 0.8883,
+    "bfs_q3_ms": 0.9152,
+    "lowlink_median_ms": 0.1217,
+    "lowlink_q1_ms": 0.1182,
+    "lowlink_q3_ms": 0.1244,
+    "speedup": 7.36,
     "runs": 30
    },
    {
     "network": "cây khung",
     "n": 100,
     "links": 99,
-    "bfs_median_ms": 0.801,
-    "bfs_q1_ms": 0.7858,
-    "bfs_q3_ms": 0.8113,
-    "lowlink_median_ms": 0.074,
-    "lowlink_q1_ms": 0.0721,
-    "lowlink_q3_ms": 0.0802,
-    "speedup": 10.82,
+    "bfs_median_ms": 0.809,
+    "bfs_q1_ms": 0.8022,
+    "bfs_q3_ms": 0.8182,
+    "lowlink_median_ms": 0.0843,
+    "lowlink_q1_ms": 0.0827,
+    "lowlink_q3_ms": 0.0862,
+    "speedup": 9.6,
     "runs": 30
    },
    {
     "network": "mạng dự phòng",
     "n": 100,
     "links": 106,
-    "bfs_median_ms": 0.9018,
-    "bfs_q1_ms": 0.8852,
-    "bfs_q3_ms": 0.9102,
-    "lowlink_median_ms": 0.0484,
-    "lowlink_q1_ms": 0.0456,
-    "lowlink_q3_ms": 0.0526,
-    "speedup": 18.63,
+    "bfs_median_ms": 0.9013,
+    "bfs_q1_ms": 0.8954,
+    "bfs_q3_ms": 0.9156,
+    "lowlink_median_ms": 0.0556,
+    "lowlink_q1_ms": 0.052,
+    "lowlink_q3_ms": 0.0611,
+    "speedup": 16.21,
     "runs": 30
    },
    {
     "network": "thưa m = 2n",
     "n": 100,
     "links": 200,
-    "bfs_median_ms": 2.0549,
-    "bfs_q1_ms": 2.0455,
-    "bfs_q3_ms": 2.0774,
-    "lowlink_median_ms": 0.0733,
-    "lowlink_q1_ms": 0.0711,
-    "lowlink_q3_ms": 0.0766,
-    "speedup": 28.03,
+    "bfs_median_ms": 2.0567,
+    "bfs_q1_ms": 2.0461,
+    "bfs_q3_ms": 2.0692,
+    "lowlink_median_ms": 0.074,
+    "lowlink_q1_ms": 0.0708,
+    "lowlink_q3_ms": 0.0771,
+    "speedup": 27.79,
     "runs": 30
    },
    {
     "network": "đồ thị đầy đủ",
     "n": 100,
     "links": 4950,
-    "bfs_median_ms": 20.0178,
-    "bfs_q1_ms": 19.9998,
-    "bfs_q3_ms": 20.2586,
-    "lowlink_median_ms": 1.1149,
-    "lowlink_q1_ms": 1.1082,
-    "lowlink_q3_ms": 1.1359,
-    "speedup": 17.95,
+    "bfs_median_ms": 20.0415,
+    "bfs_q1_ms": 19.9415,
+    "bfs_q3_ms": 20.1358,
+    "lowlink_median_ms": 1.1054,
+    "lowlink_q1_ms": 1.0947,
+    "lowlink_q3_ms": 1.1284,
+    "speedup": 18.13,
     "runs": 30
    },
    {
     "network": "cây khung",
     "n": 200,
     "links": 199,
-    "bfs_median_ms": 3.1464,
-    "bfs_q1_ms": 3.1262,
-    "bfs_q3_ms": 3.1767,
-    "lowlink_median_ms": 0.1542,
-    "lowlink_q1_ms": 0.1502,
-    "lowlink_q3_ms": 0.1562,
-    "speedup": 20.4,
+    "bfs_median_ms": 3.1279,
+    "bfs_q1_ms": 3.1158,
+    "bfs_q3_ms": 3.1554,
+    "lowlink_median_ms": 0.1662,
+    "lowlink_q1_ms": 0.161,
+    "lowlink_q3_ms": 0.1751,
+    "speedup": 18.82,
     "runs": 30
    },
    {
     "network": "mạng dự phòng",
     "n": 200,
     "links": 206,
-    "bfs_median_ms": 3.3356,
-    "bfs_q1_ms": 3.3165,
-    "bfs_q3_ms": 3.3508,
-    "lowlink_median_ms": 0.0994,
-    "lowlink_q1_ms": 0.097,
-    "lowlink_q3_ms": 0.1026,
-    "speedup": 33.56,
+    "bfs_median_ms": 3.3569,
+    "bfs_q1_ms": 3.3482,
+    "bfs_q3_ms": 3.3709,
+    "lowlink_median_ms": 0.1083,
+    "lowlink_q1_ms": 0.1064,
+    "lowlink_q3_ms": 0.1112,
+    "speedup": 31.0,
     "runs": 30
    },
    {
     "network": "thưa m = 2n",
     "n": 200,
     "links": 400,
-    "bfs_median_ms": 8.7163,
-    "bfs_q1_ms": 8.6804,
-    "bfs_q3_ms": 8.764,
-    "lowlink_median_ms": 0.1311,
-    "lowlink_q1_ms": 0.1292,
-    "lowlink_q3_ms": 0.1394,
-    "speedup": 66.49,
+    "bfs_median_ms": 8.8533,
+    "bfs_q1_ms": 8.8206,
+    "bfs_q3_ms": 8.9138,
+    "lowlink_median_ms": 0.1429,
+    "lowlink_q1_ms": 0.14,
+    "lowlink_q3_ms": 0.1471,
+    "speedup": 61.95,
     "runs": 30
    },
    {
     "network": "đồ thị đầy đủ",
     "n": 200,
     "links": 19900,
-    "bfs_median_ms": 150.4755,
-    "bfs_q1_ms": 149.4013,
-    "bfs_q3_ms": 151.7512,
-    "lowlink_median_ms": 4.5982,
-    "lowlink_q1_ms": 4.5432,
-    "lowlink_q3_ms": 4.6359,
-    "speedup": 32.72,
+    "bfs_median_ms": 191.7459,
+    "bfs_q1_ms": 187.5756,
+    "bfs_q3_ms": 195.9276,
+    "lowlink_median_ms": 4.8115,
+    "lowlink_q1_ms": 4.7536,
+    "lowlink_q3_ms": 4.8845,
+    "speedup": 39.85,
     "runs": 30
    }
   ],
@@ -4317,49 +4756,73 @@
    {
     "workload": "chuỗi hợp(i, 0), n = 3000",
     "n": 3000,
-    "plain_median_ms": 235.565,
-    "plain_q1_ms": 234.7183,
-    "plain_q3_ms": 236.6303,
-    "current_median_ms": 1.5687,
-    "current_q1_ms": 1.5488,
-    "current_q3_ms": 1.5846,
-    "speedup": 150.17,
+    "plain_median_ms": 235.781,
+    "plain_q1_ms": 234.6501,
+    "plain_q3_ms": 236.6579,
+    "current_median_ms": 1.5722,
+    "current_q1_ms": 1.5632,
+    "current_q3_ms": 1.581,
+    "speedup": 149.97,
     "runs": 30
    },
    {
     "workload": "Kruskal, đầy đủ n = 400",
     "n": 400,
-    "plain_median_ms": 22.3054,
-    "plain_q1_ms": 22.2366,
-    "plain_q3_ms": 22.4452,
-    "current_median_ms": 21.3735,
-    "current_q1_ms": 21.2512,
-    "current_q3_ms": 21.552,
-    "speedup": 1.04,
+    "plain_median_ms": 22.9264,
+    "plain_q1_ms": 22.8095,
+    "plain_q3_ms": 23.8116,
+    "current_median_ms": 21.8871,
+    "current_q1_ms": 21.7378,
+    "current_q3_ms": 22.4053,
+    "speedup": 1.05,
     "runs": 30
    },
    {
     "workload": "Kruskal, thưa n = 8000, m = 32000",
     "n": 8000,
-    "plain_median_ms": 660.0818,
-    "plain_q1_ms": 655.5242,
-    "plain_q3_ms": 663.4304,
-    "current_median_ms": 47.0269,
-    "current_q1_ms": 46.8358,
-    "current_q3_ms": 47.6648,
-    "speedup": 14.04,
+    "plain_median_ms": 657.0224,
+    "plain_q1_ms": 653.2856,
+    "plain_q3_ms": 662.7865,
+    "current_median_ms": 47.8661,
+    "current_q1_ms": 47.3491,
+    "current_q3_ms": 49.1058,
+    "speedup": 13.73,
+    "runs": 30
+   },
+   {
+    "workload": "Prim, đầy đủ n = 200: quét danh sách chờ → đống nhị phân",
+    "n": 200,
+    "plain_median_ms": 189.3584,
+    "plain_q1_ms": 188.4019,
+    "plain_q3_ms": 191.2097,
+    "current_median_ms": 5.0048,
+    "current_q1_ms": 4.9581,
+    "current_q3_ms": 5.0491,
+    "speedup": 37.84,
+    "runs": 30
+   },
+   {
+    "workload": "Prim không nhật ký, thưa n = 1000, m = 4000: quét ma trận kề → danh sách kề",
+    "n": 1000,
+    "plain_median_ms": 10.5743,
+    "plain_q1_ms": 10.3603,
+    "plain_q3_ms": 10.7101,
+    "current_median_ms": 2.0418,
+    "current_q1_ms": 2.0349,
+    "current_q3_ms": 2.0803,
+    "speedup": 5.18,
     "runs": 30
    },
    {
     "workload": "Prim trên đồ thị đầy đủ n = 400: đống nhị phân → mảng khoảng cách",
     "n": 400,
-    "plain_median_ms": 21.5068,
-    "plain_q1_ms": 20.5201,
-    "plain_q3_ms": 21.9058,
-    "current_median_ms": 6.0061,
-    "current_q1_ms": 5.974,
-    "current_q3_ms": 6.0504,
-    "speedup": 3.58,
+    "plain_median_ms": 21.6309,
+    "plain_q1_ms": 21.0347,
+    "plain_q3_ms": 22.0461,
+    "current_median_ms": 6.2715,
+    "current_q1_ms": 6.1664,
+    "current_q3_ms": 6.3685,
+    "speedup": 3.45,
     "runs": 30
    }
   ]

@@ -1,4 +1,4 @@
-b,total_km,over_tree_pct,longest_km
-2,2983.5633,9.74,283.756
-3,2731.9063,0.48,208.5542
-4,2718.8588,0.0,208.5542
+b,total_km,over_tree_pct,longest_km,stop
+2,2983.5633,9.74,283.756,"đã xét hết các tuyến từ rẻ đến đắt, mỗi tuyến một lần"
+3,2731.9063,0.48,208.5542,"đã xét hết các tuyến từ rẻ đến đắt, mỗi tuyến một lần"
+4,2718.8588,0.0,208.5542,"đã xét hết các tuyến từ rẻ đến đắt, mỗi tuyến một lần"
