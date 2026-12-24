@@ -18,18 +18,32 @@ from fibernet_api.schemas import FieldError
 
 MIN_POINTS, MAX_POINTS = 2, 200
 MAX_ERRORS = 50
+MAX_EXTRA_LINKS = 20
 
 Pair = tuple[int, int]
 
 
 @dataclass(frozen=True)
-class MstRequest:
+class NetworkRequest:
+    """Bốn trường dữ liệu mà POST /mst và POST /plans cùng nhận."""
+
     points: list[Province]
     terrain_factor: float
     cost_matrix: list[list[float]] | None
     forbidden: set[Pair]    # mỗi cặp có u < v
+
+
+@dataclass(frozen=True)
+class MstRequest(NetworkRequest):
     algorithm: Literal["kruskal", "prim"]
     start: int
+
+
+@dataclass(frozen=True)
+class PlansRequest(NetworkRequest):
+    center: int
+    extra_links: int
+    max_ports: int
 
 
 @dataclass(frozen=True)
@@ -198,36 +212,75 @@ def _forbidden_edges(errors: InputErrors, raw: Any, last: int | None) -> set[Pai
     return forbidden
 
 
-def parse_mst(body: Any, built_in: list[Province]) -> MstRequest:
-    """Đọc yêu cầu của POST /mst, ném InputErrors chứa mọi lỗi tìm được."""
-    errors = InputErrors()
-    fields = ("points", "terrain_factor", "cost_matrix", "forbidden_edges", "algorithm", "start")
-    data = errors.mapping(body, "", fields)
-    if data is None:
-        raise errors
+NETWORK_FIELDS = ("points", "terrain_factor", "cost_matrix", "forbidden_edges")
 
+
+def _network(
+    errors: InputErrors, data: dict[str, Any], built_in: list[Province]
+) -> tuple[list[Province], int | None, float | None, list[list[float]] | None]:
+    """Điểm, số điểm, hệ số địa hình và ma trận chi phí của yêu cầu."""
     raw_points = data.get("points")
     points, n = (built_in, len(built_in)) if raw_points is None else _points(errors, raw_points)
-    last = None if n is None else n - 1  # n là None thì bỏ qua các luật cần n, tránh báo lỗi dây chuyền
-
     terrain_factor = errors.number(data.get("terrain_factor", 1.0), "terrain_factor", "Hệ số địa hình", 1, 10)
     raw_matrix = data.get("cost_matrix")
     cost_matrix = None if raw_matrix is None else _cost_matrix(errors, raw_matrix, n)
-    algorithm = data.get("algorithm", "kruskal")
-    if algorithm not in ("kruskal", "prim"):
-        errors.add("algorithm", 'Thuật toán phải là "kruskal" hoặc "prim".')
-    start = errors.integer(data.get("start", 0), "start", "Đỉnh xuất phát", 0, last)
+    return points, n, terrain_factor, cost_matrix
 
-    forbidden = _forbidden_edges(errors, data.get("forbidden_edges", []), last)
+
+def _allowed_network(errors: InputErrors, data: dict[str, Any], points: list[Province], n: int | None) -> set[Pair]:
+    """Các tuyến cấm; báo lỗi khi chúng làm mạng mất liên thông."""
+    forbidden = _forbidden_edges(errors, data.get("forbidden_edges", []), None if n is None else n - 1)
     if forbidden and n == len(points):
         allowed = ((u, v) for u in range(n) for v in range(u + 1, n) if (u, v) not in forbidden)
         if isolated := _outside_main_cluster(n, allowed):
             names = _listed([points[i].name for i in isolated])
             errors.add("forbidden_edges", f"Các tuyến cấm làm mạng mất liên thông. Điểm bị cô lập: {names}.")
+    return forbidden
+
+
+def parse_mst(body: Any, built_in: list[Province]) -> MstRequest:
+    """Đọc yêu cầu của POST /mst, ném InputErrors chứa mọi lỗi tìm được."""
+    errors = InputErrors()
+    data = errors.mapping(body, "", (*NETWORK_FIELDS, "algorithm", "start"))
+    if data is None:
+        raise errors
+
+    points, n, terrain_factor, cost_matrix = _network(errors, data, built_in)
+    last = None if n is None else n - 1  # n là None thì bỏ qua các luật cần n, tránh báo lỗi dây chuyền
+    algorithm = data.get("algorithm", "kruskal")
+    if algorithm not in ("kruskal", "prim"):
+        errors.add("algorithm", 'Thuật toán phải là "kruskal" hoặc "prim".')
+    start = errors.integer(data.get("start", 0), "start", "Đỉnh xuất phát", 0, last)
+    forbidden = _allowed_network(errors, data, points, n)
 
     if errors.items or terrain_factor is None or start is None:
         raise errors
     return MstRequest(points, terrain_factor, cost_matrix, forbidden, algorithm, start)
+
+
+def parse_plans(body: Any, built_in: list[Province], built_in_center: int) -> PlansRequest:
+    """Đọc yêu cầu của POST /plans, ném InputErrors chứa mọi lỗi tìm được."""
+    errors = InputErrors()
+    data = errors.mapping(body, "", (*NETWORK_FIELDS, "center", "extra_links", "max_ports"))
+    if data is None:
+        raise errors
+
+    points, n, terrain_factor, cost_matrix = _network(errors, data, built_in)
+    raw_center = data.get("center")
+    if raw_center is None:
+        raw_center = built_in_center if data.get("points") is None else 0
+    center = errors.integer(raw_center, "center", "Trung tâm", 0, None if n is None else n - 1)
+    extra_links = errors.integer(
+        data.get("extra_links", 2), "extra_links", "Số tuyến thêm r", 0, MAX_EXTRA_LINKS
+    )
+    max_ports = errors.integer(
+        data.get("max_ports", 2), "max_ports", "Số cổng tối đa mỗi điểm b", 2, MAX_POINTS - 1
+    )
+    forbidden = _allowed_network(errors, data, points, n)
+
+    if errors.items or terrain_factor is None or center is None or extra_links is None or max_ports is None:
+        raise errors
+    return PlansRequest(points, terrain_factor, cost_matrix, forbidden, center, extra_links, max_ports)
 
 
 def parse_failures(body: Any) -> FailuresRequest:

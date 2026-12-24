@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 from fibernet_api import schemas, service
-from fibernet_api.validation import InputErrors, parse_failures, parse_mst
+from fibernet_api.validation import InputErrors, parse_failures, parse_mst, parse_plans
 
 BAD_BODY = schemas.FieldError(field="body", message="Thân yêu cầu rỗng hoặc không phải JSON hợp lệ.")
 HTTP_MESSAGES = {404: "API không có địa chỉ này.", 405: "Địa chỉ này không nhận phương thức vừa gọi."}
@@ -19,6 +19,10 @@ HTTP_MESSAGES = {404: "API không có địa chỉ này.", 405: "Địa chỉ n�
 MST_EXAMPLE = {
     "points": None, "terrain_factor": 1.0, "cost_matrix": None,
     "forbidden_edges": [[0, 3]], "algorithm": "kruskal", "start": 0,
+}
+PLANS_EXAMPLE: dict[str, Any] = {
+    "points": None, "terrain_factor": 1.0, "cost_matrix": None, "forbidden_edges": [],
+    "center": None, "extra_links": 2, "max_ports": 2,
 }
 FAILURES_EXAMPLE = {
     "num_points": 3, "center": 0,
@@ -74,6 +78,12 @@ def points() -> schemas.PointsResponse:
 def mst(body: Annotated[Any, Body(examples=[MST_EXAMPLE])]) -> schemas.MstResponse:
     """Cây khung nhỏ nhất bằng Kruskal hoặc Prim, kèm log từng bước."""
     return service.solve_mst(parse_mst(body, service.PROVINCES))
+
+
+@app.post("/plans")
+def plans(body: Annotated[Any, Body(examples=[PLANS_EXAMPLE])]) -> schemas.PlansResponse:
+    """Bốn phương án: cây khung, thêm r tuyến, mạng dự phòng, giới hạn cổng."""
+    return service.solve_plans(parse_plans(body, service.PROVINCES, service.CENTER))
 
 
 @app.post("/failures")
