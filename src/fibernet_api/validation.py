@@ -80,12 +80,15 @@ class InputErrors(Exception):
                 self.add(f"{field}.{key}" if field else key, f"Trường lạ. Chỉ nhận: {', '.join(allowed)}.")
         return value
 
-    def sequence(self, value: Any, field: str, label: str, length: int | None = None) -> list[Any] | None:
+    def sequence(
+        self, value: Any, field: str, label: str, length: int | None = None, unit: str = ""
+    ) -> list[Any] | None:
+        """`unit` là tên một phần tử, để lời báo sai số lượng nói bằng từ người dùng thấy trong tệp."""
         if not isinstance(value, list):
             self.add(field, f"{label} bị thiếu hoặc không phải là danh sách.")
             return None
         if length is not None and len(value) != length:
-            self.add(field, f"{label} phải có đúng {length} phần tử, nhận {len(value)}.")
+            self.add(field, f"{label} phải có đúng {length} {unit}, nhận {len(value)}.")
         return value
 
     def text(self, value: Any, field: str, label: str, max_length: int) -> str | None:
@@ -180,9 +183,9 @@ def _points(errors: InputErrors, raw: Any) -> tuple[list[Province], int | None]:
 
 def _cost_matrix(errors: InputErrors, raw: Any, n: int | None) -> list[list[float]]:
     matrix: list[list[float | None]] = []
-    for i, raw_row in enumerate(errors.sequence(raw, "cost_matrix", "Danh sách hàng của ma trận", n) or []):
+    for i, raw_row in enumerate(errors.sequence(raw, "cost_matrix", "Ma trận chi phí", n, "dòng") or []):
         field = f"cost_matrix[{i}]"
-        row = errors.sequence(raw_row, field, "Hàng của ma trận", n) or []
+        row = errors.sequence(raw_row, field, "Dòng này của ma trận", n, "ô") or []
         matrix.append([errors.number(cost, f"{field}[{j}]", "Chi phí", 0) for j, cost in enumerate(row)])
     for i, costs in enumerate(matrix):
         for j, cost in enumerate(costs):
@@ -234,7 +237,8 @@ def _allowed_network(errors: InputErrors, data: dict[str, Any], points: list[Pro
         allowed = ((u, v) for u in range(n) for v in range(u + 1, n) if (u, v) not in forbidden)
         if isolated := _outside_main_cluster(n, allowed):
             names = _listed([points[i].name for i in isolated])
-            errors.add("forbidden_edges", f"Các tuyến cấm làm mạng mất liên thông. Điểm bị cô lập: {names}.")
+            advice = "Hãy bỏ bớt tuyến bị cấm của điểm vừa nêu."
+            errors.add("forbidden_edges", f"Các tuyến cấm làm mạng mất liên thông. Điểm bị cô lập: {names}. {advice}")
     return forbidden
 
 

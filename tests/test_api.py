@@ -12,6 +12,7 @@ import sys
 import tempfile
 import tomllib
 import unicodedata
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -219,7 +220,8 @@ def test_disconnecting_forbidden_edges_give_the_same_error_for_both_algorithms()
     )
     assert kruskal == prim
     [(field, message)] = kruskal
-    assert field == "forbidden_edges" and message.endswith(f"Điểm bị cô lập: {names[32]}.")
+    advice = "Hãy bỏ bớt tuyến bị cấm của điểm vừa nêu."
+    assert field == "forbidden_edges" and message.endswith(f"Điểm bị cô lập: {names[32]}. {advice}")
 
 
 @pytest.mark.parametrize("algorithm", ["kruskal", "prim"])
@@ -276,9 +278,9 @@ MST_RULES: list[tuple[dict[str, Any], str, str]] = [
     ({"terrain_factor": math.nan}, "terrain_factor", "hữu hạn"),
     ({"terrain_factor": math.inf}, "terrain_factor", "hữu hạn"),
     ({"points": [A, B], "cost_matrix": 5}, "cost_matrix", "không phải là danh sách"),
-    ({"points": [A, B], "cost_matrix": [[0, 1]]}, "cost_matrix", "đúng 2 phần tử, nhận 1"),
+    ({"points": [A, B], "cost_matrix": [[0, 1]]}, "cost_matrix", "đúng 2 dòng, nhận 1"),
     ({"points": [A, B], "cost_matrix": [[0, 1], 5]}, "cost_matrix[1]", "không phải là danh sách"),
-    ({"points": [A, B], "cost_matrix": [[0, 1], [1]]}, "cost_matrix[1]", "đúng 2 phần tử, nhận 1"),
+    ({"points": [A, B], "cost_matrix": [[0, 1], [1]]}, "cost_matrix[1]", "đúng 2 ô, nhận 1"),
     ({"points": [A, B], "cost_matrix": [[0, "1"], [1, 0]]}, "cost_matrix[0][1]", "không phải là số"),
     ({"points": [A, B], "cost_matrix": [[0, 1], [math.nan, 0]]}, "cost_matrix[1][0]", "hữu hạn"),
     ({"points": [A, B], "cost_matrix": [[0, 1], [-1, 0]]}, "cost_matrix[1][0]", "lớn hơn hoặc bằng 0, nhận -1"),
@@ -489,6 +491,61 @@ def test_failures_reports_every_error_at_once() -> None:
     assert sorted(field for field, _ in errors_of(post("/failures", request))) == sorted([
         "la", "center", "edges[1]", "edges[2]", "edges[2].weight", "edges",
     ])
+
+
+# --- Phần mô tả thân yêu cầu ở /docs ---
+
+
+def described(path: str) -> dict[str, Any]:
+    operation = client.get("/openapi.json").json()["paths"][path]["post"]
+    schema: dict[str, Any] = operation["requestBody"]["content"]["application/json"]["schema"]
+    return schema
+
+
+@pytest.mark.parametrize("path", ["/mst", "/plans", "/failures"])
+def test_docs_list_the_fields_the_api_takes(path: str) -> None:
+    schema = described(path)
+    [example] = schema["examples"]
+    assert post(path, example).status_code == 200
+    [(_, message)] = errors_of(post(path, example | {"la": 1}))
+    assert message == f"Trường lạ. Chỉ nhận: {', '.join(schema['properties'])}."
+    for name, field in schema["properties"].items():
+        assert field["type"] and field["description"], name
+        answer = post(path, {key: value for key, value in example.items() if key != name})
+        assert (answer.status_code == 422) == (name in schema["required"]), name
+
+
+@pytest.mark.parametrize(
+    ("path", "field", "request_with"),
+    [
+        ("/mst", "terrain_factor", lambda value: {"terrain_factor": value}),
+        (
+            "/mst", "points",
+            lambda size: {"points": [A | {"code": f"{i}", "name": f"{i}", "lat": i / 9} for i in range(size)]},
+        ),
+        ("/mst", "points[1].code", lambda size: {"points": [A, B | {"code": "x" * size}]}),
+        ("/mst", "points[1].name", lambda size: {"points": [A, B | {"name": "x" * size}]}),
+        ("/mst", "points[1].lat", lambda value: {"points": [A, B | {"lat": value}]}),
+        ("/mst", "points[1].lon", lambda value: {"points": [A, B | {"lon": value}]}),
+        ("/mst", "forbidden_edges[0]", lambda size: {"forbidden_edges": [[0, 3, 5][:size]]}),
+        ("/plans", "extra_links", lambda value: {"extra_links": value}),
+        ("/plans", "max_ports", lambda value: {"max_ports": value}),
+        ("/failures", "num_points", lambda value: NETWORK | {"num_points": value}),
+    ],
+)
+def test_docs_give_the_range_the_api_enforces(
+    path: str, field: str, request_with: Callable[[int], dict[str, Any]]
+) -> None:
+    schema = described(path)
+    for name in re.findall(r"\w+", field):
+        schema = schema["items"] if name.isdigit() else schema["properties"][name]
+    limits = (("minimum", "maximum"), ("minLength", "maxLength"), ("minItems", "maxItems"))
+    least, most = next(pair for pair in limits if pair[0] in schema)
+    low, high = round(schema[least]), round(schema[most])
+    for value, allowed in ((low, True), (low - 1, False), (high, True), (high + 1, False)):
+        response = post(path, request_with(value))
+        rejected = response.status_code == 422 and field in dict(errors_of(response))
+        assert rejected != allowed, value
 
 
 # --- Dữ liệu ngẫu nhiên ---
