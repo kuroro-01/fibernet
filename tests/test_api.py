@@ -7,6 +7,7 @@ import math
 import os
 import random
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -167,13 +168,25 @@ def test_missing_fields_mean_the_documented_defaults() -> None:
     assert post("/mst", {}).json() == post("/mst", explicit).json()
 
 
-def test_runs_from_any_directory(tmp_path: Path) -> None:
+def check_built_in_points(source: Path, folder: Path) -> None:
+    """Mã nằm ở `source`, lệnh chạy đứng ở `folder`: API vẫn phải đọc được 34 điểm."""
     code = "from fibernet_api.service import PROVINCES; print(len(PROVINCES))"
     done = subprocess.run(
-        [sys.executable, "-B", "-c", code], cwd=tmp_path, env={**os.environ, "PYTHONPATH": str(ROOT / "src")},
+        [sys.executable, "-B", "-c", code], cwd=folder, env={**os.environ, "PYTHONPATH": str(source)},
         capture_output=True, text=True, check=False,
     )
     assert done.stdout.strip() == "34", done.stderr
+
+
+def test_runs_from_any_directory(tmp_path: Path) -> None:
+    check_built_in_points(ROOT / "src", tmp_path)
+
+
+def test_copy_installed_outside_the_project_finds_the_points(tmp_path: Path) -> None:
+    """Cài không có -e thì mã nằm trong site-packages, không còn ở cạnh thư mục data/."""
+    for package in ("fibernet", "fibernet_api"):
+        shutil.copytree(ROOT / "src" / package, tmp_path / package)
+    check_built_in_points(tmp_path, ROOT)
 
 
 # --- Ý nghĩa của từng tham số ---

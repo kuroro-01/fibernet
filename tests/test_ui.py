@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
 import subprocess
 import sys
 import threading
+import tomllib
 from collections.abc import Callable, Iterable
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -21,6 +24,7 @@ import fibernet_ui.app
 from fibernet_api.main import app
 from fibernet_ui import api, files, maps, wording
 
+ROOT = Path(__file__).resolve().parents[1]
 POINTS = "code,name,lat,lon\nHN,Hà Nội,21.03,105.85\nHP,Hải Phòng,20.86,106.68\nHUE,Huế,16.46,107.59\nDN,Đà Nẵng,16.05,108.21\n"
 
 
@@ -113,9 +117,26 @@ def test_map_has_its_own_labels_and_no_outside_tiles(page: AppTest) -> None:
     for name in ("Quần đảo Hoàng Sa (Việt Nam)", "Quần đảo Trường Sa (Việt Nam)", "Cà Mau"):
         assert json.dumps(name)[1:-1] in base
     assert "tileLayer" not in base
-    assert args["js_links"] == ["https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"]
-    with pytest.raises(RuntimeError, match="khong-co.js .*pip install -e"):  # thiếu tệp nền thì chỉ cách cài lại
+    # Trình duyệt không phải tải gì từ Internet, nên mất mạng vẫn có bản đồ.
+    assert len(args["js_links"]) == len(args["css_links"]) == 1
+    assert all(link.startswith("data:text/") for link in args["js_links"] + args["css_links"])
+    with pytest.raises(RuntimeError, match="khong-co.js .*git restore"):  # thiếu tệp thì chỉ cách lấy lại
         maps._bundled("khong-co.js")
+
+
+def test_leaflet_is_the_published_build() -> None:
+    notice = (maps.HERE / "LICENSE-leaflet.txt").read_text(encoding="utf-8")
+    recorded = dict(re.findall(r"^([0-9a-f]{64})  (\S+)$", notice, re.MULTILINE))
+    found = {hashlib.sha256(path.read_bytes()).hexdigest(): path.name for path in maps.HERE.glob("leaflet.*")}
+    assert found == recorded and "BSD 2-Clause License" in notice
+
+
+def test_every_bundled_file_is_listed_for_a_normal_install() -> None:
+    """Không kê trong pyproject.toml thì chỉ bản cài -e mới có tệp, bản cài thường mất bản đồ."""
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    globs = project["tool"]["setuptools"]["package-data"]["fibernet_ui"]
+    listed = {path.name for glob in globs for path in maps.HERE.glob(glob)}
+    assert listed == {path.name for path in maps.HERE.glob("[!._]*.*") if path.suffix != ".py"}
 
 
 def test_terrain_factor_changes_the_total(page: AppTest) -> None:

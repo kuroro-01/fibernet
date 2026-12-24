@@ -35,6 +35,10 @@ exp = [
 [tool.setuptools.packages.find]
 where = ["src"]
 
+# Thiếu mục này thì bản cài không có -e mất nền bản đồ và Leaflet.
+[tool.setuptools.package-data]
+fibernet_ui = ["*.js", "*.css", "*.geojson", "LICENSE-*.txt"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 

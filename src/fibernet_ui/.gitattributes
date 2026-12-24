@@ -1,0 +1,2 @@
+# Leaflet phải giữ nguyên từng byte thì mới khớp SHA-256 ghi trong LICENSE-leaflet.txt.
+leaflet.* -text
