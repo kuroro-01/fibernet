@@ -123,7 +123,7 @@ python scripts/plot_experiments.py    # vẽ bốn biểu đồ từ các bảng
 
 Lần chạy dùng trong báo cáo được giữ ở [`docs/thuc-nghiem/`](docs/thuc-nghiem/): `ket-qua.json` là kết quả đầy đủ, 17 tệp CSV là các bảng, bốn tệp PNG là biểu đồ. Lần chạy này bắt đầu lúc 18:49 ngày 24/12/2026 từ commit `bb55b99`, trên máy Apple M4 Pro (12 lõi, RAM 24 GB), macOS 26.7.3, Python 3.15.2.
 
-Muốn đối chiếu, so `ket-qua.json` bạn vừa tạo với tệp này. Phần `results` phải giống hệt khi dùng cùng phiên bản thư viện ghi ở phần `meta`. Phần `timing` là thời gian đo nên đổi theo máy.
+Muốn đối chiếu, so `ket-qua.json` bạn vừa tạo với tệp này. Phần `results` phải giống hệt khi dùng cùng phiên bản thư viện ghi ở phần `meta`, trừ `max_distance_formula_difference_km` ở E1: đó là sai số làm tròn, cỡ 10⁻¹² km, mỗi hệ điều hành cho một số. Phần `timing` là thời gian đo nên đổi theo máy.
 
 ## Chứng minh bằng Lean
 
