@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import json
+from collections.abc import Callable
 from itertools import combinations
+from pathlib import Path
 from typing import Any
 
 import networkx as nx
@@ -11,6 +14,7 @@ from fastapi.testclient import TestClient
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
+from fibernet_api import service
 from fibernet_api.main import app
 
 IDS = ["tree", "extra", "redundant", "ports"]
@@ -200,3 +204,34 @@ def test_random_networks_match_networkx(body: dict[str, Any]) -> None:
     graph = nx.complete_graph(len(body["points"]))
     graph.remove_edges_from(banned)
     assert bool(plans["redundant"]["problem"]) == nx.has_bridges(graph)
+
+
+def broken(change: Callable[[list[dict[str, Any]]], Any]) -> str:
+    records = json.loads(service.DATA_FILE.read_text(encoding="utf-8"))
+    change(records)
+    return json.dumps(records, ensure_ascii=False)
+
+
+@pytest.mark.parametrize(
+    ("content", "reason"),
+    [
+        (lambda: None, "không mở được tệp"),
+        (lambda: '[{"code": "01",', "JSON hợp lệ"),
+        (lambda: broken(lambda records: records[3].pop("lat")), "thiếu trường 'lat'"),
+        (lambda: broken(lambda records: records[3].update(lat=None)), "sai kiểu"),
+        (lambda: broken(lambda records: records.pop()), "34"),
+        (lambda: broken(lambda records: records[0].update(name="Khác")), "Hà Nội"),
+    ],
+    ids=["thiếu tệp", "JSON cụt", "thiếu trường", "sai kiểu", "thiếu tỉnh", "thiếu Hà Nội"],
+)
+def test_broken_point_set_says_how_to_get_it_back(
+    tmp_path: Path, content: Callable[[], str | None], reason: str
+) -> None:
+    path = tmp_path / "provinces_points.json"
+    if (text := content()) is not None:
+        path.write_text(text, encoding="utf-8")
+    with pytest.raises(RuntimeError) as caught:
+        service.load_built_in_points(path)
+    message = str(caught.value)
+    assert str(path) in message and reason in message and "git restore" in message
+    assert caught.value.__cause__ is not None

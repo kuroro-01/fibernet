@@ -1,6 +1,7 @@
 """Dữ liệu có sẵn và phép tính của API, gọi thẳng thư viện lõi."""
 from __future__ import annotations
 
+import json
 import math
 import re
 from pathlib import Path
@@ -28,8 +29,34 @@ from fibernet_api.validation import (
 DATA_FILE = Path(__file__).resolve().parents[2] / "data" / "processed" / "provinces_points.json"
 SOURCE = "© những người đóng góp OpenStreetMap (ODbL), truy cập 2026-12-24"
 
-PROVINCES = load_provinces_json(DATA_FILE)
-CENTER = next(i for i, province in enumerate(PROVINCES) if province.name == "Hà Nội")
+
+
+def load_built_in_points(path: Path) -> tuple[list[Province], int]:
+    """Bộ điểm có sẵn và chỉ số Hà Nội (trung tâm mặc định); tệp thiếu hay hỏng thì báo cách lấy lại."""
+    try:
+        provinces = load_provinces_json(path)
+        names = [province.name for province in provinces]
+        if "Hà Nội" not in names:
+            raise ValueError("không có điểm tên Hà Nội để làm trung tâm mặc định")
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        if isinstance(error, OSError):
+            reason = "không mở được tệp (thiếu tệp hoặc không có quyền đọc)"
+        elif isinstance(error, json.JSONDecodeError):
+            reason = f"nội dung không phải JSON hợp lệ (dòng {error.lineno})"
+        elif isinstance(error, KeyError):
+            reason = f"có bản ghi thiếu trường {error}"
+        elif isinstance(error, TypeError):
+            reason = "dữ liệu sai kiểu"
+        else:
+            reason = str(error)
+        raise RuntimeError(
+            f"Không đọc được bộ điểm {path}: {reason}. "
+            f"Ở thư mục dự án, chạy `git restore data/processed/{path.name}` để lấy lại tệp rồi khởi động lại."
+        ) from error
+    return provinces, names.index("Hà Nội")
+
+
+PROVINCES, CENTER = load_built_in_points(DATA_FILE)
 
 
 def _public(points: list[Province]) -> list[schemas.Point]:
