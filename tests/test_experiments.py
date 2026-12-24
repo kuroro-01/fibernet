@@ -81,6 +81,16 @@ def test_border_info_names_the_weakest_tree_link_and_the_best_single_links(runs:
     assert info["r1_km_min"] == pytest.approx(1263.61, abs=0.01)
 
 
+def test_f5_and_port_limits_have_times_and_a_stopping_rule(runs: list[dict[str, Any]]) -> None:
+    """M4: hàng nào của F5 và giới hạn cổng trên 34 điểm cũng có thời gian đo lặp lại và điều kiện dừng."""
+    for table, keys in (("e4_provinces", ("center", "r")), ("e5_provinces", ("b",))):
+        rows, times = runs[0]["results"][table], runs[0]["timing"][table]
+        assert [[row[key] for key in keys] for row in rows] == [[row[key] for key in keys] for row in times], table
+        assert all(row["runs"] == 3 and 0 < row["q1_ms"] <= row["median_ms"] <= row["q3_ms"] for row in times), table
+        (stop,) = {row["stop"] for row in rows}
+        assert stop.startswith("đã xét hết"), table
+
+
 def test_array_prim_only_adds_rows_to_the_timing_tables(runs: list[dict[str, Any]]) -> None:
     timing = runs[0]["timing"]
     for table in ("e6_runs", "e6_slopes"):  # bản mảng chỉ đo trên đồ thị đầy đủ

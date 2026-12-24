@@ -11,7 +11,8 @@ với bảng của `results` thì tệp CSV có thêm đuôi `_ms`.
 E1 tổng cây khung đối chứng (N1); E2 bảng phương án (N2); E3 chất lượng F3 (T4, M4); E4 F5 so cận dưới và tối
 ưu; E5 giới hạn cổng; E9 độ nhạy khi cấm tuyến đi ngoài ranh giới tỉnh; E8 kiểm thử đột biến (R3); E6 thời gian
 Kruskal, Prim, Prim dạng mảng trên đồ thị đầy đủ, và networkx làm cài đặt tham chiếu ở các cỡ lớn nhất (T2);
-E7 điểm nóng và trước/sau (R8). Vẽ biểu đồ từ kết quả: `python scripts/plot_experiments.py`.
+E7 điểm nóng và trước/sau (R8). E3, E4, E5 ghi cả thời gian chạy và điều kiện dừng trên 34 điểm (M4). Vẽ biểu đồ
+từ kết quả: `python scripts/plot_experiments.py`.
 
 Thiếu scipy thì bỏ các cột nghiệm tối ưu; thiếu networkx hoặc mutmut thì bỏ phần cần tới nó. Phần bị bỏ được
 ghi trong `meta.skipped`.
@@ -660,6 +661,9 @@ def e3_loop_counts(quick: bool) -> tuple[Rows, Rows]:
 
 # --- E4: F5 -----------------------------------------------------------------------------------------------------
 
+F5_STOP = "đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
+
+
 def f5_case(n: int, edges: list[Edge], tree: list[Edge], r: int, center: int) -> dict[str, Any]:
     extra = add_backup_edges(n, edges, tree, r, center)
     row: dict[str, Any] = {
@@ -678,12 +682,21 @@ def f5_case(n: int, edges: list[Edge], tree: list[Edge], r: int, center: int) ->
     return row
 
 
-def e4_extra_links(points: list[Province], quick: bool) -> tuple[Rows, Rows]:
+def e4_extra_links(points: list[Province], quick: bool) -> tuple[Rows, Rows, Rows]:
+    full34 = len(points)
     names = [p.name for p in points]
     edges = build_complete_graph_edges(points)
-    tree = kruskal_mst(len(points), edges).edges
-    provinces = [{"center": c, **f5_case(len(points), edges, tree, r, names.index(c))}
-                 for c in CENTERS for r in range(1, 7)]
+    tree = kruskal_mst(full34, edges).edges
+    provinces: Rows = []
+    times: Rows = []
+    for name in CENTERS:
+        center = names.index(name)
+        for r in range(1, 7):
+            provinces.append({"center": name, **f5_case(full34, edges, tree, r, center), "stop": F5_STOP})
+            # Tính cả việc dựng cây khung, như f3_ms ở E3.
+            times.append({"center": name, "r": r, **measure(
+                lambda: add_backup_edges(full34, edges, kruskal_mst(full34, edges).edges, r, center),
+                3 if quick else 30)})
     rows: Rows = []
     count = 2 if quick else 30
     for n in (10, 20) if quick else (10, 20, 30, 40):
@@ -701,10 +714,13 @@ def e4_extra_links(points: list[Province], quick: bool) -> tuple[Rows, Rows]:
                 row["length_ratio_mean"] = round(statistics.fmean(ratios), 4) if ratios else ""
                 row["length_ratio_max"] = max(ratios, default="")
             rows.append(row)
-    return provinces, rows
+    return provinces, rows, times
 
 
 # --- E5: giới hạn cổng ------------------------------------------------------------------------------------------
+
+PORTS_STOP = "đã xét hết các tuyến từ rẻ đến đắt, mỗi tuyến một lần"
+
 
 def kruskal_ports(n: int, edges: list[Edge], limit: int) -> float:
     try:
@@ -722,7 +738,7 @@ def forbid(n: int, edges: list[Edge], fraction: float, seed: str) -> list[Edge]:
             return kept
 
 
-def e5_ports(points: list[Province], quick: bool) -> tuple[Rows, Rows, Rows]:
+def e5_ports(points: list[Province], quick: bool) -> tuple[Rows, Rows, Rows, Rows]:
     count = 3 if quick else 30
     small: Rows = []
     for n in (5, 6) if quick else (5, 6, 7, 8):
@@ -751,10 +767,13 @@ def e5_ports(points: list[Province], quick: bool) -> tuple[Rows, Rows, Rows]:
     edges = build_complete_graph_edges(points)
     base = total(kruskal_mst(n, edges).edges)
     provinces: Rows = []
+    times: Rows = []
     for limit in (2, 3, 4):
         links = limited_tree(n, edges, limit)
         provinces.append({"b": limit, "total_km": round4(total(links)),
-                          "over_tree_pct": round(100 * (total(links) / base - 1), 2), "longest_km": longest(links)})
+                          "over_tree_pct": round(100 * (total(links) / base - 1), 2), "longest_km": longest(links),
+                          "stop": PORTS_STOP})
+        times.append({"b": limit, **measure(lambda: limited_tree(n, edges, limit), 3 if quick else 30)})
     trials = 10 if quick else 200
     failures: Rows = []
     for limit in (2, 3):
@@ -764,7 +783,7 @@ def e5_ports(points: list[Province], quick: bool) -> tuple[Rows, Rows, Rows]:
                 for i in range(trials)
             )
             failures.append({"b": limit, "forbidden": fraction, "trials": trials, "kruskal_failed": failed})
-    return small, provinces, failures
+    return small, provinces, failures, times
 
 
 # --- E9: độ nhạy theo tỷ lệ tuyến nằm trong ranh giới tỉnh ------------------------------------------------------
@@ -1160,9 +1179,10 @@ def main(argv: list[str] | None = None) -> None:
     results["e3_medium"], timing["e3_medium"] = e3_medium(points, quick, skipped)
     results["e3_loops"], timing["e3_loops"] = e3_loop_counts(quick)
     note("E4: F5")
-    results["e4_provinces"], results["e4_random"] = e4_extra_links(points, quick)
+    results["e4_provinces"], results["e4_random"], timing["e4_provinces"] = e4_extra_links(points, quick)
     note("E5: giới hạn cổng")
-    results["e5_small"], results["e5_provinces"], results["e5_failures"] = e5_ports(points, quick)
+    (results["e5_small"], results["e5_provinces"], results["e5_failures"],
+     timing["e5_provinces"]) = e5_ports(points, quick)
     note("E9: tuyến trong ranh giới tỉnh")
     results["e9_borders"], results["e9_info"] = e9_borders(points, quick)
     note("E8: kiểm thử đột biến")
