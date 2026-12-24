@@ -33,16 +33,20 @@ Kết quả với 34 tỉnh, thành, trung tâm Hà Nội, khoảng cách đư�
 
 ## Cài đặt (làm một lần)
 
-Cần có Git, Python 3.12 trở lên và Internet. Xem phiên bản đang có bằng `py --version` (Windows) hoặc `python3 --version` (macOS, Linux); thấp hơn 3.12 thì cài bản mới từ https://www.python.org/downloads/ trước.
+Cần có Python 3.12 trở lên và Internet. Xem phiên bản đang có bằng `py --version` (Windows) hoặc `python3 --version` (macOS, Linux); thấp hơn 3.12 thì cài bản mới từ https://www.python.org/downloads/ trước. Máy Windows dùng chip ARM thì cài Python bản x64, đừng cài bản ARM64: pyarrow, thư viện mà Streamlit cần, chưa có bản cho Windows ARM64.
 
-**1. Tải mã về**
+**1. Lấy mã về**
+
+Có bản nén `fibernet.zip` thì giải nén, rồi mở cửa sổ lệnh ở thư mục `fibernet` vừa có. Cách này không cần Git.
+
+Không có bản nén thì tải từ GitHub, cần cài Git trước:
 
 ```
 git clone https://github.com/kuroro-01/fibernet.git
 cd fibernet
 ```
 
-Có bản nén rồi thì không cần Git: giải nén, mở cửa sổ lệnh ở thư mục `fibernet` vừa có và làm tiếp từ bước 2.
+Thư mục tải về không có `pyproject.toml` thì kho chưa có bản đầy đủ; hãy dùng bản nén.
 
 **2. Tạo môi trường ảo và bật nó lên**
 
@@ -97,7 +101,7 @@ docker compose up --build
 
 Mở http://127.0.0.1:8501. Nhấn Ctrl+C để dừng, chạy `docker compose down` để dọn hai container.
 
-> **Chưa chạy thử:** các lệnh dành riêng cho Windows và phần Docker, vì máy viết tài liệu không có hai thứ này. CI có sẵn bước thử cả hai nhưng chưa chạy trên bản mã này. Các lệnh cài đặt, chạy và kiểm thử cho macOS đã chạy ngày 24/12/2026 trên macOS 26.7.3.
+> **Chưa chạy thử trên máy viết tài liệu:** các lệnh dành riêng cho Windows và phần Docker, vì máy này không có hai thứ đó. CI có bước thử cả hai; kết quả xem ở thẻ Actions của kho. Các lệnh cài đặt, chạy và kiểm thử cho macOS đã chạy ngày 24/12/2026 trên macOS 26.7.3.
 
 ## Kiểm thử
 
@@ -108,20 +112,20 @@ python -m mypy                     # kiểm tra kiểu tĩnh
 python scripts/benchmark_mst.py    # đo Kruskal và Prim, ghi kết quả vào outputs/step4/
 ```
 
-Kết quả ngày 24/12/2026: 453 bài đạt, 2 bài bỏ qua, độ phủ nhánh của lõi 100 % (220/220 nhánh), mypy không báo lỗi; như nhau trên Python 3.12 và 3.15. Hai bài bỏ qua là bài vẽ biểu đồ, cần matplotlib; cài thêm `.[exp]` như dưới đây thì chúng chạy và đạt.
+Kết quả ngày 25/12/2026: 462 bài đạt, 2 bài bỏ qua, độ phủ nhánh của lõi 100 % (220/220 nhánh), mypy không báo lỗi; như nhau trên Python 3.12 và 3.15. Hai bài bỏ qua là bài vẽ biểu đồ, cần matplotlib; cài thêm `.[exp]` như dưới đây thì chúng chạy và đạt.
 
 Chạy lại toàn bộ thực nghiệm trong báo cáo:
 
 ```
 python -m pip install -e ".[dev,exp]"
-python scripts/experiments.py         # khoảng 17 phút trên máy 12 lõi, ghi bảng số vào outputs/experiments/
+python scripts/experiments.py         # khoảng 18 phút trên máy 12 lõi, ghi bảng số vào outputs/experiments/
 python scripts/plot_experiments.py    # vẽ bốn biểu đồ từ các bảng đó, ghi vào cùng thư mục
 ```
 
 - Chỉ muốn thử xem lệnh có chạy không: `python scripts/experiments.py --quick`, chưa tới một phút. Bản này lấy ít mẫu hơn nên vài con số khác báo cáo, và nó ghi đè kết quả cũ trong `outputs/experiments/`.
 - Kiểm thử đột biến (sửa sai một chỗ trong lõi rồi xem bài kiểm thử có phát hiện không) là phần E8 của lệnh `experiments.py`, không có lệnh riêng. Phần này cần mutmut và hệ điều hành có `fork`, nên trên Windows nó tự bỏ qua. `--quick` cũng bỏ qua phần này.
 
-Lần chạy dùng trong báo cáo được giữ ở [`docs/thuc-nghiem/`](docs/thuc-nghiem/): `ket-qua.json` là kết quả đầy đủ, 17 tệp CSV là các bảng, bốn tệp PNG là biểu đồ. Lần chạy này bắt đầu lúc 18:49 ngày 24/12/2026 từ commit `bb55b99`, trên máy Apple M4 Pro (12 lõi, RAM 24 GB), macOS 26.7.3, Python 3.15.2.
+Lần chạy dùng trong báo cáo được giữ ở [`docs/thuc-nghiem/`](docs/thuc-nghiem/): `ket-qua.json` là kết quả đầy đủ, 21 tệp CSV là các bảng, bốn tệp PNG là biểu đồ. Máy chạy là Apple M4 Pro (12 lõi, RAM 24 GB), macOS 26.7.3, Python 3.15.2. Ngày giờ và bản mã của lần chạy nằm ở phần `meta` đầu tệp `ket-qua.json`, hai trường `date` và `commit`.
 
 Muốn đối chiếu, so `ket-qua.json` bạn vừa tạo với tệp này. Phần `results` phải giống hệt khi dùng cùng phiên bản thư viện ghi ở phần `meta`, trừ `max_distance_formula_difference_km` ở E1: đó là sai số làm tròn, cỡ 10⁻¹² km, mỗi hệ điều hành cho một số. Phần `timing` là thời gian đo nên đổi theo máy.
 
@@ -130,7 +134,7 @@ Muốn đối chiếu, so `ket-qua.json` bạn vừa tạo với tệp này. Ph�
 - `lean/UnionFind.lean`: chứng minh hợp–tìm đúng. Đây là bản viết lại bằng Lean, bám theo `src/fibernet/dsu.py`; nó không chứng minh trực tiếp mã Python.
 - `lean/FibernetMst.lean`: chỉ khai báo kiểu dữ liệu và kiểm hai ví dụ ba điểm. Tệp này không chứng minh tính chất nào của Kruskal hay Prim.
 
-CI chạy ba lệnh dưới đây bằng Lean 4.37.1. Muốn tự chạy, cài đúng bản đó rồi gõ:
+Việc `Lean` của CI gồm ba lệnh dưới đây, dùng Lean 4.37.1. Muốn tự chạy, cài đúng bản đó rồi gõ:
 
 ```
 lean -DwarningAsError=true lean/UnionFind.lean
@@ -203,7 +207,7 @@ Cách chọn điểm, mã SHA-256 và cách tải lại từ OpenStreetMap ghi t
 3. Đẩy nhánh lên, mở pull request vào `main`, điền đủ mẫu có sẵn.
 4. Chờ CI đạt và ít nhất một thành viên khác duyệt rồi mới gộp. Không đẩy thẳng vào `main`.
 
-CI chạy ba nhóm việc: Python (cài, kiểm thử, độ phủ, mypy, mở ứng dụng; trên Ubuntu và Windows, với Python 3.12 và 3.15), Lean và Docker.
+CI gồm ba nhóm việc: Python (cài, kiểm thử, độ phủ, mypy, mở ứng dụng; trên Ubuntu và Windows, với Python 3.12 và 3.15), Lean và Docker.
 
 **Người quản trị repo phải bật quy tắc chặn một lần (yêu cầu R9).** Khi chưa bật, GitHub vẫn cho gộp mà không cần ai duyệt. Vào *Settings* → *Branches* → *Add classic branch protection rule*, nhập tên nhánh `main`, rồi chọn:
 
