@@ -188,6 +188,20 @@ def test_backup_edges_cheapest_candidate(n: int, edges: list[Edge], expected: fl
     assert total(add_backup_edges(n, edges, kruskal_mst(n, edges).edges, 2, 0)) == expected
 
 
+def test_backup_edges_take_less_damage_before_lower_cost() -> None:
+    """Che mức tham lam đạt được (mất 1 điểm) thì {3-4} giá 4 là rẻ nhất, nhưng {0-1, 2-4} giá 5 không để mất điểm nào."""
+    edges = weighted((0, 1, 3), (0, 2, 1), (0, 3, 2), (0, 4, 1), (1, 3, 2), (2, 4, 2), (3, 4, 4))
+    tree = kruskal_mst(5, edges).edges
+    added = add_backup_edges(5, edges, tree, 2, 4)
+    assert pairs_of(added) == {(0, 1), (2, 4)} and worst(5, tree + added, 4) == 0
+
+
+def test_backup_edges_stay_out_when_the_worst_case_cannot_improve() -> None:
+    # 0-1 là cầu duy nhất nối trung tâm; thêm 1-3 chỉ đỡ các tuyến khác, mức tệ nhất vẫn là 3 điểm.
+    edges = weighted((0, 1, 1), (1, 2, 1), (2, 3, 1), (1, 3, 2))
+    assert add_backup_edges(4, edges, kruskal_mst(4, edges).edges, 1, 0) == []
+
+
 @st.composite
 def cover_cases(draw: st.DrawFn) -> tuple[list[tuple[Edge, int]], int, float]:
     masks = draw(st.lists(st.tuples(st.integers(0, 9), st.integers(1, 255)), min_size=1, max_size=20))

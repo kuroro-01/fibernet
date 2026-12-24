@@ -23,6 +23,7 @@ class NoBackupError(ValueError):
 
 
 def _by_weight(edge: Edge) -> tuple[float, int, int]:
+    """Khóa (w, u, v). Viết mọi tuyến theo u < v thì kết quả không phụ thuộc cách ghi dữ liệu."""
     return edge.weight_km, edge.u, edge.v
 
 
@@ -188,10 +189,11 @@ def _drop_redundant_links(chosen: list[_Link], need: int) -> list[_Link]:
 def two_edge_connected(num_nodes: int, edges: list[Edge], tree: list[Edge]) -> list[Edge]:
     """F3: mạng 2-liên thông cạnh rẻ (không chắc tối ưu), toàn bộ tuyến xếp theo (w, u, v).
 
-    Đồ thị các tuyến được phép phải liên thông (`tree` là cây khung của nó). Phủ mọi cạnh cây bằng COVER với vài
-    giá trị λ, bỏ tuyến thừa, đổi tuyến; so với vòng khép kín 2-opt rồi lấy mạng rẻ hơn. Thời gian xấu nhất: mỗi
-    lượt đổi tuyến thử m tuyến, mỗi lần kiểm lại O(n) cạnh, mỗi cạnh O(n), tức O(mn²); mỗi lượt 2-opt O(n²). Số
-    lượt chỉ biết là hữu hạn (tổng giảm ngặt), chưa có cận đa thức. Bộ nhớ O(n² + m⌈n/64⌉).
+    Đồ thị các tuyến được phép phải liên thông; `tree` là cây khung nhỏ nhất của nó (cây khác vẫn cho mạng đúng,
+    nhưng mất tỷ số xấp xỉ đã chứng minh). Phủ mọi cạnh cây bằng COVER với vài giá trị λ, bỏ tuyến thừa, đổi tuyến;
+    so với vòng khép kín 2-opt rồi lấy mạng rẻ hơn. Thời gian xấu nhất: mỗi lượt đổi tuyến thử m tuyến, mỗi lần kiểm
+    lại O(n) cạnh, mỗi cạnh O(n), tức O(mn²); mỗi lượt 2-opt O(n³). Số lượt chỉ biết là hữu hạn (tổng giảm ngặt),
+    chưa có cận đa thức. Bộ nhớ O(n² + m⌈n/64⌉).
     """
     order, parent, _, up = _rooted_tree(num_nodes, tree, 0)
     links = _links_outside_tree(edges, tree, up)
@@ -306,7 +308,7 @@ def _exchange_edges(num_nodes: int, edges: list[Edge], start: list[Edge]) -> lis
 def _closed_tour(num_nodes: int, edges: list[Edge], preorder: list[int]) -> list[Edge]:
     """Vòng qua mọi điểm theo thứ tự duyệt trước của cây, cải thiện bằng 2-opt. Rỗng nếu vòng cần tuyến bị cấm.
 
-    Thời gian O(n²) mỗi lượt quét, bộ nhớ O(n²).
+    Mỗi lượt quét xét O(n²) cặp, mỗi lần nhận thì đảo một đoạn O(n), nên xấu nhất O(n³). Bộ nhớ O(n²).
     """
     if num_nodes < 3:
         return []
@@ -380,23 +382,33 @@ def _swap_for_cheaper(links: list[_Link], chosen: list[_Link], need: int) -> lis
     return chosen
 
 
+def _worst_uncovered(links: list[_Link], size: list[int], tree_edges: int) -> int:
+    """Thiệt hại lớn nhất khi có thêm `links`: s(v) lớn nhất trong các cạnh cây (bit của `tree_edges`) chưa được che."""
+    for _, mask in links:
+        tree_edges &= ~mask
+    return max((lost for v, lost in enumerate(size) if tree_edges >> v & 1), default=0)
+
+
 def add_backup_edges(num_nodes: int, edges: list[Edge], tree: list[Edge], r: int, center: int) -> list[Edge]:
     """F5: thêm không quá r tuyến vào cây để giảm thiệt hại lớn nhất; chỉ trả tuyến thêm, xếp theo (w, u, v).
 
-    Tham lam leximin cho mức thiệt hại D đạt được, rồi tìm cách rẻ hơn để che mọi cạnh có s(v) > D.
-    Thời gian O(r(n + m)) phép số lớn cộng 7 lần COVER. Bộ nhớ O(m + n²).
+    Tham lam leximin cho mức thiệt hại D đạt được, rồi tìm các cách rẻ hơn để che mọi cạnh có s(v) > D. Lấy cách có
+    thiệt hại thật nhỏ nhất (có thể thấp hơn D), hòa thì rẻ nhất. Khi r tuyến không hạ được thiệt hại lớn nhất thì
+    không thêm tuyến nào. Thời gian O(r(n + m)) phép số lớn cộng 7 lần COVER. Bộ nhớ O(m + n²).
     """
     if r < 0:
         raise ValueError("Số tuyến thêm r không được âm.")
     order, parent, size, up = _rooted_tree(num_nodes, tree, center)
     links = _links_outside_tree(edges, tree, up)
     greedy, left = _leximin_greedy(links, r, order, parent, size, up)
-    worst = max((size[v] for v in range(num_nodes) if left >> v & 1), default=0)
+    worst = _worst_uncovered([], size, left)
     need = sum(1 << v for v in order[1:] if size[v] > worst)
     unit = statistics.median(e.weight_km for e, _ in links) if links else 0.0
     tried = [greedy] + [_greedy_cover(links, need, lam * unit) for lam in _LAMBDAS]
     fitting = [c for c in (_swap_for_cheaper(links, t, need) for t in tried) if len(c) <= r]
-    return sorted((edge for edge, _ in min(fitting, key=_total_weight)), key=_by_weight)
+    every = (1 << num_nodes) - 1 ^ 1 << center
+    best = min(fitting, key=lambda added: (_worst_uncovered(added, size, every), _total_weight(added)))
+    return sorted((edge for edge, _ in best), key=_by_weight)
 
 
 def worst_loss_floor(num_nodes: int, tree: list[Edge], r: int, center: int) -> int:

@@ -112,7 +112,7 @@ def test_points_are_the_built_in_provinces() -> None:
     assert body["points"] == [{key: item[key] for key in ("code", "name", "lat", "lon")} for item in raw]
     assert len(raw) == 34 and {item["method"] for item in raw} == {body["method"]} == {"trụ sở"}
     assert body["center"] == 0 and body["points"][0]["name"] == "Hà Nội"
-    assert "OpenStreetMap" in body["source"] and "ODbL" in body["source"]
+    assert "https://www.openstreetmap.org/copyright" in body["source"] and "ODbL" in body["source"]
 
 
 @pytest.mark.parametrize("algorithm", ["kruskal", "prim"])

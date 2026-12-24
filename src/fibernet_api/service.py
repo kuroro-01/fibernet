@@ -26,7 +26,10 @@ from fibernet_api.validation import (
 )
 
 DATA_FILE = Path(__file__).resolve().parents[2] / "data" / "processed" / "provinces_points.json"
-SOURCE = "© những người đóng góp OpenStreetMap (ODbL), truy cập 2026-12-24"
+SOURCE = (
+    "© những người đóng góp OpenStreetMap (https://www.openstreetmap.org/copyright), "
+    "dữ liệu theo giấy phép ODbL, truy cập 2026-12-24"
+)
 
 
 
