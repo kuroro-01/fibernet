@@ -477,13 +477,15 @@ def test_every_bad_value_is_reported_at_its_line(page: AppTest) -> None:
         "HN,Hà Nội,21.03,105.85\n"
         "\n"  # dòng trống vẫn được đếm
         "HP,Hải Phòng,106.68,20.86\n"
-        "HN,Huế,16.46,abc\n",
+        "HN,Huế,16.46,nan\n",  # float() đọc được, nhưng không phải tọa độ
     )
     found = dict(problems(page))
     assert "dữ liệu vào có 3 lỗi." in page.error[0].value and "ma trận" not in text(page)
     assert set(found) == {"Tệp điểm, dòng 4, cột lat", "Tệp điểm, dòng 5, cột lon", "Tệp điểm, dòng 5, cột code"}
     assert "đảo vĩ độ và kinh độ" in found["Tệp điểm, dòng 4, cột lat"]
     assert found["Tệp điểm, dòng 5, cột code"].endswith("trùng với dòng 2.")
+    # Tên điểm do người dùng đặt có thể trông như một chỉ số: không có dòng nào ứng với nó thì giữ nguyên chữ.
+    assert files.translate("Điểm bị cô lập: points[99]. ô [9][0]", [2, 4], [1]) == "Điểm bị cô lập: points[99]. ô [9][0]"
 
     # Sửa tệp rồi tải lại thì lỗi biến mất và kết quả hiện ra.
     upload(page, "Tệp điểm", POINTS)
@@ -569,6 +571,10 @@ def test_unreachable_api_says_how_to_start_it(
     assert "Không kết nối được" in page.error[0].value and "http://127.0.0.1:8123" in page.error[0].value
     assert page.code[0].value == "python -m uvicorn fibernet_api.main:app --port 8123"
     assert not page.subheader and not page.tabs and not page.dataframe and not page.get("component_instance")
+
+    monkeypatch.setattr(api, "URL", "http://127.0.0.1:abc")  # FIBERNET_API_URL viết sai: lời hướng dẫn vẫn phải hiện
+    ok(page.run())
+    assert page.code[0].value == "python -m uvicorn fibernet_api.main:app --port 8000"
 
     monkeypatch.setattr(api, "open_client", alive)
     ok(widget(page.button, "Thử lại").click().run())

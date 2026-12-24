@@ -166,6 +166,8 @@ def test_missing_fields_mean_the_documented_defaults() -> None:
         "algorithm": "kruskal", "start": 0,
     }
     assert post("/mst", {}).json() == post("/mst", explicit).json()
+    prim = {"algorithm": "prim"}  # chỉ Prim mới dùng start
+    assert post("/mst", prim).json() == post("/mst", explicit | prim).json()
 
 
 def check_built_in_points(source: Path, folder: Path) -> None:
@@ -240,8 +242,8 @@ def test_disconnecting_forbidden_edges_give_the_same_error_for_both_algorithms()
 @pytest.mark.parametrize("algorithm", ["kruskal", "prim"])
 def test_largest_allowed_input(algorithm: str) -> None:
     chooser = random.Random(200)
-    points = [
-        {"code": f"{i}", "name": f"Điểm {i}", "lat": chooser.uniform(8, 24), "lon": chooser.uniform(102, 110)}
+    points = [  # mười điểm một vĩ độ: trùng một trong hai tọa độ thì vẫn là hai điểm
+        {"code": f"{i}", "name": f"Điểm {i}", "lat": 8 + i // 10 * 0.8, "lon": chooser.uniform(102, 110)}
         for i in range(200)
     ]
     request = {"points": points, "algorithm": algorithm, "start": 199}
@@ -335,20 +337,22 @@ def test_swapped_coordinates_message_matches_the_contract() -> None:
     response = post("/mst", {"points": [A, B, C | {"lat": 105.7, "lon": 21.0}]})
     message = "Vĩ độ phải nằm trong [-90, 90], nhận 105.7. Có thể đã đảo vĩ độ và kinh độ."
     assert response.json() == {"errors": [{"field": "points[2].lat", "message": message}]}
+    for wrong in ({"lon": 200}, {"lat": 181}):  # số này đảo lại cũng không thành tọa độ đúng
+        assert "đảo" not in errors_of(post("/mst", {"points": [A | wrong, B]}))[0][1]
 
 
 def test_mst_reports_every_error_at_once() -> None:
     request = {
-        "points": [A | {"lat": 105.7}, A | {"name": ""}, C | {"lon": "x"}, 7],
+        "points": [7, A | {"lat": 105.7}, A | {"name": ""}, C | {"lon": "x"}],  # phần tử hỏng không che lỗi phía sau
         "terrain_factor": 0.5,
         "cost_matrix": [[0, 1, 2, 3], [1, 0, -3, 4], [2, 3, 0, 5], [9, 4, 5, 1]],
-        "forbidden_edges": [[0, 9], [1]],
+        "forbidden_edges": [[1], [0, 9]],
         "algorithm": "bfs",
         "start": 4,
         "la": 1,
     }
     assert sorted(field for field, _ in errors_of(post("/mst", request))) == sorted([
-        "la", "points[0].lat", "points[1].name", "points[1].code", "points[2].lon", "points[3]", "terrain_factor",
+        "la", "points[0]", "points[1].lat", "points[2].name", "points[2].code", "points[3].lon", "terrain_factor",
         "cost_matrix[1][2]", "cost_matrix[0][3]", "cost_matrix[3][3]", "forbidden_edges[0]", "forbidden_edges[1]",
         "algorithm", "start",
     ])
@@ -504,6 +508,8 @@ def test_failures_reports_every_error_at_once() -> None:
     assert sorted(field for field, _ in errors_of(post("/failures", request))) == sorted([
         "la", "center", "edges[1]", "edges[2]", "edges[2].weight", "edges",
     ])
+    broken = request | {"edges": [5, edge(9, 1), edge(2, 2)]}  # phần tử hỏng không che lỗi phía sau
+    assert {"edges[0]", "edges[1].u", "edges[2]"} <= {field for field, _ in errors_of(post("/failures", broken))}
 
 
 # --- Phần mô tả thân yêu cầu ở /docs ---
