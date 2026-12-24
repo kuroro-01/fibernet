@@ -18,6 +18,7 @@ from fibernet.mst import (
     StepLog,
     build_complete_graph_edges,
     kruskal_mst,
+    prim_dense,
     prim_mst,
 )
 from fibernet.ports import PortLimitError, limited_tree
@@ -244,3 +245,21 @@ def test_port_limit_error_messages() -> None:
     with pytest.raises(PortLimitError, match=exact(message)) as caught:  # điểm 0 đứng riêng, 1 và 2 nối nhau
         limited_tree(3, [Edge(1, 2, 1.0)], 2)
     assert caught.value.points == (1, 0)
+
+
+def test_prim_dense_order_and_ties_by_hand() -> None:
+    assert prim_dense(5, STEP_EDGES) == [Edge(0, 1, 1.0), Edge(1, 2, 2.0), Edge(2, 3, 4.0), Edge(0, 4, 7.0)]
+    assert prim_dense(5, STEP_EDGES, 4) == [Edge(0, 4, 7.0), Edge(0, 1, 1.0), Edge(1, 2, 2.0), Edge(2, 3, 4.0)]
+    # Hòa giá: đỉnh số nhỏ vào trước, và giữ đầu đã có trong cây, nên bốn đỉnh cùng giá cho hình sao quanh đỉnh 2.
+    equal = [Edge(u, v, 1.0) for u in range(4) for v in range(u + 1, 4)]
+    assert prim_dense(4, equal, 2) == [Edge(0, 2, 1.0), Edge(1, 2, 1.0), Edge(2, 3, 1.0)]
+
+
+@pytest.mark.parametrize(("n", "edges", "start"), [
+    (0, [], 0), (-1, [], 0), (5, STEP_EDGES, 5), (5, STEP_EDGES, -1), (3, [Edge(0, 1, 1.0)], 0),
+])
+def test_prim_dense_rejects_bad_input_with_the_message_of_prim(n: int, edges: list[Edge], start: int) -> None:
+    with pytest.raises((ValueError, IndexError)) as heap:
+        prim_mst(n, edges, start)
+    with pytest.raises(type(heap.value), match=exact(str(heap.value))):
+        prim_dense(n, edges, start)

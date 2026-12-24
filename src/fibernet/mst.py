@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import heapq
+import math
 from dataclasses import dataclass
 
 from fibernet.dsu import DisjointSetUnion
@@ -234,3 +235,36 @@ def prim_mst(
         comparisons=comparisons,
         skipped_edges=skipped,
     )
+
+
+def prim_dense(num_nodes: int, edges: list[Edge], start: int = 0) -> list[Edge]:
+    """Prim giữ mảng khoảng cách nhỏ nhất từ cây tới từng đỉnh, mỗi bước quét mảng để chọn đỉnh kế tiếp.
+
+    Dành cho đồ thị đầy đủ: thời gian O(n² + m), bộ nhớ O(n²), không ghi nhật ký từng bước.
+    Trả các cạnh (u < v) theo thứ tự được chọn. Khi có trọng số bằng nhau, cây có thể khác cây của `prim_mst`
+    nhưng cùng tổng.
+    """
+    if num_nodes <= 0:
+        raise ValueError("num_nodes phải > 0")
+    if not (0 <= start < num_nodes):
+        raise IndexError(f"Đỉnh xuất phát {start} nằm ngoài [0, {num_nodes - 1}]")
+
+    weight = [[math.inf] * num_nodes for _ in range(num_nodes)]  # vô cùng nghĩa là không có cạnh
+    for e in edges:
+        if e.weight_km < weight[e.u][e.v]:
+            weight[e.u][e.v] = weight[e.v][e.u] = e.weight_km
+
+    outside = [v for v in range(num_nodes) if v != start]
+    distance = weight[start][:]
+    nearest = [start] * num_nodes  # đỉnh trong cây cho giá trị distance tương ứng
+    tree: list[Edge] = []
+    while outside:
+        v = min(outside, key=distance.__getitem__)
+        if distance[v] == math.inf:
+            raise ValueError("Đồ thị không liên thông, không tồn tại cây khung bao trùm.")
+        outside.remove(v)
+        tree.append(Edge(min(nearest[v], v), max(nearest[v], v), distance[v]))
+        for x in outside:
+            if weight[v][x] < distance[x]:
+                distance[x], nearest[x] = weight[v][x], v
+    return tree
