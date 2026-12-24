@@ -27,6 +27,10 @@ Mỗi lần dùng:
 
 Giữ cửa sổ lệnh mở trong lúc dùng, vì đóng nó là tắt FiberNet. Dùng xong thì nhấn Ctrl+C trong cửa sổ đó.
 
+Tải lại trang hoặc bấm nút lùi của trình duyệt thì trang trở về như lúc mới mở: các lựa chọn và tệp đã tải lên đều mất.
+
+Vài chữ có sẵn trên trang là tiếng Anh: "Upload" là tải tệp lên, "No results" là không tìm thấy, "Press Enter to apply" là nhấn Enter để nhận số vừa gõ.
+
 > Các bước dành riêng cho Windows chưa được chạy thử, vì máy viết hướng dẫn này là máy Mac (24/12/2026).
 
 ## 1. Xem mạng cáp rẻ nhất
@@ -44,7 +48,7 @@ Muốn thử cách tính khác, hãy đổi các ô ở thanh bên trái. Kết 
 | Ô | Dùng để làm gì | Thử xem |
 |---|---|---|
 | **Hệ số địa hình k** | Chiều dài mỗi tuyến là đường chim bay nhân với k. Cáp càng phải đi vòng thì k càng lớn. | Bấm **+** ba lần để k = 1,30. Tổng thành 3534,52 km, các tuyến vẫn như cũ. |
-| **Tuyến bị cấm** | Không cho kéo cáp thẳng giữa hai nơi. Gõ tên hai nơi rồi chọn. | Cấm Hà Nội – Hưng Yên. Tổng tăng lên 2742,02 km. |
+| **Tuyến bị cấm** | Không cho kéo cáp thẳng giữa hai nơi. Gõ một tên có dấu tiếng Việt rồi chọn tuyến trong danh sách. | Gõ `Hà Nội Hưng Yên` rồi chọn Hà Nội – Hưng Yên. Tổng tăng lên 2742,02 km. |
 | **Thuật toán** | Chọn cách tìm: Kruskal hoặc Prim. | Chọn Prim. Tổng vẫn là 2718,86 km. |
 
 Thử xong thì bỏ tuyến bị cấm và đưa k về 1,00 để có lại các số trong hướng dẫn này.
@@ -135,12 +139,12 @@ Rõ nhất là tuyến **Sơn La – An Giang** (1263,61 km): chỉ 13 % chiều
 Muốn loại một tuyến rồi tính lại:
 
 1. Ở thanh bên trái, bấm vào ô **Tuyến bị cấm**.
-2. Gõ `Sơn La – An Giang` rồi chọn dòng hiện ra.
+2. Gõ `Sơn La An Giang` (có dấu tiếng Việt, không cần dấu gạch) rồi chọn dòng hiện ra. Không nhớ nơi nào đứng trước thì chỉ gõ một tên.
 3. Đọc lại bảng. Cả năm mục của trang đều đã tính lại.
 
-Sau khi cấm tuyến này, mạng dự phòng dài 4269,30 km (+57,0 % so với mạng rẻ nhất) và vẫn không nơi nào mất kết nối. Nhưng cấm một tuyến chưa đủ: với r = 1, máy chọn ngay một tuyến dài khác là Sơn La – Cần Thơ (1270,62 km). Nhóm đã cấm lần lượt 12 tuyến như vậy mà máy vẫn chọn một tuyến dài hơn 1200 km, nên cách cấm tay chỉ hợp với vài tuyến cụ thể. Hãy xem lại bản đồ sau mỗi lần cấm.
+Sau khi cấm tuyến này, mạng dự phòng dài 4269,30 km (+57,0 % so với mạng rẻ nhất) và vẫn không nơi nào mất kết nối. Nhưng cấm một tuyến chưa đủ: với r = 1, máy chọn ngay một tuyến dài khác là Sơn La – Cần Thơ (1270,62 km), và lúc xấu nhất vẫn mất 2/34. Ngoài Sơn La – An Giang còn tám tuyến khác đạt mức 2/34 này. Chúng đều nối Sơn La, Điện Biên hoặc Lai Châu với An Giang, Cần Thơ hoặc Cà Mau, và đều có chưa tới một phần tư chiều dài nằm trong ranh giới các tỉnh. Cấm lần lượt 12 tuyến dài thì máy vẫn chọn một tuyến dài hơn 1200 km, nên cách cấm tay chỉ hợp với vài tuyến cụ thể. Hãy xem lại bản đồ sau mỗi lần cấm.
 
-Nhóm đã thử riêng: chỉ cho phép các tuyến có ít nhất một nửa chiều dài trong ranh giới tỉnh (ngưỡng do nhóm chọn). Khi đó mạng dự phòng dài 4344,65 km (thêm 59,8 %) và vẫn không nơi nào mất kết nối. Còn thêm 1 tuyến thì chỉ giảm được xuống 8/34, không phải 2/34. Phép thử này không có ô trên trang. <!-- chờ F -->
+Có một phép thử loại hết các tuyến như vậy: chỉ cho phép tuyến có ít nhất một nửa chiều dài trong ranh giới tỉnh. Mức một nửa là lựa chọn của phép thử, không phải quy định nào. Khi đó mạng dự phòng dài 4344,65 km (thêm 59,8 %) và vẫn không nơi nào mất kết nối. Còn thêm 1 tuyến thì chỉ giảm được xuống 8/34, không phải 2/34. Trang không có ô cho phép thử này; nó là phần E9 của `scripts/experiments.py`, cách chạy ghi ở mục [Kiểm thử](../README.md#kiểm-thử) trong README.
 
 ## 4. Cắt thử một tuyến cáp
 
@@ -185,7 +189,7 @@ Giữ nguyên dòng đầu. Mỗi dòng sau có bốn ô:
 | Ô | Là gì | Lưu ý |
 |---|---|---|
 | `code` | Mã của điểm | Mỗi điểm một mã, tối đa 20 ký tự |
-| `name` | Tên hiện trên bản đồ | Tối đa 80 ký tự. Tên có dấu phẩy thì đặt trong ngoặc kép: `"Trạm 1, Huế"` |
+| `name` | Tên hiện trên bản đồ | Mỗi điểm một tên, tối đa 80 ký tự. Tên có dấu phẩy thì đặt trong ngoặc kép: `"Trạm 1, Huế"` |
 | `lat` | Vĩ độ | Viết số thập phân bằng dấu chấm. Đất liền Việt Nam nằm trong khoảng 8 đến 24 |
 | `lon` | Kinh độ | Viết số thập phân bằng dấu chấm. Đất liền Việt Nam nằm trong khoảng 102 đến 110 |
 
@@ -198,7 +202,7 @@ Lấy tọa độ ở đâu: mở Google Maps trên máy tính, bấm chuột ph
 1. Ở thanh bên trái, dưới chữ **Nguồn điểm**, chọn **Tệp CSV của tôi**.
 2. Ở ô **Tệp điểm**, bấm **Upload** rồi chọn tệp của bạn.
 
-Với tệp ví dụ ở trên, trang hiện: **3 tuyến cáp, tổng chiều dài 667,16 km, nối đủ 4 điểm**. Từ lúc này, cả năm mục của trang đều dùng dữ liệu của bạn. Trung tâm lúc đầu là điểm đầu tiên trong tệp.
+Với tệp ví dụ ở trên, trang hiện: **3 tuyến cáp, tổng chiều dài 667,16 km, nối đủ 4 điểm**. Từ lúc này, cả năm mục của trang đều dùng dữ liệu của bạn. Trung tâm lúc đầu là điểm đầu tiên trong tệp, trừ khi bạn đã chọn trung tâm trước đó và tệp có điểm cùng tên. Ví dụ đã mở mục Cắt cáp với trung tâm Hà Nội, rồi tải một tệp có Hà Nội ở dòng sau: trung tâm vẫn là Hà Nội.
 
 Tệp chỉ được đọc trên máy đang chạy FiberNet và không được lưu lại.
 
@@ -234,6 +238,7 @@ Mở phần **Ma trận chi phí riêng** ở thanh bên trái, bấm **Upload**
 ### Khi đổi qua lại giữa các nguồn điểm
 
 - Mục đang mở, hệ số k, thuật toán, điểm xuất phát và tệp ma trận được giữ nguyên, kể cả khi bạn vừa tải nhầm một tệp sai.
+- Tệp điểm thì không được giữ: sang 34 tỉnh, thành rồi quay lại **Tệp CSV của tôi** thì phải tải tệp điểm lên lần nữa.
 - Ô **Tuyến bị cấm** đi theo từng danh sách điểm: sang danh sách khác thì ô trống lại, quay về thì các tuyến đã cấm hiện lại.
 - Quay về 34 tỉnh, thành thì phải bỏ tệp ma trận: mở phần **Ma trận chi phí riêng**, bấm dấu **×** cạnh tên tệp. Để quên thì trang báo ma trận "phải có đúng 34 phần tử".
 - Nếu hai tuyến đọc giống hệt nhau, trang ghi thêm số thứ tự của hai điểm, ví dụ "(điểm 1 và 2)".
@@ -271,20 +276,24 @@ HN,Đà Nẵng,16.05,
 | Trang báo "Connection error" | Cửa sổ lệnh đã đóng hoặc FiberNet đã tắt | Chạy lại `python scripts/run_app.py` rồi tải lại trang |
 | Trang báo "Không kết nối được với phần tính toán" | Trang đang chạy nhưng phần tính toán thì không | Nhấn Ctrl+C trong cửa sổ lệnh, chạy lại `python scripts/run_app.py` rồi tải lại trang |
 | Bản đồ trống, bảng vẫn có số | Máy không có Internet nên không tải được thư viện vẽ bản đồ | Nối Internet rồi tải lại trang. Các con số trong bảng vẫn đúng |
+| Vừa đổi cỡ cửa sổ, vài điểm nằm ngoài khung bản đồ | Bản đồ chỉ tự canh lúc mới mở | Bấm **−** để thu nhỏ bản đồ. Tải lại trang cũng được, nhưng phải chọn lại các ô và tải lại tệp |
 
 ### Lỗi ở tệp điểm
 
 | Trang báo | Cách sửa |
 |---|---|
 | Thiếu cột … | Viết dòng đầu đúng là `code,name,lat,lon` |
+| Thiếu cột code, name, lat, lon, dù dòng đầu có đủ bốn tên | Các ô đang cách nhau bằng dấu tab. Thay mọi dấu tab bằng dấu phẩy, hoặc lưu lại từ Excel với loại CSV UTF-8 |
 | Các ô đang cách nhau bằng dấu chấm phẩy | Mở tệp bằng Notepad hoặc TextEdit. Thay mọi dấu phẩy bằng dấu chấm trước, rồi thay mọi dấu chấm phẩy bằng dấu phẩy |
 | Có 6 ô, nhiều hơn 4 cột ở dòng đầu | Số thập phân đang viết bằng dấu phẩy: đổi `21,03` thành `21.03`. Nếu dấu phẩy nằm trong tên thì đặt cả tên trong ngoặc kép |
 | Tệp không ở mã UTF-8 | Trong Excel, lưu lại tệp với loại CSV UTF-8 |
 | Vĩ độ phải nằm trong [-90, 90] | Vĩ độ và kinh độ đang bị đảo. Ghi vĩ độ trước, kinh độ sau |
 | Vĩ độ (hoặc kinh độ) bị thiếu hoặc không phải là số | Điền số vào ô đó, không kèm chữ hay dấu độ |
 | Mã điểm trùng với dòng … | Đặt cho mỗi điểm một mã riêng |
+| Tên điểm trùng với dòng … | Đặt cho mỗi điểm một tên riêng |
 | Tọa độ trùng với dòng … | Hai điểm đang ở cùng một chỗ. Sửa tọa độ hoặc bỏ bớt một điểm |
 | Số điểm phải nằm trong [2, 200] | Thêm hoặc bớt điểm cho đủ từ 2 đến 200 |
+| Số điểm phải nằm trong [2, 200], nhận 1, dù tệp có nhiều dòng | Có một dấu ngoặc kép mở mà không đóng. Xem dòng được nêu cùng lúc, thêm dấu ngoặc còn thiếu hoặc bỏ dấu ngoặc thừa |
 
 ### Lỗi ở ma trận chi phí và tuyến bị cấm
 
@@ -308,7 +317,7 @@ HN,Đà Nẵng,16.05,
 ## Hiểu đúng kết quả
 
 - "Rẻ nhất" nghĩa là tổng chiều dài nhỏ nhất, hoặc tổng chi phí nhỏ nhất khi bạn tải ma trận lên. Chỉ mạng này được chứng minh là rẻ nhất.
-- Ba phương án còn lại không bảo đảm rẻ nhất. Với 34 tỉnh, thành, nhóm đã đối chiếu với lời giải tối ưu: mạng dự phòng dài hơn 0,45 %; khi thêm r tuyến, phần cáp thêm bằng tối ưu với r = 1 và 2, còn r = 3 dài hơn 8,7 %.
+- Ba phương án còn lại không bảo đảm rẻ nhất. Với 34 tỉnh, thành, so với lời giải tối ưu do một bộ giải quy hoạch nguyên tìm ra thì mạng dự phòng dài hơn 0,45 %; khi thêm r tuyến, phần cáp thêm bằng tối ưu với r = 1 và 2, còn r = 3 dài hơn 8,7 %.
 - Mạng dự phòng chỉ bảo đảm khi đứt đúng một tuyến. Đứt hai tuyến cùng lúc thì vẫn có thể mất kết nối.
 - Chiều dài là đường chim bay nhân với k, không phải chiều dài cáp phải mua. Đường thẳng có thể chạy ra ngoài lãnh thổ hoặc qua biển.
 - Mỗi tỉnh, thành được đại diện bằng một điểm: trụ sở cấp tỉnh tại trung tâm hành chính. Mục **Dữ liệu** ghi tọa độ từng điểm và nguồn: © những người đóng góp OpenStreetMap (OpenStreetMap contributors), dữ liệu theo giấy phép ODbL.

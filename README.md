@@ -2,7 +2,7 @@
 
 FiberNet thiết kế mạng cáp quang nối 34 tỉnh, thành của Việt Nam. Trang web vẽ mạng lên bản đồ, chiếu lại từng bước tính, so sánh bốn phương án giữa chi phí và độ tin cậy, và cho cắt thử một tuyến cáp để xem những nơi nào mất kết nối.
 
-Đây là bài tập lớn môn Toán rời rạc, đề tài 31. Mạng rẻ nhất là cây khung nhỏ nhất: nối đủ mọi điểm với tổng chiều dài nhỏ nhất. Mạng dự phòng là mạng 2-liên thông cạnh: đứt một tuyến bất kỳ thì vẫn không điểm nào mất kết nối. Nhóm tự cài đặt Kruskal, Prim, hợp–tìm và các thuật toán cho phương án còn lại.
+Đây là bài tập lớn môn Toán rời rạc, đề tài 31. Mạng rẻ nhất là cây khung nhỏ nhất: nối đủ mọi điểm với tổng chiều dài nhỏ nhất. Mạng dự phòng là mạng 2-liên thông cạnh: đứt một tuyến bất kỳ thì vẫn không điểm nào mất kết nối. Lõi thuật toán (Kruskal, Prim, hợp–tìm và cách tính ba phương án còn lại) chỉ dùng thư viện chuẩn của Python, không gọi thư viện đồ thị nào. Phần do công cụ AI viết được khai ở phụ lục C của báo cáo.
 
 ![Trang FiberNet: bảng 33 tuyến cáp ở bên trái, bản đồ Việt Nam với mạng cáp ở bên phải](docs/hinh/mang-re-nhat.png)
 
@@ -64,7 +64,9 @@ source .venv/bin/activate
 python -m pip install -e ".[dev]"
 ```
 
-Giữ nguyên `-e`, vì API đọc dữ liệu ngay trong thư mục dự án.
+Bước này mất khoảng 1 phút, thư mục `.venv` nặng khoảng 540 MB. Giữ nguyên `-e`, vì API đọc dữ liệu ngay trong thư mục dự án.
+
+Nếu pip báo không tìm thấy `setup.py` thì Python đang cũ hơn 3.12: xóa thư mục `.venv`, cài bản Python mới rồi làm lại từ bước 2.
 
 Nếu PowerShell không cho chạy `Activate.ps1`, gõ `Set-ExecutionPolicy -Scope Process RemoteSigned` rồi bật lại. Lệnh này chỉ có hiệu lực trong cửa sổ đang mở.
 
@@ -76,7 +78,7 @@ python scripts/run_app.py
 
 Trình duyệt tự mở trang http://127.0.0.1:8501. Muốn tắt, quay lại cửa sổ lệnh và nhấn Ctrl+C. Những lần sau chỉ cần vào thư mục `fibernet`, bật môi trường ảo rồi chạy lệnh này.
 
-- API chạy ở http://127.0.0.1:8000, trang thử API ở http://127.0.0.1:8000/docs. Cả API và trang chỉ mở được trên chính máy đang chạy.
+- API chạy ở http://127.0.0.1:8000, trang thử API ở http://127.0.0.1:8000/docs (trang thử này cần Internet). Cả API và trang chỉ mở được trên chính máy đang chạy.
 - Thêm `--no-browser` nếu không muốn trình duyệt tự mở.
 - Bản đồ cần Internet để tải thư viện Leaflet. Mất mạng thì bản đồ trống, các bảng số vẫn đúng.
 - Nếu lệnh báo cổng 8000 hoặc 8501 đang bận, hãy tắt chương trình đang dùng cổng đó rồi chạy lại.
@@ -104,27 +106,33 @@ python scripts/benchmark_mst.py    # đo Kruskal và Prim, ghi kết quả vào 
 
 Kết quả ngày 24/12/2026: 345 bài đạt, độ phủ nhánh của lõi 100% (200/200 nhánh), mypy không báo lỗi; như nhau trên Python 3.12 và 3.15. <!-- chờ F -->
 
-Chạy lại toàn bộ thực nghiệm trong báo cáo: <!-- chờ F -->
+Chạy lại toàn bộ thực nghiệm trong báo cáo:
 
 ```
-python scripts/experiments.py
+python -m pip install -e ".[dev,exp]"
+python scripts/experiments.py         # khoảng 16 phút trên máy 12 lõi, ghi bảng số vào outputs/experiments/
+python scripts/plot_experiments.py    # vẽ bốn biểu đồ từ các bảng đó, ghi vào cùng thư mục
 ```
 
-Kiểm thử đột biến (sửa sai một chỗ trong lõi rồi xem bài kiểm thử có phát hiện không): <!-- chờ F -->
+- Chỉ muốn thử xem lệnh có chạy không: `python scripts/experiments.py --quick`, chưa tới một phút. Bản này lấy ít mẫu hơn nên vài con số khác báo cáo, và nó ghi đè kết quả cũ trong `outputs/experiments/`.
+- Kiểm thử đột biến (sửa sai một chỗ trong lõi rồi xem bài kiểm thử có phát hiện không) là phần E8 của lệnh `experiments.py`, không có lệnh riêng. Phần này cần mutmut và hệ điều hành có `fork`, nên trên Windows nó tự bỏ qua. `--quick` cũng bỏ qua phần này.
 
 ## Chứng minh bằng Lean
 
 - `lean/UnionFind.lean`: chứng minh hợp–tìm đúng. Đây là bản viết lại bằng Lean, bám theo `src/fibernet/dsu.py`; nó không chứng minh trực tiếp mã Python.
-- `lean/FibernetMst.lean`: mô hình đặc tả, kèm vài ví dụ nhỏ.
+- `lean/FibernetMst.lean`: chỉ khai báo kiểu dữ liệu và kiểm hai ví dụ ba điểm. Tệp này không chứng minh tính chất nào của Kruskal hay Prim.
 
-CI biên dịch hai tệp bằng Lean 4.37.1. Muốn tự chạy, cài đúng bản đó rồi gõ:
+CI chạy ba lệnh dưới đây bằng Lean 4.37.1. Muốn tự chạy, cài đúng bản đó rồi gõ:
 
 ```
 lean -DwarningAsError=true lean/UnionFind.lean
 lean -DwarningAsError=true lean/FibernetMst.lean
+python scripts/check_lean.py
 ```
 
 Lệnh đầu in ra sáu định lý chính và các tiên đề chúng dùng: `propext`, `Classical.choice`, `Quot.sound`, là các tiên đề chuẩn của Lean.
+
+`python scripts/check_lean.py` biên dịch `UnionFind.lean`, rồi thử sáu bản cố ý viết sai; cả sáu phải bị Lean từ chối. Nếu `lean` không nằm trong PATH, ghi thêm đường dẫn tới nó ở cuối lệnh.
 
 ## Cấu trúc thư mục
 
@@ -133,12 +141,14 @@ src/fibernet/        Lõi: khoảng cách, hợp–tìm, Kruskal, Prim, thiệt 
                      mạng dự phòng, thêm r tuyến, giới hạn cổng. Chỉ dùng thư viện chuẩn của Python
 src/fibernet_api/    Dịch vụ FastAPI: kiểm tra dữ liệu vào rồi gọi lõi
 src/fibernet_ui/     Trang Streamlit và bản đồ: chỉ nói chuyện với API qua HTTP
-data/raw/            Bảng nơi đặt trung tâm và các phần tử tải từ OpenStreetMap
+data/raw/            Bảng nơi đặt trung tâm, các phần tử tải từ OpenStreetMap,
+                     34 điểm GeoNames để đối chiếu
 data/processed/      Tọa độ 34 điểm dùng để tính
 data/README.md       Nguồn và cách tạo lại dữ liệu
-scripts/             Mở ứng dụng, chuẩn bị dữ liệu, đo thời gian
+scripts/             Mở ứng dụng, chuẩn bị dữ liệu, đo thời gian; chạy thực nghiệm (experiments.py),
+                     vẽ biểu đồ (plot_experiments.py), thử các bản Lean viết sai (check_lean.py)
 tests/               Kiểm thử của cả ba lớp
-lean/                Đặc tả và chứng minh bằng Lean 4
+lean/                Chứng minh hợp–tìm bằng Lean 4
 docs/                Hướng dẫn sử dụng, ảnh và tệp CSV mẫu
 .github/             CI và mẫu pull request
 ```
@@ -153,7 +163,7 @@ docs/                Hướng dẫn sử dụng, ảnh và tệp CSV mẫu
   > © những người đóng góp OpenStreetMap (OpenStreetMap contributors), dữ liệu theo giấy phép ODbL
 
   kèm đường dẫn https://www.openstreetmap.org/copyright.
-- Đối chiếu với GeoNames (CC BY 4.0): lệch trung vị 0,88 km, lớn nhất 9,34 km (TP. Hồ Chí Minh). Cả 34 điểm nằm trong ranh giới tỉnh của nó.
+- Đối chiếu với GeoNames (CC BY 4.0): lệch trung vị 0,88 km, lớn nhất 9,34 km (TP. Hồ Chí Minh). Tính lại bằng `python -m pytest tests/test_capitals.py -k geonames -s`. Cả 34 điểm nằm trong ranh giới tỉnh của nó.
 - Quyền riêng tư: không chứa dữ liệu cá nhân.
 
 Tạo lại, chạy ở thư mục dự án:
