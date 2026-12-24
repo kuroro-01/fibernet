@@ -4,7 +4,10 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 .coverage
+coverage.json
 htmlcov/
+.hypothesis/
+.mypy_cache/
 
 # Môi trường ảo & IDE
 .venv/

@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools==84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fibernet"
+version = "0.1.0"
+description = "Thiết kế mạng cáp quang nối 34 tỉnh, thành bằng cây khung nhỏ nhất"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.168.4",
+    "uvicorn==0.58.0",
+    "streamlit==1.69.0",
+    "folium==1.0.0",
+    "streamlit-folium==0.29.0",
+    "httpx==0.29.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+    "hypothesis==6.177.3",
+    "mypy==2.5.0",
+    "networkx==3.7",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+branch = true
+source_pkgs = ["fibernet"]
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+
+[tool.mypy]
+files = ["src"]
+disallow_untyped_defs = true
+
+# Hai thư viện này không kèm chú thích kiểu.
+[[tool.mypy.overrides]]
+module = ["pandas", "streamlit_folium"]
+ignore_missing_imports = true
