@@ -50,6 +50,15 @@ def test_border_thresholds(runs: list[dict[str, Any]]) -> None:
     assert runs[0]["results"]["e9_info"]["son_la_an_giang_inside"] < 0.3
 
 
+def test_array_prim_only_adds_rows_to_the_timing_tables(runs: list[dict[str, Any]]) -> None:
+    timing = runs[0]["timing"]
+    for table in ("e6_runs", "e6_slopes"):  # bản mảng chỉ đo trên đồ thị đầy đủ
+        assert {row["graph"] for row in timing[table] if row["algorithm"] == "prim_dense"} == {"đầy đủ"}
+    assert timing["e7_union_find"][-1]["workload"].startswith("Prim trên đồ thị đầy đủ")
+    for table in ("e6_runs", "e6_slopes", "e7_profile", "e7_union_find"):
+        assert len({tuple(row) for row in timing[table]}) == 1, f"{table}: các dòng phải cùng tên cột"
+
+
 def load_script() -> Any:
     spec = importlib.util.spec_from_file_location("experiments", SCRIPT)
     assert spec is not None and spec.loader is not None

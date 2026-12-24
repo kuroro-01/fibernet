@@ -9,7 +9,7 @@ commit, ngày giờ), `results` (chạy lại phải giống hệt) và `timing`
 
 E1 tổng cây khung đối chứng (N1); E2 bảng phương án (N2); E3 chất lượng F3 (T4, M4); E4 F5 so cận dưới và tối
 ưu; E5 giới hạn cổng; E9 độ nhạy khi cấm tuyến đi ngoài ranh giới tỉnh; E8 kiểm thử đột biến (R3); E6 thời gian
-Kruskal, Prim (T2); E7 điểm nóng và trước/sau (R8).
+Kruskal, Prim, và Prim dạng mảng trên đồ thị đầy đủ (T2); E7 điểm nóng và trước/sau (R8).
 
 Thiếu scipy thì bỏ các cột nghiệm tối ưu; thiếu networkx hoặc mutmut thì bỏ phần cần tới nó. Phần bị bỏ được
 ghi trong `meta.skipped`.
@@ -53,7 +53,13 @@ sys.path.insert(0, str(ROOT / "src"))
 from fibernet import mst, resilience
 from fibernet.dsu import DisjointSetUnion
 from fibernet.geo import EARTH_RADIUS_KM, Province, load_provinces_json
-from fibernet.mst import Edge, build_complete_graph_edges, kruskal_mst, prim_mst
+from fibernet.mst import (
+    Edge,
+    build_complete_graph_edges,
+    kruskal_mst,
+    prim_dense,
+    prim_mst,
+)
 from fibernet.ports import PortLimitError, limited_tree
 from fibernet.resilience import (
     NoBackupError,
@@ -125,6 +131,7 @@ EQUIVALENT = {
     "mst.kruskal_mst#29": "còn một cụm khi và chỉ khi đã đủ n - 1 cạnh, nên hai điều kiện dừng là một",
     "mst.kruskal_mst#33": "điều kiện còn một cụm đã đủ để dừng",
     "mst.prim_mst#94": "hai đầu của tuyến được chọn luôn khác nhau",
+    "mst.prim_dense#17": "tuyến song song cùng giá: chỉ ghi lại đúng giá đang có",
 }
 
 Rows = list[dict[str, Any]]
@@ -909,18 +916,20 @@ def e6_timing(quick: bool) -> tuple[Rows, Rows]:
     sparse = (100, 200) if quick else (250, 500, 1000, 2000, 4000, 8000)
     cases = [("đầy đủ", n, weight_graph(n, f"e6-{n}")) for n in dense]
     cases += [("thưa m = 4n", n, connected_sparse(n, 4 * n, f"e6s-{n}")) for n in sparse]
+    everywhere = (("kruskal", kruskal_mst), ("prim", prim_mst))
+    algorithms = {"đầy đủ": (*everywhere, ("prim_dense", prim_dense)), "thưa m = 4n": everywhere}
     samples: dict[tuple[str, int, str], list[float]] = {}
     # Xen kẽ mọi cấu hình trong mỗi vòng, để tải máy thay đổi chia đều cho các cấu hình.
     for _ in range(repeats):
         for kind, n, edges in cases:
-            for name, algorithm in (("kruskal", kruskal_mst), ("prim", prim_mst)):
+            for name, algorithm in algorithms[kind]:
                 samples.setdefault((kind, n, name), []).append(once_ms(lambda: algorithm(n, edges)))
     sizes = {(kind, n): len(edges) for kind, n, edges in cases}
     rows = [{"graph": kind, "n": n, "m": sizes[kind, n], "algorithm": name, **spread(values)}
             for (kind, n, name), values in samples.items()]
     slopes: Rows = []
-    for kind in ("đầy đủ", "thưa m = 4n"):
-        for name in ("kruskal", "prim"):
+    for kind, measured in algorithms.items():
+        for name, _ in measured:
             own = [r for r in rows if r["graph"] == kind and r["algorithm"] == name]
             ms = [r["median_ms"] for r in own]
             slopes.append({
@@ -989,6 +998,7 @@ def e7_before_after(points: list[Province], quick: bool) -> tuple[Rows, Rows, Ro
     large = 100 if quick else 400
     dense = weight_graph(large, "e7-k")
     profiles += profile_top(lambda: kruskal_mst(large, dense), f"Kruskal, đồ thị đầy đủ n = {large}")
+    profiles += profile_top(lambda: prim_mst(large, dense), f"Prim (đống nhị phân), đồ thị đầy đủ n = {large}")
 
     bridges: Rows = []
     provinces = build_complete_graph_edges(points)
@@ -1009,6 +1019,14 @@ def e7_before_after(points: list[Province], quick: bool) -> tuple[Rows, Rows, Ro
                             "lowlink_q3_ms": after["q3_ms"],
                             "speedup": round(before["median_ms"] / after["median_ms"], 2), "runs": repeats})
 
+    def compared(workload: str, n: int, old: Callable[[], Any], new: Callable[[], Any]) -> dict[str, Any]:
+        before, after = measure(old, repeats), measure(new, repeats)
+        return {"workload": workload, "n": n, "plain_median_ms": before["median_ms"],
+                "plain_q1_ms": before["q1_ms"], "plain_q3_ms": before["q3_ms"],
+                "current_median_ms": after["median_ms"], "current_q1_ms": after["q1_ms"],
+                "current_q3_ms": after["q3_ms"],
+                "speedup": round(before["median_ms"] / after["median_ms"], 2), "runs": repeats}
+
     unions: Rows = []
     chain = 300 if quick else 3000
     workloads: list[tuple[str, int, Callable[[type[DisjointSetUnion]], Any]]] = [
@@ -1022,13 +1040,11 @@ def e7_before_after(points: list[Province], quick: bool) -> tuple[Rows, Rows, Ro
     workloads[2] = (workloads[2][0], sparse_n, lambda kind: kruskal_with(kind, sparse_n, sparse_edges))
     for name, n, work in workloads:
         assert work(PlainUnionFind) == work(DisjointSetUnion), "Hai bản hợp–tìm cho kết quả khác nhau."
-        before = measure(lambda: work(PlainUnionFind), repeats)
-        after = measure(lambda: work(DisjointSetUnion), repeats)
-        unions.append({"workload": name, "n": n, "plain_median_ms": before["median_ms"],
-                       "plain_q1_ms": before["q1_ms"], "plain_q3_ms": before["q3_ms"],
-                       "current_median_ms": after["median_ms"], "current_q1_ms": after["q1_ms"],
-                       "current_q3_ms": after["q3_ms"],
-                       "speedup": round(before["median_ms"] / after["median_ms"], 2), "runs": repeats})
+        unions.append(compared(name, n, lambda: work(PlainUnionFind), lambda: work(DisjointSetUnion)))
+    # Cùng bảng với hợp–tìm: "plain" là bản đống nhị phân, "current" là bản mảng khoảng cách.
+    assert total(prim_mst(large, dense).edges) == total(prim_dense(large, dense)), "Hai bản Prim cho tổng khác nhau."
+    unions.append(compared(f"Prim trên đồ thị đầy đủ n = {large}: đống nhị phân → mảng khoảng cách", large,
+                           lambda: prim_mst(large, dense), lambda: prim_dense(large, dense)))
     return profiles, bridges, unions
 
 
