@@ -101,7 +101,7 @@ docker compose up --build
 
 Mở http://127.0.0.1:8501. Nhấn Ctrl+C để dừng, chạy `docker compose down` để dọn hai container.
 
-> **Chưa chạy thử trên máy viết tài liệu:** các lệnh dành riêng cho Windows và phần Docker, vì máy này không có hai thứ đó. CI có bước thử cả hai; kết quả xem ở thẻ Actions của kho. Các lệnh cài đặt, chạy và kiểm thử cho macOS đã chạy ngày 24/12/2026 trên macOS 26.7.3.
+> **Đã thử đến đâu.** Các lệnh cài đặt, chạy và kiểm thử cho macOS đã chạy ngày 24/12/2026 trên macOS 26.7.3. Phần Docker đã dựng và chạy được ngày 25/12/2026 trong một máy ảo Ubuntu 26.04, cùng lúc với hai nhóm việc Python và Lean của CI. Các lệnh dành riêng cho Windows **chưa chạy trên Windows thật**: ngày 25/12/2026 mới chạy các bước cài, kiểm thử, kiểm tra kiểu và mở ứng dụng bằng Python bản Windows 3.12.10 và 3.15.3, qua Wine trên máy Mac (462 bài đạt, 2 bài bỏ qua). Kết quả CI trên GitHub xem ở thẻ Actions của kho.
 
 ## Kiểm thử
 

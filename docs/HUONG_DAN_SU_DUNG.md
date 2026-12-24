@@ -31,7 +31,7 @@ Tải lại trang hoặc bấm nút lùi của trình duyệt thì trang trở v
 
 Vài chữ có sẵn trên trang là tiếng Anh: "Upload" là tải tệp lên, "No results" là không tìm thấy, "Press Enter to apply" là nhấn Enter để nhận số vừa gõ.
 
-> Các bước dành riêng cho Windows chưa được chạy thử, vì máy viết hướng dẫn này là máy Mac (24/12/2026).
+> Các bước dành riêng cho Windows chưa được chạy trên Windows thật, vì máy viết hướng dẫn này là máy Mac. Ngày 25/12/2026 mới chạy thử phần cài đặt, kiểm thử và mở ứng dụng bằng Python bản Windows qua Wine.
 
 ## 1. Xem mạng cáp rẻ nhất
 
