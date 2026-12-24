@@ -1,11 +1,12 @@
 # Hướng dẫn sử dụng FiberNet
 
-Dành cho người dùng trang FiberNet, không cần biết lập trình. Trang giúp bạn làm bốn việc:
+Dành cho người dùng trang FiberNet, không cần biết lập trình. Trang giúp bạn làm năm việc:
 
 1. [Xem mạng cáp rẻ nhất](#1-xem-mạng-cáp-rẻ-nhất) nối 34 tỉnh, thành.
 2. [Xem từng bước](#2-xem-từng-bước) máy tìm ra mạng đó.
-3. [Cắt thử một tuyến cáp](#3-cắt-thử-một-tuyến-cáp) để biết nơi nào mất kết nối.
-4. [Dùng dữ liệu của bạn](#4-dùng-dữ-liệu-của-bạn) thay cho 34 tỉnh, thành.
+3. [So sánh các phương án](#3-so-sánh-các-phương-án) có đường dự phòng.
+4. [Cắt thử một tuyến cáp](#4-cắt-thử-một-tuyến-cáp) để biết nơi nào mất kết nối.
+5. [Dùng dữ liệu của bạn](#5-dùng-dữ-liệu-của-bạn) thay cho 34 tỉnh, thành.
 
 Trang báo lỗi thì xem [Lỗi thường gặp và cách sửa](#lỗi-thường-gặp-và-cách-sửa).
 
@@ -34,25 +35,27 @@ Giữ cửa sổ lệnh mở trong lúc dùng, vì đóng nó là tắt FiberNet
 
 Mục **Mạng rẻ nhất** hiện ra ngay khi mở trang.
 
-- Dòng chữ lớn là kết quả: 33 tuyến cáp, tổng chiều dài 2894,95 km, nối đủ 34 tỉnh, thành.
+- Dòng chữ lớn là kết quả: 33 tuyến cáp, tổng chiều dài 2718,86 km, nối đủ 34 tỉnh, thành.
 - Bảng ghi từng tuyến và chiều dài của nó.
 - Bản đồ vẽ các tuyến trong bảng. Rê chuột vào một điểm để xem tên, vào một tuyến để xem chiều dài. Bấm **+** và **−** để phóng to, thu nhỏ.
 
-Muốn thử phương án khác, hãy đổi các ô ở thanh bên trái. Kết quả được tính lại ngay. Không thấy thanh bên trái thì bấm dấu **»** ở góc trên.
+Muốn thử cách tính khác, hãy đổi các ô ở thanh bên trái. Kết quả được tính lại ngay. Không thấy thanh bên trái thì bấm dấu **»** ở góc trên.
 
 | Ô | Dùng để làm gì | Thử xem |
 |---|---|---|
-| **Hệ số địa hình k** | Chiều dài mỗi tuyến là đường chim bay nhân với k. Cáp càng phải đi vòng thì k càng lớn. | Bấm **+** ba lần để k = 1,30. Tổng thành 3763,43 km, các tuyến vẫn như cũ. |
-| **Tuyến bị cấm** | Không cho kéo cáp thẳng giữa hai nơi. Gõ tên hai nơi rồi chọn. | Cấm Hải Phòng – Hưng Yên. Tổng tăng lên 2935,95 km. |
-| **Thuật toán** | Chọn cách tìm: Kruskal hoặc Prim. | Chọn Prim. Tổng vẫn là 2894,95 km. |
+| **Hệ số địa hình k** | Chiều dài mỗi tuyến là đường chim bay nhân với k. Cáp càng phải đi vòng thì k càng lớn. | Bấm **+** ba lần để k = 1,30. Tổng thành 3534,52 km, các tuyến vẫn như cũ. |
+| **Tuyến bị cấm** | Không cho kéo cáp thẳng giữa hai nơi. Gõ tên hai nơi rồi chọn. | Cấm Hà Nội – Hưng Yên. Tổng tăng lên 2742,02 km. |
+| **Thuật toán** | Chọn cách tìm: Kruskal hoặc Prim. | Chọn Prim. Tổng vẫn là 2718,86 km. |
+
+Thử xong thì bỏ tuyến bị cấm và đưa k về 1,00 để có lại các số trong hướng dẫn này.
 
 ## 2. Xem từng bước
 
-![Mục Từng bước ở bước 21 trên 70: tuyến Đồng Tháp – Cần Thơ bị bỏ, đánh dấu chéo đỏ trên bản đồ](hinh/tung-buoc.png)
+![Mục Từng bước ở bước 26 trên 123: tuyến Đồng Tháp – Cần Thơ bị bỏ, đánh dấu chéo đỏ trên bản đồ](hinh/tung-buoc.png)
 
 1. Chọn mục **Từng bước**.
 2. Kéo thanh **Bước**. Muốn đi từng bước một, bấm vào nút trượt rồi dùng phím mũi tên trái, phải.
-3. Đọc câu giải thích bên dưới. Ví dụ ở bước 21: "Bỏ tuyến Đồng Tháp – Cần Thơ (85,11 km), vì hai đầu đã nối với nhau qua các tuyến đã chọn."
+3. Đọc câu giải thích bên dưới. Ví dụ ở bước 26: "Bỏ tuyến Đồng Tháp – Cần Thơ (72,05 km), vì hai đầu đã nối với nhau qua các tuyến đã chọn."
 
 | Trên bản đồ | Nghĩa là |
 |---|---|
@@ -64,20 +67,95 @@ Muốn thử phương án khác, hãy đổi các ô ở thanh bên trái. Kết
 
 Hai thuật toán đi theo hai cách khác nhau:
 
-- **Kruskal** xét các tuyến từ rẻ đến đắt. Tuyến nào nối hai phần còn rời nhau thì chọn, tuyến nào có hai đầu đã nối với nhau thì bỏ. Với 34 tỉnh, thành, cách này đi 70 bước.
-- **Prim** bắt đầu từ một điểm rồi nối dần ra xung quanh. Khi chọn Prim, thanh bên trái có thêm ô **Điểm xuất phát**. Bắt đầu từ Hà Nội thì đi 62 bước.
+- **Kruskal** xét các tuyến từ rẻ đến đắt. Tuyến nào nối hai phần còn rời nhau thì chọn, tuyến nào có hai đầu đã nối với nhau thì bỏ. Với 34 tỉnh, thành, cách này đi 123 bước.
+- **Prim** bắt đầu từ một điểm rồi nối dần ra xung quanh. Khi chọn Prim, thanh bên trái có thêm ô **Điểm xuất phát**. Bắt đầu từ Hà Nội thì đi 110 bước.
 
-## 3. Cắt thử một tuyến cáp
+## 3. So sánh các phương án
+
+Mạng rẻ nhất không có đường vòng, nên đứt tuyến nào cũng có nơi mất kết nối. Mục **Phương án** cho bạn xem phải trả thêm bao nhiêu cáp để giảm thiệt hại đó.
+
+![Mục Phương án: ba ô chọn, bảng so sánh bốn phương án, lời giải thích và bản đồ](hinh/phuong-an.png)
+
+### Ba ô chọn
+
+| Ô | Nghĩa là | Mặc định |
+|---|---|---|
+| **Số tuyến thêm r** | Được thêm tối đa bao nhiêu tuyến vào mạng rẻ nhất. Chọn từ 0 đến 20 | 2 |
+| **Số cổng tối đa mỗi điểm b** | Mỗi điểm cắm được nhiều nhất bao nhiêu tuyến cáp. Ít nhất là 2 | 2 |
+| **Trung tâm** | Nơi mọi điểm khác cần nối tới. Ô này dùng chung với mục Cắt cáp | Hà Nội |
+
+### Bốn phương án
+
+| Phương án | Là gì |
+|---|---|
+| **Rẻ nhất (cây khung)** | Mạng ở mục đầu |
+| **Thêm r tuyến** | Giữ mạng rẻ nhất, thêm tối đa r tuyến để số nơi mất kết nối trong trường hợp xấu nhất thấp đi |
+| **Dự phòng (2-liên thông cạnh)** | Mạng mà đứt một tuyến bất kỳ thì vẫn không nơi nào mất kết nối. Có thể bỏ vài tuyến của mạng rẻ nhất |
+| **Giới hạn cổng** | Mạng như mạng rẻ nhất nhưng không điểm nào dùng quá b cổng |
+
+Với r = 2, b = 2, trung tâm Hà Nội, bảng ghi:
+
+| Phương án | Số tuyến | Tổng (km) | Thêm so với cây | Mất kết nối nhiều nhất | Tuyến là cầu | Cổng nhiều nhất |
+|---|---|---|---|---|---|---|
+| Rẻ nhất (cây khung) | 33 | 2718,86 | 0 | 21/34 | 33 | 4 |
+| Thêm 2 tuyến | 35 | 4109,93 | +1391,07 km (+51,2 %) | 1/34 | 4 | 4 |
+| Dự phòng (2-liên thông cạnh) | 34 | 4216,91 | +1498,05 km (+55,1 %) | 0/34 | 0 | 2 |
+| Giới hạn cổng (b = 2) | 33 | 2983,56 | +264,70 km (+9,7 %) | 21/34 | 33 | 2 |
+
+- **Mất kết nối nhiều nhất**: thử đứt từng tuyến một, lấy lần mất nhiều nơi nhất.
+- **Tuyến là cầu**: số tuyến mà đứt thì có nơi mất kết nối. Bằng 0 là tốt nhất.
+
+Vài điều đọc được từ bảng:
+
+- Mạng dự phòng ngắn hơn "thêm 3 tuyến" (4546,56 km) dù cả hai đều không mất nơi nào, vì mạng dự phòng được bỏ bớt 6 tuyến của mạng rẻ nhất.
+- Đổi r thành 1: còn mất nhiều nhất 2/34, nhưng tuyến được thêm là Sơn La – An Giang. Xem [mục dưới](#đường-vẽ-ra-ngoài-lãnh-thổ) trước khi dùng kết quả này.
+- Đặt r từ 3 trở lên: chỉ thêm 3 tuyến, vì khi đó đã không còn nơi nào mất kết nối.
+- Đổi b thành 3: mạng chỉ dài thêm 13,05 km (0,5 %). Giới hạn cổng không làm giảm thiệt hại.
+
+### Xem từng phương án trên bản đồ
+
+Cuộn xuống hàng **Xem trên bản đồ** rồi chọn một phương án.
+
+![Mạng dự phòng trên bản đồ: tuyến thêm vẽ nét cam đứt, tuyến bị bỏ vẽ chấm xám](hinh/du-phong.png)
+
+| Trên bản đồ | Nghĩa là |
+|---|---|
+| Nét xanh liền | Tuyến có trong cây khung (mạng rẻ nhất) |
+| Nét cam đứt | Tuyến không có trong cây khung, được thêm vào |
+| Chấm xám | Tuyến của cây khung bị bỏ |
+
+Nếu các tuyến bị cấm làm một phương án không dựng được, bảng có thêm cột **Ghi chú** nói lý do. Các phương án khác vẫn hiện bình thường.
+
+### Đường vẽ ra ngoài lãnh thổ
+
+FiberNet tính chiều dài bằng đường chim bay và không biết đường biên giới. Việt Nam dài và cong, nên đường thẳng nối hai điểm ở hai đầu đất nước có thể chạy ra ngoài lãnh thổ hoặc qua biển.
+
+Rõ nhất là tuyến **Sơn La – An Giang** (1263,61 km): chỉ 13 % chiều dài nằm trong ranh giới các tỉnh. Máy chọn nó vì một đường vòng nối hai đầu đất nước bảo vệ được rất nhiều nơi cùng lúc. Tuyến này có trong mạng dự phòng, và là tuyến được thêm khi r = 1. Với r = 2 (mặc định) có một tuyến tương tự là Điện Biên – An Giang (1283,68 km). Ngoài thực tế, cáp phải đi đường khác, dài hơn.
+
+Muốn loại một tuyến rồi tính lại:
+
+1. Ở thanh bên trái, bấm vào ô **Tuyến bị cấm**.
+2. Gõ `Sơn La – An Giang` rồi chọn dòng hiện ra.
+3. Đọc lại bảng. Cả năm mục của trang đều đã tính lại.
+
+Sau khi cấm tuyến này, mạng dự phòng dài 4269,30 km (+57,0 % so với mạng rẻ nhất) và vẫn không nơi nào mất kết nối. Nhưng cấm một tuyến chưa đủ: với r = 1, máy chọn ngay một tuyến dài khác là Sơn La – Cần Thơ (1270,62 km). Nhóm đã cấm lần lượt 12 tuyến như vậy mà máy vẫn chọn một tuyến dài hơn 1200 km, nên cách cấm tay chỉ hợp với vài tuyến cụ thể. Hãy xem lại bản đồ sau mỗi lần cấm.
+
+Nhóm đã thử riêng: chỉ cho phép các tuyến có ít nhất một nửa chiều dài trong ranh giới tỉnh (ngưỡng do nhóm chọn). Khi đó mạng dự phòng dài 4344,65 km (thêm 59,8 %) và vẫn không nơi nào mất kết nối. Còn thêm 1 tuyến thì chỉ giảm được xuống 8/34, không phải 2/34. Phép thử này không có ô trên trang. <!-- chờ F -->
+
+## 4. Cắt thử một tuyến cáp
 
 ![Mục Cắt cáp khi đứt tuyến Hà Tĩnh – Quảng Trị: các tỉnh từ Quảng Trị trở vào là ô vuông đỏ](hinh/cat-cap.png)
 
 1. Chọn mục **Cắt cáp**.
-2. Chọn **Trung tâm**, tức là nơi mọi điểm khác cần nối tới.
-3. Chọn **Tuyến bị đứt**.
+2. Chọn **Phương án bị cắt**. Mặc định là Rẻ nhất (cây khung). Số r và b lấy theo mục Phương án.
+3. Chọn **Trung tâm**.
+4. Chọn **Tuyến bị đứt**.
 
 Trang cho biết bao nhiêu nơi mất kết nối và kể tên từng nơi. Trong ảnh trên, đứt tuyến Hà Tĩnh – Quảng Trị thì 16/34 tỉnh, thành mất kết nối với Hà Nội.
 
-Khi mới mở mục này, trang chọn sẵn tuyến gây thiệt hại lớn nhất. Với trung tâm Hà Nội, đó là tuyến Hà Nội – Hưng Yên: 32/34 tỉnh, thành mất kết nối.
+Khi mới mở mục này, trang chọn sẵn tuyến gây thiệt hại lớn nhất. Với mạng rẻ nhất và trung tâm Hà Nội, đó là tuyến Hà Nội – Hưng Yên: 21/34 tỉnh, thành mất kết nối.
+
+Chọn phương án **Dự phòng (2-liên thông cạnh)** thì tuyến nào đứt trang cũng báo 0/34, kèm câu "Đứt bất kỳ tuyến nào trong 34 tuyến cũng không làm mất kết nối."
 
 | Trên bản đồ | Nghĩa là |
 |---|---|
@@ -85,11 +163,10 @@ Khi mới mở mục này, trang chọn sẵn tuyến gây thiệt hại lớn n
 | Chấm đen | Còn kết nối với trung tâm |
 | Ô vuông đỏ, rỗng | Mất kết nối |
 | Nét đỏ đứt, có dấu chéo | Tuyến bị đứt |
+| Nét xanh | Tuyến còn dùng |
 | Nét xám mảnh | Tuyến không hỏng, nhưng nằm trong phần đã bị tách ra |
 
-Vì sao đứt một tuyến mà nhiều nơi mất kết nối? Mạng rẻ nhất không có đường vòng. Mỗi tuyến là đường duy nhất giữa hai phần của mạng, nên tuyến nào đứt cũng tách mạng làm đôi.
-
-## 4. Dùng dữ liệu của bạn
+## 5. Dùng dữ liệu của bạn
 
 ### Bước 1. Chuẩn bị tệp điểm
 
@@ -121,7 +198,7 @@ Lấy tọa độ ở đâu: mở Google Maps trên máy tính, bấm chuột ph
 1. Ở thanh bên trái, dưới chữ **Nguồn điểm**, chọn **Tệp CSV của tôi**.
 2. Ở ô **Tệp điểm**, bấm **Upload** rồi chọn tệp của bạn.
 
-Với tệp ví dụ ở trên, trang hiện: **3 tuyến cáp, tổng chiều dài 667,16 km, nối đủ 4 điểm**. Từ lúc này, cả bốn mục của trang đều dùng dữ liệu của bạn.
+Với tệp ví dụ ở trên, trang hiện: **3 tuyến cáp, tổng chiều dài 667,16 km, nối đủ 4 điểm**. Từ lúc này, cả năm mục của trang đều dùng dữ liệu của bạn. Trung tâm lúc đầu là điểm đầu tiên trong tệp.
 
 Tệp chỉ được đọc trên máy đang chạy FiberNet và không được lưu lại.
 
@@ -219,9 +296,19 @@ HN,Đà Nẵng,16.05,
 | Đường chéo của ma trận phải bằng 0 | Chi phí từ một điểm đến chính nó phải là 0 |
 | Các tuyến cấm làm mạng mất liên thông | Bạn đã cấm mọi đường tới điểm được nêu tên. Bỏ bớt tuyến bị cấm của điểm đó |
 
+### Một phương án không dựng được
+
+Đây không phải lỗi tệp. Lý do ghi ở cột **Ghi chú** của mục Phương án.
+
+| Trang báo | Cách sửa |
+|---|---|
+| Không dựng được: tuyến … là đường nối duy nhất được phép giữa hai phần của mạng | Không thể có đường dự phòng. Bỏ bớt tuyến bị cấm |
+| Không dựng được: với … cổng mỗi điểm … | Tăng số cổng b, hoặc bỏ bớt tuyến bị cấm |
+
 ## Hiểu đúng kết quả
 
-- "Rẻ nhất" nghĩa là tổng chiều dài nhỏ nhất, hoặc tổng chi phí nhỏ nhất khi bạn tải ma trận lên.
-- Chiều dài là đường chim bay nhân với k, không phải chiều dài cáp thật.
-- Mỗi tỉnh, thành được đại diện bằng tâm hình học phần đất liền, không phải trung tâm hành chính. Tâm của Tây Ninh và TP. Hồ Chí Minh còn rơi ra ngoài ranh giới tỉnh, khoảng 2 km và 0,5 km, vì hai nơi này có hình lõm.
-- Mạng rẻ nhất không có đường dự phòng. FiberNet chưa có phần thêm tuyến dự phòng.
+- "Rẻ nhất" nghĩa là tổng chiều dài nhỏ nhất, hoặc tổng chi phí nhỏ nhất khi bạn tải ma trận lên. Chỉ mạng này được chứng minh là rẻ nhất.
+- Ba phương án còn lại không bảo đảm rẻ nhất. Với 34 tỉnh, thành, nhóm đã đối chiếu với lời giải tối ưu: mạng dự phòng dài hơn 0,45 %; khi thêm r tuyến, phần cáp thêm bằng tối ưu với r = 1 và 2, còn r = 3 dài hơn 8,7 %.
+- Mạng dự phòng chỉ bảo đảm khi đứt đúng một tuyến. Đứt hai tuyến cùng lúc thì vẫn có thể mất kết nối.
+- Chiều dài là đường chim bay nhân với k, không phải chiều dài cáp phải mua. Đường thẳng có thể chạy ra ngoài lãnh thổ hoặc qua biển.
+- Mỗi tỉnh, thành được đại diện bằng một điểm: trụ sở cấp tỉnh tại trung tâm hành chính. Mục **Dữ liệu** ghi tọa độ từng điểm và nguồn: © những người đóng góp OpenStreetMap (OpenStreetMap contributors), dữ liệu theo giấy phép ODbL.
