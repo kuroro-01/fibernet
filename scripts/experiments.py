@@ -1,7 +1,7 @@
 """Chạy lại toàn bộ thực nghiệm của báo cáo bằng một lệnh (R4).
 
     python -m pip install -e ".[dev,exp]"
-    python scripts/experiments.py                # đủ, khoảng 15 phút trên máy 12 lõi
+    python scripts/experiments.py                # đủ, khoảng 18 phút trên máy 12 lõi
     python scripts/experiments.py --quick        # thử nhanh script, không dùng số này cho báo cáo
 
 Kết quả nằm trong `outputs/experiments/`: mỗi bảng một tệp CSV và `ket-qua.json` gồm `meta` (máy, phiên bản,
@@ -216,8 +216,8 @@ def measure(call: Callable[[], Any], repeats: int) -> dict[str, float]:
 def load_points() -> list[Province]:
     try:
         return load_provinces_json(POINTS)
-    except (OSError, ValueError, KeyError) as error:
-        sys.exit(f"Không đọc được bộ điểm {POINTS}: {error}. Chạy lại scripts/make_capitals.py hoặc lấy tệp từ Git.")
+    except (OSError, ValueError, KeyError, TypeError) as error:  # TypeError: tọa độ để trống (null)
+        sys.exit(f"Không đọc được bộ điểm {POINTS}: {error}. Tạo lại bằng scripts/prepare_data.py (lệnh ở README).")
 
 
 def plane_graph(n: int, seed: str) -> list[Edge]:

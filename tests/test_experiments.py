@@ -152,6 +152,10 @@ def test_unwritable_output_and_missing_inputs_are_reported(tmp_path: Path, monke
     assert not list(tmp_path.glob("*.tmp"))
     monkeypatch.setattr(module, "POINTS", tmp_path / "thieu.json")
     monkeypatch.setattr(module, "BORDERS", tmp_path / "thieu.geojson")
+    with pytest.raises(SystemExit, match=r"Không đọc được bộ điểm.*scripts/prepare_data\.py"):
+        module.load_points()
+    empty = [{"code": str(i), "name": str(i), "lat": None, "lon": 105} for i in range(34)]
+    (tmp_path / "thieu.json").write_text(json.dumps(empty), encoding="utf-8")
     with pytest.raises(SystemExit, match="Không đọc được bộ điểm"):
         module.load_points()
     with pytest.raises(SystemExit, match="Không đọc được ranh giới tỉnh"):
