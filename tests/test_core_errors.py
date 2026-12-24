@@ -50,3 +50,8 @@ def test_loader_rejects_bad_files(change: Callable[[list[dict[str, Any]]], objec
     path.write_text(json.dumps(items), encoding="utf-8")
     with pytest.raises(ValueError, match=message):
         load_provinces_json(path)
+
+
+def test_loader_names_the_file_it_cannot_open(tmp_path: Path) -> None:
+    with pytest.raises(FileNotFoundError, match=r"Không mở được bộ 34 điểm: '.*thieu\.json'"):
+        load_provinces_json(tmp_path / "thieu.json")

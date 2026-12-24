@@ -40,7 +40,11 @@ def load_provinces_json(
 ) -> list[Province]:
     """Đọc và kiểm bộ 34 điểm. Nơi gọi bắt lỗi: OSError khi không mở được tệp, còn lại là dữ liệu sai."""
     path = Path(json_path)
-    raw = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError as error:  # giữ nguyên loại lỗi, chỉ nói rõ tệp nào
+        raise type(error)(error.errno, "Không mở được bộ 34 điểm", str(path)) from error
+    raw = json.loads(text)
 
     if not isinstance(raw, list) or len(raw) != 34:
         raise ValueError(f"Kỳ vọng danh sách 34 tỉnh, nhận được: {type(raw).__name__}")
