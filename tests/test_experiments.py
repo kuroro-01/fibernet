@@ -25,7 +25,11 @@ def runs(tmp_path_factory: pytest.TempPathFactory) -> list[dict[str, Any]]:
         module.main(["--quick", "--out", str(out)])
         assert (out / "e2_plans.csv").is_file()
         assert {path.suffix for path in out.iterdir()} == {".csv", ".json"}  # tệp ghi thử không được sót lại
-        documents.append(json.loads((out / "ket-qua.json").read_text(encoding="utf-8")))
+        document = json.loads((out / "ket-qua.json").read_text(encoding="utf-8"))
+        tables = [rows for part in ("results", "timing") for rows in document[part].values() if isinstance(rows, list)]
+        assert len(list(out.glob("*.csv"))) == len(list(filter(None, tables)))  # không bảng nào ghi đè bảng nào
+        assert "gap" in (out / "e3_medium.csv").read_text(encoding="utf-8").splitlines()[0].split(",")
+        documents.append(document)
     return documents
 
 

@@ -5,7 +5,8 @@
     python scripts/experiments.py --quick        # thử nhanh script, không dùng số này cho báo cáo
 
 Kết quả nằm trong `outputs/experiments/`: mỗi bảng một tệp CSV và `ket-qua.json` gồm `meta` (máy, phiên bản,
-commit, ngày giờ), `results` (chạy lại phải giống hệt) và `timing` (phụ thuộc máy).
+commit, ngày giờ), `results` (chạy lại phải giống hệt) và `timing` (phụ thuộc máy). Bảng của `timing` trùng tên
+với bảng của `results` thì tệp CSV có thêm đuôi `_ms`.
 
 E1 tổng cây khung đối chứng (N1); E2 bảng phương án (N2); E3 chất lượng F3 (T4, M4); E4 F5 so cận dưới và tối
 ưu; E5 giới hạn cổng; E9 độ nhạy khi cấm tuyến đi ngoài ranh giới tỉnh; E8 kiểm thử đột biến (R3); E6 thời gian
@@ -1178,10 +1179,11 @@ def main(argv: list[str] | None = None) -> None:
     meta["load_after_timing"] = load_average()
     meta["total_seconds"] = round(time.perf_counter() - started, 1)
 
-    for group in (results, timing):
-        for name, rows in group.items():
-            if isinstance(rows, list) and rows:
-                write_csv(options.out / f"{name}.csv", rows)
+    # Bảng giờ trùng tên bảng số (như e3_medium) thêm đuôi _ms, để hai bảng không ghi đè nhau.
+    tables = {**results, **{f"{name}_ms" if name in results else name: rows for name, rows in timing.items()}}
+    for name, rows in tables.items():
+        if isinstance(rows, list) and rows:
+            write_csv(options.out / f"{name}.csv", rows)
     document = {"meta": meta, "results": results, "timing": timing}
     write_text(options.out / "ket-qua.json", json.dumps(document, ensure_ascii=False, indent=1) + "\n")
     print(f"Xong sau {meta['total_seconds']} s. Kết quả: {options.out / 'ket-qua.json'}")
