@@ -626,7 +626,8 @@ def e3_medium(points: list[Province], quick: bool, skipped: list[str]) -> tuple[
     for name, i, n, edges in cases:
         row: dict[str, Any] = {"data": name, "instance": i, "n": n}
         timing: dict[str, Any] = dict(row)
-        timing["f3_ms"] = round(once_ms(lambda: two_edge_connected(n, edges, kruskal_mst(n, edges).edges)), 3)
+        spent = measure(lambda: two_edge_connected(n, edges, kruskal_mst(n, edges).edges), 3 if quick else 30)
+        timing.update(f3_ms=spent["median_ms"], f3_q1_ms=spent["q1_ms"], f3_q3_ms=spent["q3_ms"], f3_runs=spent["runs"])
         best = None
         if solver:
             started = time.perf_counter()
