@@ -1,0 +1,6 @@
+graph,algorithm,slope_vs_m,theory_m_log_m
+đầy đủ,kruskal,1.029,1.103
+đầy đủ,prim,0.993,1.103
+đầy đủ,prim_dense,0.942,1.103
+thưa m = 4n,kruskal,1.112,1.117
+thưa m = 4n,prim,1.117,1.117
