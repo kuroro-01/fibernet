@@ -1,0 +1,11 @@
+stage,module,mutants,detected,survived,other,detected_pct
+trước khi thêm bài,resilience,759,679,80,0,89.5
+trước khi thêm bài,ports,58,55,3,0,94.8
+trước khi thêm bài,dsu,53,45,8,0,84.9
+trước khi thêm bài,mst,390,255,135,0,65.4
+trước khi thêm bài,tổng,1260,1034,226,0,82.1
+sau khi thêm test_mutants.py,resilience,759,717,42,0,94.5
+sau khi thêm test_mutants.py,ports,58,58,0,0,100.0
+sau khi thêm test_mutants.py,dsu,53,52,1,0,98.1
+sau khi thêm test_mutants.py,mst,390,386,4,0,99.0
+sau khi thêm test_mutants.py,tổng,1260,1213,47,0,96.3

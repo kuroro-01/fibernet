@@ -26,6 +26,8 @@ from fibernet_api.validation import (
 )
 
 DATA_FILE = Path(__file__).resolve().parents[2] / "data" / "processed" / "provinces_points.json"
+if not DATA_FILE.exists():  # cài không có -e thì mã nằm ngoài dự án; mọi lệnh chạy đều đứng ở thư mục dự án
+    DATA_FILE = Path("data/processed/provinces_points.json").absolute()
 SOURCE = (
     "© những người đóng góp OpenStreetMap (https://www.openstreetmap.org/copyright), "
     "dữ liệu theo giấy phép ODbL, truy cập 2026-12-24"

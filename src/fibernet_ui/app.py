@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from itertools import combinations
@@ -25,6 +26,7 @@ RULES = {
 }
 MAX_POINTS = 200
 MAX_EXTRA_LINKS = 20
+MAX_ERRORS = 50  # API chỉ gửi về từng này lỗi
 PLAN_NAMES = {
     "tree": "Rẻ nhất (cây khung)",
     "extra": "Thêm r tuyến",
@@ -37,6 +39,7 @@ SIDE_BY_SIDE = [2, 3]
 # và thấp lại (chiều cao này phải khớp với chiều cao đặt bên trong khung bản đồ, ở maps.py).
 STYLE = """<style>
   [data-testid="stMainBlockContainer"] { padding: 2rem 3rem 1rem; }
+  [data-testid="stCaptionContainer"] { opacity: 0.85; }
   @media (max-width: 640px) {
     [data-testid="stMainBlockContainer"] { padding: 3rem 1rem 1rem; }
     [data-testid="stMainBlockContainer"] h1 { font-size: 1.6rem; }
@@ -85,15 +88,19 @@ def read_sidebar() -> Inputs | None:
     """Trả về None khi người dùng chọn tệp riêng mà chưa tải tệp lên."""
     st.header("Dữ liệu và cách tính")
     own = st.radio("Nguồn điểm", [BUILTIN, OWN]) == OWN
+    # Tệp sai loại hoặc quá cỡ bị chặn ngay trong trình duyệt, lý do chỉ hiện khi rê chuột: phải nói trước.
+    accepted = f"Tệp .csv, tối đa {st.get_option('server.maxUploadSize')} MB."
     # Vẽ cả hai ô tải tệp trước mọi việc có thể hỏng: ô nào vắng mặt một lượt là mất tệp đã tải.
     points_file = None
     if own:
         points_file = st.file_uploader("Tệp điểm", type="csv")
-        st.caption("Dòng đầu là `code,name,lat,lon`. Mỗi dòng sau là một điểm, ví dụ `HN,Hà Nội,21.03,105.85`.")
+        st.caption(
+            f"{accepted} Dòng đầu là `code,name,lat,lon`. Mỗi dòng sau là một điểm, ví dụ `HN,Hà Nội,21.03,105.85`."
+        )
     with st.expander("Ma trận chi phí riêng"):
         matrix_file = st.file_uploader("Tệp ma trận (không bắt buộc)", type="csv")
         st.caption(
-            "Mỗi điểm một dòng và một cột, theo đúng thứ tự các điểm, không có dòng tiêu đề. "
+            f"{accepted} Mỗi điểm một dòng và một cột, theo đúng thứ tự các điểm, không có dòng tiêu đề. "
             "Có ma trận thì hệ số k không áp dụng."
         )
     if own and points_file is None:
@@ -113,7 +120,7 @@ def read_sidebar() -> Inputs | None:
         matrix, matrix_lines = files.read_matrix(matrix_file.getvalue())
 
     k = st.number_input(
-        "Hệ số địa hình k",
+        "Hệ số địa hình k (1 đến 10)",
         min_value=1.0,
         max_value=10.0,
         step=0.1,
@@ -259,14 +266,29 @@ def comparison_table(answer: api.Plans) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def only_in(edges: Sequence[api.Edge], others: Sequence[api.Edge]) -> list[tuple[int, int]]:
+    """Các tuyến của `edges` không có trong `others`, không kể chiều."""
+    known = {frozenset((edge["u"], edge["v"])) for edge in others}
+    return [(edge["u"], edge["v"]) for edge in edges if frozenset((edge["u"], edge["v"])) not in known]
+
+
+def explain_tree_ports(answer: api.Plans, noun: str) -> str:
+    """Cây khung rẻ nhất vượt giới hạn cổng ở những điểm nào; nhiều quá thì chỉ kể năm điểm vượt xa nhất."""
+    links = Counter(end for edge in answer["plans"][0]["edges"] for end in (edge["u"], edge["v"]))
+    over = [(answer["points"][i]["name"], count) for i, count in links.most_common() if count > answer["max_ports"]]
+    if not over:
+        return "Cây khung rẻ nhất vốn đã nằm trong giới hạn này."
+    names = ", ".join(f"{wording.plain(name)} ({count} tuyến)" for name, count in over[:5])
+    more = f" và {len(over) - 5} {noun} khác" if len(over) > 5 else ""
+    return f"Cây khung rẻ nhất có {len(over)} {noun} vượt giới hạn này: {names}{more}."
+
+
 def explain_plan(plan: api.Plan, answer: api.Plans, noun: str) -> str:
     """Một, hai câu lời thường về một phương án dựng được."""
     points, tree = answer["points"], answer["plans"][0]
     n, center = len(points), wording.plain(points[answer["center"]]["name"])
     nowhere = f"không {noun.split(',')[0]} nào"
     worst = f"{plan['worst_lost_count']}/{n} {noun}"
-    pairs = {frozenset((edge["u"], edge["v"])) for edge in plan["edges"]}
-    dropped = [e for e in tree["edges"] if frozenset((e["u"], e["v"])) not in pairs]
 
     if plan["id"] == "tree":
         edge = plan["edges"][plan["worst_edge"] or 0]
@@ -276,19 +298,27 @@ def explain_plan(plan: api.Plan, answer: api.Plans, noun: str) -> str:
             f"Xấu nhất là đứt tuyến {name}, {worst} mất kết nối với {center}."
         )
     if plan["id"] == "extra":
-        r, added = answer["extra_links"], len(plan["edges"]) - len(tree["edges"])
+        r, added = answer["extra_links"], only_in(plan["edges"], tree["edges"])
         if r == 0:
             return "Chưa cho thêm tuyến nào (r = 0), nên phương án này giống cây khung."
-        sentences = [f"Giữ nguyên cây khung và thêm {added} tuyến."]
+        sentences = ["Giữ nguyên cây khung, không thêm tuyến nào."]
+        if added:
+            names = wording.plain(", ".join(wording.links(points, added)))
+            sentences = [f"Giữ nguyên cây khung và thêm {len(added)} tuyến: {names}."]
         if plan["worst_lost_count"] == 0:
             sentences.append(f"Đứt một tuyến bất kỳ thì {nowhere} mất kết nối với {center}.")
         else:
             sentences.append(f"Đứt một tuyến thì nhiều nhất còn {worst} mất kết nối với {center}.")
             if plan["worst_lost_count"] == answer["worst_lost_floor"]:
                 sentences.append(f"Thêm {r} tuyến vào cây khung thì không thể thấp hơn mức này.")
-        if added < r:
-            reason = "vì không còn gì để giảm" if plan["worst_lost_count"] == 0 else "vì chừng đó đã đạt mức nêu trên"
-            sentences.append(f"Chỉ thêm {added} trong {r} tuyến được phép, {reason}.")
+        if len(added) < r:
+            if plan["worst_lost_count"] == 0:
+                reason = "không còn gì để giảm"
+            elif plan["worst_lost_count"] == answer["worst_lost_floor"]:
+                reason = "chừng đó đã đạt mức nêu trên"
+            else:
+                reason = "cách tính này không tìm được cách giảm thêm, nhưng chưa chắc là không có cách"
+            sentences.append(f"Chỉ thêm {len(added)} trong {r} tuyến được phép, vì {reason}.")
         return " ".join(sentences)
     if plan["id"] == "redundant":
         ports = [0] * n
@@ -305,12 +335,12 @@ def explain_plan(plan: api.Plan, answer: api.Plans, noun: str) -> str:
                 "Hai đầu của mỗi tuyến vẫn còn một đường khác để tới nhau, "
                 f"nên đứt một tuyến bất kỳ thì {nowhere} mất kết nối."
             )
+        dropped = only_in(tree["edges"], plan["edges"])
         dropped_note = f" Có {len(dropped)} tuyến của cây khung bị bỏ." if dropped else ""
         return f"{why}{dropped_note} Mạng này không chắc là mạng dự phòng rẻ nhất."
-    same = "Cây khung rẻ nhất vốn đã nằm trong giới hạn này. " if not dropped else ""
     return (
-        f"{same}Mỗi {noun.split(',')[0]} dùng không quá {answer['max_ports']} cổng. Mạng vẫn là một cây nên đứt tuyến nào cũng có nơi "
-        "mất kết nối: giới hạn cổng không phải là dự phòng."
+        f"Phương án này cho mỗi {noun.split(',')[0]} dùng không quá {answer['max_ports']} cổng. "
+        "Mạng vẫn là một cây nên đứt tuyến nào cũng có nơi mất kết nối: giới hạn cổng không phải là dự phòng."
     )
 
 
@@ -321,7 +351,7 @@ def show_plans(inputs: Inputs, mst: api.Mst) -> None:
     with first:
         st.slider("Số tuyến thêm r", 0, MAX_EXTRA_LINKS, **kept("extra"))
     with second:
-        st.number_input("Số cổng tối đa mỗi điểm b", min_value=2, max_value=MAX_POINTS - 1, **kept("ports"))
+        st.number_input(f"Số cổng tối đa mỗi điểm b (2 đến {MAX_POINTS - 1})", 2, MAX_POINTS - 1, **kept("ports"))
     with third:
         center = choose_center(inputs, names)
     answer = find_plans(inputs, center)
@@ -342,6 +372,8 @@ def show_plans(inputs: Inputs, mst: api.Mst) -> None:
     with left:
         for plan in answer["plans"]:
             text = wording.plain(plan["problem"]) if plan["problem"] else explain_plan(plan, answer, inputs.noun)
+            if plan["id"] == "ports":
+                text = f"{explain_tree_ports(answer, inputs.noun)} {text}"
             st.markdown(f"**{plan_name(plan, answer)}.** {text}")
 
 
@@ -407,7 +439,10 @@ SECTIONS = {
 
 
 def show_problems(problems: Sequence[tuple[str, str]]) -> None:
-    st.error(f"Chưa tính được: dữ liệu vào có {len(problems)} lỗi. Sửa các chỗ dưới đây, kết quả sẽ hiện lại.")
+    count = f"ít nhất {MAX_ERRORS}" if len(problems) == MAX_ERRORS else str(len(problems))
+    st.error(f"Chưa tính được: dữ liệu vào có {count} lỗi. Sửa các chỗ dưới đây, kết quả sẽ hiện lại.")
+    if any(place.startswith(files.PLACES["cost_matrix"]) for place, _ in problems):
+        st.markdown("Không dùng ma trận này nữa thì mở **Ma trận chi phí riêng** ở thanh bên rồi bấm × cạnh tên tệp.")
     # st.table hiểu Markdown, mà lời báo lỗi có thể chứa tên do người dùng nhập.
     safe = [(wording.plain(place), wording.plain(message)) for place, message in problems]
     st.table(pd.DataFrame(safe, columns=["Vị trí", "Lỗi"]), hide_index=True)
@@ -416,7 +451,11 @@ def show_problems(problems: Sequence[tuple[str, str]]) -> None:
 def show_unavailable() -> None:
     st.error(f"Không kết nối được với phần tính toán của FiberNet ở địa chỉ {api.URL}.")
     st.markdown("Mở một cửa sổ dòng lệnh ở thư mục dự án, chạy lệnh dưới đây rồi bấm **Thử lại**.")
-    st.code(f"python -m uvicorn fibernet_api.main:app --port {httpx.URL(api.URL).port or 8000}", language="bash")
+    try:
+        port = httpx.URL(api.URL).port or 8000
+    except httpx.InvalidURL:  # FIBERNET_API_URL viết sai
+        port = 8000
+    st.code(f"python -m uvicorn fibernet_api.main:app --port {port}", language="bash")
     st.button("Thử lại")
 
 
@@ -457,6 +496,9 @@ def main() -> None:
     except api.Unavailable:
         show_unavailable()
     st.session_state["drawn"] = st.session_state["drawing"]
+    # Streamlit khai báo trang là tiếng Anh nên trình đọc màn hình đọc sai giọng.
+    # Thẻ này chiếm một hàng trống, nên để cuối.
+    st.html("<script>document.documentElement.lang = 'vi'</script>", unsafe_allow_javascript=True)
 
 
 if __name__ == "__main__":

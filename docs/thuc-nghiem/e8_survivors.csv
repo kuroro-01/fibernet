@@ -1,0 +1,48 @@
+mutant,verdict,reason
+dsu.DisjointSetUnion.union#9,tương đương,chỉ đổi gốc được chọn khi hai tập bằng cỡ; hợp đồng không quy định
+mst.kruskal_mst#29,tương đương,"còn một cụm khi và chỉ khi đã đủ n - 1 cạnh, nên hai điều kiện dừng là một"
+mst.kruskal_mst#33,tương đương,điều kiện còn một cụm đã đủ để dừng
+mst.prim_dense#17,tương đương,tuyến song song cùng giá: chỉ ghi lại đúng giá đang có
+mst.prim_mst#98,tương đương,hai đầu của tuyến được chọn luôn khác nhau
+resilience._check_input#1,tương đương,giá trị mặc định của center không nơi gọi nào dùng
+resilience._closed_tour#19,tương đương,None cũng là giá trị sai như False
+resilience._closed_tour#22,tương đương,các lượt i thừa có khoảng j rỗng
+resilience._closed_tour#23,tương đương,lượt i = n-2 vốn có khoảng j rỗng
+resilience._closed_tour#26,tương đương,cặp j <= i + 1 không bao giờ cải thiện hoặc đảo đoạn rỗng
+resilience._closed_tour#5,tương đương,giá tuyến cấm vẫn lớn hơn mọi tổng thật
+resilience._closed_tour#7,tương đương,giá tuyến cấm vẫn lớn hơn mọi tổng thật
+resilience._exchange_edges#21,tương đương,None cũng là giá trị sai như False
+resilience._greedy_cover#3,tương đương,"khóa đầu vẫn là cận dưới của tỷ số thật, đống tính lại trước khi chọn"
+resilience._greedy_cover#4,tương đương,"khóa đầu vẫn là cận dưới của tỷ số thật, đống tính lại trước khi chọn"
+resilience._is_two_edge_connected#15,tương đương,"tuyến từ gốc tới điểm 1 được xét như cạnh ngược, kết luận không đổi"
+resilience._is_two_edge_connected#16,tương đương,"cha giả của gốc, -2 cũng không trùng điểm nào"
+resilience._is_two_edge_connected#31,tương đương,break chỉ làm vòng ngoài quay thêm một lượt rồi duyệt tiếp
+resilience._is_two_edge_connected#4,tương đương,tin chỉ được xét dấu âm
+resilience._is_two_edge_connected#7,tương đương,low được gán lại khi thăm; low của gốc không đem so
+resilience._leximin_greedy#18,tương đương,"cộng thêm một hằng số, triệt tiêu trong hiệu"
+resilience._leximin_greedy#28,tương đương,mọi mức che được đều lớn hơn 1
+resilience._prune_spare_edges#11,tương đương,tuyến thêm vào danh sách xét vẫn bị chặn ở điều kiện bậc phía sau
+resilience._prune_spare_edges#13,tương đương,tuyến thêm vào danh sách xét vẫn bị chặn ở điều kiện bậc phía sau
+resilience._prune_spare_edges#20,tương đương,chỉ làm dừng sớm ít hơn
+resilience._prune_spare_edges#24,tương đương,chỉ làm dừng sớm ít hơn
+resilience._prune_spare_edges#27,tương đương,chỉ làm dừng sớm ít hơn
+resilience._prune_spare_edges#30,tương đương,bỏ tuyến ở đỉnh bậc 2 luôn bị phép kiểm 2-liên thông cạnh từ chối
+resilience._prune_spare_edges#32,tương đương,bỏ tuyến ở đỉnh bậc 2 luôn bị phép kiểm 2-liên thông cạnh từ chối
+resilience._rooted_tree#14,tương đương,cha của gốc chỉ cần khác mọi điểm
+resilience._rooted_tree#21,tương đương,cây đúng thì ngăn xếp đã rỗng; cây sai vẫn bị báo lỗi
+resilience._rooted_tree#44,tương đương,"chỉ bỏ cộng vào cỡ của gốc, không nơi nào đọc"
+resilience._swap_for_cheaper#8,tương đương,None cũng là giá trị sai như False
+resilience.add_backup_edges#38,tương đương,không có tuyến ngoài cây thì đơn vị λ không được dùng
+resilience.add_backup_edges#42,tương đương,mặt nạ chỉ khác ở các bit không điểm nào dùng
+resilience.add_backup_edges#43,tương đương,mặt nạ chỉ khác ở các bit không điểm nào dùng
+resilience.edge_failures#14,tương đương,"tin chỉ được xét dấu âm, -2 cũng như -1"
+resilience.edge_failures#17,tương đương,low được gán lại khi thăm; low của trung tâm không bao giờ đem so
+resilience.edge_failures#23,tương đương,"số tuyến giả của gốc, -2 cũng không trùng tuyến nào"
+resilience.edge_failures#29,tương đương,break chỉ làm vòng ngoài quay thêm một lượt rồi duyệt tiếp
+resilience.edge_failures_bfs#20,tương đương,"chỉ mất việc dừng sớm, chậm hơn"
+resilience.edge_failures_bfs#26,tương đương,"chỉ mất việc dừng sớm, chậm hơn"
+resilience.edge_failures_bfs#27,tương đương,"chỉ mất việc dừng sớm, chậm hơn"
+resilience.edge_failures_bfs#32,tương đương,không tuyến nào mang số None
+resilience.edge_failures_bfs#34,tương đương,không tuyến nào mang số -2
+resilience.two_edge_connected#17,tương đương,bit 0 không ứng với cạnh cây nào
+resilience.two_edge_connected#42,tương đương,không có tuyến ngoài cây thì đơn vị λ không được dùng

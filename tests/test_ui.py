@@ -2,14 +2,18 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
+import runpy
 import subprocess
 import sys
 import threading
+import tomllib
 from collections.abc import Callable, Iterable
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -21,6 +25,7 @@ import fibernet_ui.app
 from fibernet_api.main import app
 from fibernet_ui import api, files, maps, wording
 
+ROOT = Path(__file__).resolve().parents[1]
 POINTS = "code,name,lat,lon\nHN,Hà Nội,21.03,105.85\nHP,Hải Phòng,20.86,106.68\nHUE,Huế,16.46,107.59\nDN,Đà Nẵng,16.05,108.21\n"
 
 
@@ -42,6 +47,10 @@ def raw(path: str, body: dict[str, Any]) -> Any:
 
 def widget(widgets: Iterable[Any], label: str) -> Any:
     return next(w for w in widgets if w.label == label)
+
+
+def terrain_factor(at: AppTest) -> Any:
+    return widget(at.number_input, "Hệ số địa hình k (1 đến 10)")
 
 
 def open_section(at: AppTest, name: str) -> AppTest:
@@ -70,6 +79,13 @@ def drawn(at: AppTest, shape: str) -> int:
     """Số lần một ký hiệu của maps.py xuất hiện trên bản đồ."""
     code: str = map_args(at)["feature_group"]
     return code.count(json.dumps(shape)[1:-1].replace("<", r"\u003c").replace(">", r"\u003e"))
+
+
+def ringed(at: AppTest, color: str) -> list[list[float]]:
+    """Tọa độ các điểm đang được khoanh vòng bằng một màu."""
+    code: str = map_args(at)["feature_group"]
+    marks = re.findall(r'L\.marker\(\s*(\[.*?\]).*?"html": (".*?(?<!\\)")', code, re.DOTALL)
+    return [json.loads(place) for place, icon in marks if maps._ring(color) in json.loads(icon)]
 
 
 def lines(at: AppTest, color: str) -> int:
@@ -107,19 +123,41 @@ def test_network_shows_the_numbers_of_the_api(page: AppTest) -> None:
     assert drawn(page, maps.SOLID) == 34
 
 
+def test_page_is_declared_vietnamese(page: AppTest) -> None:
+    (script,) = [html.proto for html in page.get("html") if "<script>" in html.proto.body]
+    assert "documentElement.lang = 'vi'" in script.body and script.unsafe_allow_javascript
+
+
 def test_map_has_its_own_labels_and_no_outside_tiles(page: AppTest) -> None:
     args = map_args(page)
     base = args["script"]
     for name in ("Quần đảo Hoàng Sa (Việt Nam)", "Quần đảo Trường Sa (Việt Nam)", "Cà Mau"):
         assert json.dumps(name)[1:-1] in base
     assert "tileLayer" not in base
-    assert args["js_links"] == ["https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"]
-    with pytest.raises(RuntimeError, match="khong-co.js .*pip install -e"):  # thiếu tệp nền thì chỉ cách cài lại
+    # Trình duyệt không phải tải gì từ Internet, nên mất mạng vẫn có bản đồ.
+    assert len(args["js_links"]) == len(args["css_links"]) == 1
+    assert all(link.startswith("data:text/") for link in args["js_links"] + args["css_links"])
+    with pytest.raises(RuntimeError, match="khong-co.js .*git restore"):  # thiếu tệp thì chỉ cách lấy lại
         maps._bundled("khong-co.js")
 
 
+def test_leaflet_is_the_published_build() -> None:
+    notice = (maps.HERE / "LICENSE-leaflet.txt").read_text(encoding="utf-8")
+    recorded = dict(re.findall(r"^([0-9a-f]{64})  (\S+)$", notice, re.MULTILINE))
+    found = {hashlib.sha256(path.read_bytes()).hexdigest(): path.name for path in maps.HERE.glob("leaflet.*")}
+    assert found == recorded and "BSD 2-Clause License" in notice
+
+
+def test_every_bundled_file_is_listed_for_a_normal_install() -> None:
+    """Không kê trong pyproject.toml thì chỉ bản cài -e mới có tệp, bản cài thường mất bản đồ."""
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    globs = project["tool"]["setuptools"]["package-data"]["fibernet_ui"]
+    listed = {path.name for glob in globs for path in maps.HERE.glob(glob)}
+    assert listed == {path.name for path in maps.HERE.glob("[!._]*.*") if path.suffix != ".py"}
+
+
 def test_terrain_factor_changes_the_total(page: AppTest) -> None:
-    k = widget(page.number_input, "Hệ số địa hình k")
+    k = terrain_factor(page)
     assert (k.min, k.max) == (1.0, 10.0)  # ngoài khoảng này API từ chối, nên ô nhập không cho gõ
     ok(k.set_value(1.4).run())
     total = raw("/mst", {"terrain_factor": 1.4})["total_weight"]
@@ -128,7 +166,7 @@ def test_terrain_factor_changes_the_total(page: AppTest) -> None:
 
 
 def test_terrain_factor_is_used_exactly_as_shown(page: AppTest) -> None:
-    ok(widget(page.number_input, "Hệ số địa hình k").set_value(1.234).run())
+    ok(terrain_factor(page).set_value(1.234).run())
     total = raw("/mst", {"terrain_factor": 1.23})["total_weight"]
     assert wording.number(total) in page.subheader[0].value and "k = 1,23" in text(page)
 
@@ -187,6 +225,9 @@ def test_each_kind_of_step_is_explained_by_name(page: AppTest, algorithm: str) -
         assert map_args(page)["feature_group"].count("L.polyline(") == step["mst_edges_count"] + rejected
         assert drawn(page, maps.CROSS) == lines(page, maps.RED) == rejected
         assert lines(page, maps.ORANGE) == (action == "accept")
+        ends = [[mst["points"][i]["lat"], mst["points"][i]["lon"]] for i in sorted((step["u"], step["v"]))]
+        assert ringed(page, maps.ORANGE) == (ends if action == "accept" else [])
+        assert ringed(page, maps.RED) == (ends if rejected else [])
 
 
 def test_slider_follows_a_change_in_the_number_of_steps(page: AppTest) -> None:
@@ -295,7 +336,7 @@ def test_cost_matrix_overrides_the_terrain_factor(page: AppTest) -> None:
     with_own_points(page, "\n".join(POINTS.splitlines()[:4]))
     upload(page, "Tệp ma trận (không bắt buộc)", "0,5,9\n5,0,2.5\n9,2.5,0\n")
     assert page.subheader[0].value == "2 tuyến cáp, tổng chi phí 7,50, nối đủ 3 điểm"
-    assert widget(page.number_input, "Hệ số địa hình k").disabled
+    assert terrain_factor(page).disabled
     assert "hệ số k không áp dụng" in "\n".join(caption.value for caption in page.sidebar.caption)
     assert "km" not in page.dataframe[0].value.columns[2]
 
@@ -316,7 +357,7 @@ def test_replacing_the_file_resends_every_choice(page: AppTest) -> None:
     """Thay tệp gây hai lượt chạy liền nhau, lượt đầu chưa có tệp nên các ô biến mất. Trình duyệt gửi lượt sau trước
     khi biết điều đó, rồi vẽ lại các ô ở giá trị mặc định: máy chủ phải gửi lại giá trị đang dùng để tính."""
     with_own_points(page, POINTS)
-    ok(widget(page.number_input, "Hệ số địa hình k").set_value(2.0).run())
+    ok(terrain_factor(page).set_value(2.0).run())
     ok(widget(page.multiselect, "Tuyến bị cấm").select("Hà Nội – Hải Phòng").run())
     ok(widget(page.radio, "Thuật toán").set_value("Prim").run())
     ok(widget(page.selectbox, "Điểm xuất phát").set_value("Huế").run())
@@ -330,7 +371,7 @@ def test_replacing_the_file_resends_every_choice(page: AppTest) -> None:
     upload(page, "Tệp điểm", POINTS.replace("21.03", "21.13"))
 
     choices = [
-        (widget(page.number_input, "Hệ số địa hình k"), 2.0),
+        (terrain_factor(page), 2.0),
         (widget(page.multiselect, "Tuyến bị cấm"), ["Hà Nội – Hải Phòng"]),
         (widget(page.radio, "Thuật toán"), "Prim"),
         (widget(page.selectbox, "Điểm xuất phát"), "Huế"),
@@ -339,7 +380,7 @@ def test_replacing_the_file_resends_every_choice(page: AppTest) -> None:
     for shown, value in choices:
         assert shown.value == value and shown.proto.set_value, shown.label
     ok(page.run())  # lượt bình thường thì không gửi, để không giật khi người dùng đang bấm
-    assert not widget(page.number_input, "Hệ số địa hình k").proto.set_value and not page.slider[0].proto.set_value
+    assert not terrain_factor(page).proto.set_value and not page.slider[0].proto.set_value
 
 
 def test_start_point_is_resent_after_a_quick_switch(page: AppTest) -> None:
@@ -436,12 +477,15 @@ def test_every_bad_value_is_reported_at_its_line(page: AppTest) -> None:
         "HN,Hà Nội,21.03,105.85\n"
         "\n"  # dòng trống vẫn được đếm
         "HP,Hải Phòng,106.68,20.86\n"
-        "HN,Huế,16.46,abc\n",
+        "HN,Huế,16.46,nan\n",  # float() đọc được, nhưng không phải tọa độ
     )
     found = dict(problems(page))
+    assert "dữ liệu vào có 3 lỗi." in page.error[0].value and "ma trận" not in text(page)
     assert set(found) == {"Tệp điểm, dòng 4, cột lat", "Tệp điểm, dòng 5, cột lon", "Tệp điểm, dòng 5, cột code"}
     assert "đảo vĩ độ và kinh độ" in found["Tệp điểm, dòng 4, cột lat"]
     assert found["Tệp điểm, dòng 5, cột code"].endswith("trùng với dòng 2.")
+    # Tên điểm do người dùng đặt có thể trông như một chỉ số: không có dòng nào ứng với nó thì giữ nguyên chữ.
+    assert files.translate("Điểm bị cô lập: points[99]. ô [9][0]", [2, 4], [1]) == "Điểm bị cô lập: points[99]. ô [9][0]"
 
     # Sửa tệp rồi tải lại thì lỗi biến mất và kết quả hiện ra.
     upload(page, "Tệp điểm", POINTS)
@@ -465,6 +509,7 @@ def test_matrix_errors_point_at_line_and_column(page: AppTest) -> None:
         ("code,name;lat;lon\nHN,Hà Nội;21;105\n", "Tệp điểm", "dấu chấm phẩy"),
         ("code,name,lat\nHN,Hà Nội,21\n", "Tệp điểm, dòng 1", "Thiếu cột lon"),
         (POINTS + "X,Đảo, Bé,10,107\n", "Tệp điểm, dòng 6", "ngoặc kép"),
+        ("code,name,lat,lon\nHN,Hà Nội,21,03,105,85\n", "Tệp điểm, dòng 2", "dấu chấm (21.03)"),
         ("code,name,lat,lon\n", "Tệp điểm", "[2, 200]"),
         (POINTS + "".join(f"X{i},Trạm {i},{i / 100},100\n" for i in range(200)), "Tệp điểm", "[2, 200]"),
     ],
@@ -475,10 +520,28 @@ def test_unusable_files_say_what_to_fix(page: AppTest, content: str | bytes, pla
     assert where == place and hint in message
 
 
+def test_long_list_of_errors_does_not_claim_to_be_complete(page: AppTest) -> None:
+    with_own_points(page, "code,name,lat,lon\n" + "".join(f"T{i},Trạm {i},{91 + i},100\n" for i in range(60)))
+    assert len(problems(page)) == 50 and "dữ liệu vào có ít nhất 50 lỗi." in page.error[0].value
+
+
+def test_forgotten_matrix_says_how_to_remove_it(page: AppTest) -> None:
+    with_own_points(page, "\n".join(POINTS.splitlines()[:4]))
+    upload(page, "Tệp ma trận (không bắt buộc)", "0,5,9\n5,0,2.5\n9,2.5,0\n")
+    ok(widget(page.radio, "Nguồn điểm").set_value("34 tỉnh, thành có sẵn").run())
+    assert problems(page)[:2] == [
+        ("Ma trận chi phí", "Ma trận chi phí phải có đúng 34 dòng, nhận 3."),
+        ("Ma trận chi phí, dòng 1", "Dòng này của ma trận phải có đúng 34 ô, nhận 3."),
+    ]
+    assert "mở **Ma trận chi phí riêng** ở thanh bên rồi bấm × cạnh tên tệp" in text(page)
+
+
 def test_choosing_own_file_without_one_shows_no_old_result(page: AppTest) -> None:
     ok(widget(page.radio, "Nguồn điểm").set_value("Tệp CSV của tôi").run())
     assert not page.subheader and not page.tabs and not page.error
     assert "Hãy tải tệp CSV" in page.info[0].value
+    # Tệp sai loại hay quá cỡ bị chặn trong trình duyệt nên cả hai ô phải nói trước.
+    assert [caption.value.startswith("Tệp .csv, tối đa 2 MB. ") for caption in page.sidebar.caption] == [True, True]
 
 
 # --- API không trả lời được ---
@@ -509,13 +572,17 @@ def test_unreachable_api_says_how_to_start_it(
     assert page.code[0].value == "python -m uvicorn fibernet_api.main:app --port 8123"
     assert not page.subheader and not page.tabs and not page.dataframe and not page.get("component_instance")
 
+    monkeypatch.setattr(api, "URL", "http://127.0.0.1:abc")  # FIBERNET_API_URL viết sai: lời hướng dẫn vẫn phải hiện
+    ok(page.run())
+    assert page.code[0].value == "python -m uvicorn fibernet_api.main:app --port 8000"
+
     monkeypatch.setattr(api, "open_client", alive)
     ok(widget(page.button, "Thử lại").click().run())
     assert not page.error and "2718,86 km" in page.subheader[0].value
 
 
 def test_choices_survive_an_outage(page: AppTest, monkeypatch: pytest.MonkeyPatch) -> None:
-    ok(widget(page.number_input, "Hệ số địa hình k").set_value(2.0).run())
+    ok(terrain_factor(page).set_value(2.0).run())
     ok(widget(page.multiselect, "Tuyến bị cấm").select("Quảng Ninh – Hải Phòng").run())
     ok(widget(page.radio, "Thuật toán").set_value("Prim").run())
     ok(widget(page.selectbox, "Điểm xuất phát").set_value("Cà Mau").run())
@@ -573,12 +640,13 @@ def slider(at: AppTest) -> Any:
 
 
 def ports(at: AppTest) -> Any:
-    return widget(at.number_input, "Số cổng tối đa mỗi điểm b")
+    return widget(at.number_input, "Số cổng tối đa mỗi điểm b (2 đến 199)")
 
 
 def test_plans_table_shows_the_numbers_of_the_api(page: AppTest) -> None:
     open_section(page, "Phương án")
-    assert (slider(page).value, slider(page).min, slider(page).max, ports(page).value, ports(page).min) == (2, 0, 20, 2, 2)
+    assert (slider(page).value, slider(page).min, slider(page).max) == (2, 0, 20)
+    assert (ports(page).value, ports(page).min, ports(page).max) == (2, 2, 199)
     answer = raw("/plans", {})
     table = rows(page)
     assert [row["Phương án"] for row in table] == [
@@ -592,6 +660,7 @@ def test_plans_table_shows_the_numbers_of_the_api(page: AppTest) -> None:
         assert "Ghi chú" not in row
     assert [row["Thêm so với cây"] for row in table][:2] == ["0", "+1391,07 km (+51,2 %)"]
     assert "vòng khép kín qua cả 34" in text(page) and "6 tuyến của cây khung bị bỏ" in text(page)
+    assert "thêm 2 tuyến: Quảng Ninh – Lạng Sơn, Điện Biên – An Giang." in text(page)
     assert "không thể thấp hơn" in text(page)
     assert "đường thẳng nối hai điểm" in text(page) and "Tuyến bị cấm" in text(page)
 
@@ -618,6 +687,84 @@ def test_changing_r_b_and_center(page: AppTest) -> None:
     assert answer["points"][20]["name"] == "Đà Nẵng"
     assert rows(page)[0]["Mất kết nối nhiều nhất"] == f"{answer['plans'][0]['worst_lost_count']}/34"
     assert "mất kết nối với Đà Nẵng" in text(page)
+
+
+@pytest.mark.parametrize(
+    ("worst", "floor", "reason"),
+    [
+        (0, 0, "không còn gì để giảm"),
+        (1, 1, "chừng đó đã đạt mức nêu trên"),
+        (1, 0, "cách tính này không tìm được cách giảm thêm, nhưng chưa chắc là không có cách"),
+    ],
+)
+def test_unused_links_are_explained_truthfully(worst: int, floor: int, reason: str) -> None:
+    answer = raw("/plans", {"extra_links": 5}) | {"worst_lost_floor": floor}
+    sentence = fibernet_ui.app.explain_plan(answer["plans"][1] | {"worst_lost_count": worst}, answer, "điểm")
+    assert sentence.endswith(f"Chỉ thêm 3 trong 5 tuyến được phép, vì {reason}.")
+    assert ("không thể thấp hơn mức này" in sentence) == (worst == floor > 0)
+
+
+def star(name: Callable[[int], str]) -> tuple[str, str]:
+    """Tệp điểm và ma trận: bốn điểm quanh điểm 0, nối thẳng vào điểm 0 thì rẻ nhất."""
+    points = "code,name,lat,lon\n" + "".join(f"{i},{name(i)},{10 + i},106\n" for i in range(5))
+    return points, "0,1,1,1,1\n1,0,9,4,4\n1,9,0,5,5\n1,4,5,0,4\n1,4,5,4,0\n"
+
+
+def test_no_link_added_is_not_called_the_best_possible(page: AppTest) -> None:
+    """Thêm Trạm 1 – Trạm 2 và Trạm 3 – Trạm 4 thì không ai mất kết nối, nhưng cách tham lam không tìm ra."""
+    points, costs = star(lambda i: f"Trạm {i}")
+    with_own_points(page, points)
+    upload(page, "Tệp ma trận (không bắt buộc)", costs)
+    ok(widget(page.multiselect, "Tuyến bị cấm").set_value(["Trạm 2 – Trạm 3", "Trạm 2 – Trạm 4"]).run())
+    open_section(page, "Phương án")
+    assert [row["Mất kết nối nhiều nhất"] for row in rows(page)][:3] == ["1/5", "1/5", "0/5"]
+    assert (
+        "**Thêm 0 tuyến.** Giữ nguyên cây khung, không thêm tuyến nào. "
+        "Đứt một tuyến thì nhiều nhất còn 1/5 điểm mất kết nối với Trạm 0. Chỉ thêm 0 trong 2 tuyến được phép, "
+        "vì cách tính này không tìm được cách giảm thêm, nhưng chưa chắc là không có cách."
+    ) in text(page)
+
+
+def test_names_in_plan_sentences_show_exactly_as_typed(page: AppTest) -> None:
+    points, costs = star(lambda i: f"*{i}*")
+    with_own_points(page, points)
+    upload(page, "Tệp ma trận (không bắt buộc)", costs)
+    open_section(page, "Phương án")
+    assert r"thêm 2 tuyến: \*1\* – \*" in text(page) and r"vượt giới hạn này: \*0\* (4 tuyến)." in text(page)
+    assert not re.search(r"(?<!\\)\*", text(page).replace("**", ""))
+
+
+def test_ports_plan_says_where_the_cheapest_tree_goes_over(page: AppTest) -> None:
+    open_section(page, "Phương án")
+    for limit, sentence in (
+        (2, "Cây khung rẻ nhất có 2 tỉnh, thành vượt giới hạn này: Bắc Ninh (4 tuyến), Lâm Đồng (3 tuyến)."),
+        (3, "Cây khung rẻ nhất có 1 tỉnh, thành vượt giới hạn này: Bắc Ninh (4 tuyến)."),
+        (4, "Cây khung rẻ nhất vốn đã nằm trong giới hạn này."),
+    ):
+        ok(ports(page).set_value(limit).run())
+        assert f"**Giới hạn cổng (b = {limit}).** {sentence} Phương án này cho mỗi tỉnh" in text(page)
+
+
+def test_ports_of_the_tree_are_named_even_when_the_limit_cannot_be_met(page: AppTest) -> None:
+    with_own_points(page, POINTS)
+    only_through_ha_noi = ["Hải Phòng – Huế", "Hải Phòng – Đà Nẵng", "Huế – Đà Nẵng"]
+    ok(widget(page.multiselect, "Tuyến bị cấm").set_value(only_through_ha_noi).run())
+    open_section(page, "Phương án")
+    assert r"có 1 điểm vượt giới hạn này: Hà Nội (3 tuyến). Không dựng được\: với 2 cổng" in text(page)
+
+
+def test_only_five_points_over_the_port_limit_are_named() -> None:
+    line = [(i, i + 1) for i in range(8)]
+    branches = [(i, 8 + i) for i in range(1, 8)] + [(4, 16)]  # điểm 1 đến 7 có 3 tuyến, riêng điểm 4 có 4
+    answer: Any = {
+        "points": [{"name": f"T{i}"} for i in range(17)],
+        "plans": [{"edges": [{"u": u, "v": v} for u, v in line + branches]}],
+        "max_ports": 2,
+    }
+    assert fibernet_ui.app.explain_tree_ports(answer, "điểm") == (
+        "Cây khung rẻ nhất có 7 điểm vượt giới hạn này: "
+        "T4 (4 tuyến), T1 (3 tuyến), T2 (3 tuyến), T3 (3 tuyến), T5 (3 tuyến) và 2 điểm khác."
+    )
 
 
 def test_plan_choices_survive_sections_and_are_shared_with_cutting(page: AppTest) -> None:
@@ -679,3 +826,15 @@ def test_plans_with_three_own_points_and_a_cost_matrix(page: AppTest) -> None:
 
 def test_tree_change_without_a_base_has_no_percent() -> None:
     assert wording.tree_change(5, 0, "chi phí") == "+5,00"
+
+
+# --- Lệnh mở cả API và trang ---
+
+
+def test_stopped_service_mentions_the_virtual_environment_before_installing() -> None:
+    launcher = runpy.run_path(str(ROOT / "scripts/run_app.py"))
+    process = subprocess.Popen([sys.executable, "-c", "raise SystemExit(3)"])
+    process.wait()
+    message = launcher["find_stopped"]([(launcher["API"], process)])
+    assert message.startswith("API đã dừng (mã thoát 3).")
+    assert message.index("No module named") < message.index("bật môi trường ảo") < message.index("pip install")

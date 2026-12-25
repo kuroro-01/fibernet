@@ -1,0 +1,25 @@
+workload,function,calls,own_share_pct,cumulative_s
+"F4 bản BFS, mạng thưa n = 200",resilience.py:unreached,401,65.8,0.0215
+"F4 bản BFS, mạng thưa n = 200",dựng sẵn:<method 'append' of 'collections.deque' objects>,79789,15.1,0.0034
+"F4 bản BFS, mạng thưa n = 200",dựng sẵn:<method 'popleft' of 'collections.deque' objects>,72926,13.5,0.0031
+"F4 bản BFS, mạng thưa n = 200",experiments.py:connected_sparse,1,1.3,0.0009
+"F4 bản BFS, mạng thưa n = 200",resilience.py:edge_failures_bfs,1,0.6,0.0218
+"F4 bản BFS, mạng thưa n = 200",random.py:_randbelow_with_getrandbits,611,0.6,0.0002
+"F4 bản BFS, mạng thưa n = 1000",resilience.py:unreached,2001,73.1,0.6384
+"F4 bản BFS, mạng thưa n = 1000",dựng sẵn:<method 'append' of 'collections.deque' objects>,1998916,13.3,0.0857
+"F4 bản BFS, mạng thưa n = 1000",dựng sẵn:<method 'popleft' of 'collections.deque' objects>,1998976,12.6,0.0815
+"F4 bản BFS, mạng thưa n = 1000",resilience.py:edge_failures_bfs,1,0.7,0.6443
+"F4 bản BFS, mạng thưa n = 1000",resilience.py:_adjacency_list,1,0.2,0.0014
+"F4 bản BFS, mạng thưa n = 1000",dựng sẵn:<method 'append' of 'list' objects>,4000,0.0,0.0002
+"Kruskal, đồ thị đầy đủ n = 400",dựng sẵn:<built-in method builtins.sorted>,1,74.5,0.0235
+"Kruskal, đồ thị đầy đủ n = 400",mst.py:<lambda>,79800,11.7,0.0032
+"Kruskal, đồ thị đầy đủ n = 400",mst.py:kruskal_mst,1,4.8,0.027
+"Kruskal, đồ thị đầy đủ n = 400",<string>:__init__,1233,2.8,0.0008
+"Kruskal, đồ thị đầy đủ n = 400",dsu.py:find,2464,1.5,0.0007
+"Kruskal, đồ thị đầy đủ n = 400",experiments.py:<lambda>,1,1.0,0.0272
+"Prim (đống nhị phân), đồ thị đầy đủ n = 400",mst.py:prim_mst,1,54.5,0.0389
+"Prim (đống nhị phân), đồ thị đầy đủ n = 400",dựng sẵn:<method 'append' of 'list' objects>,161231,18.6,0.0076
+"Prim (đống nhị phân), đồ thị đầy đủ n = 400",dựng sẵn:<built-in method _heapq.heappush>,79800,17.2,0.007
+"Prim (đống nhị phân), đồ thị đầy đủ n = 400",experiments.py:<lambda>,1,5.3,0.0411
+"Prim (đống nhị phân), đồ thị đầy đủ n = 400",<string>:__init__,1232,1.8,0.0007
+"Prim (đống nhị phân), đồ thị đầy đủ n = 400",dựng sẵn:<built-in method _heapq.heappop>,1232,1.6,0.0007

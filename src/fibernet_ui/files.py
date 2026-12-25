@@ -74,11 +74,9 @@ def read_points(data: bytes) -> tuple[list[Any], list[int]]:
         raise FileProblem((f"{place}, dòng {first}", advice))
 
     width = len(columns)
+    advice = "Số thập phân viết bằng dấu chấm (21.03); tên có dấu phẩy đặt trong ngoặc kép."
     too_wide = [
-        (
-            f"{place}, dòng {line}",
-            f"Có {len(cells)} ô, nhiều hơn {width} cột ở dòng đầu. Tên có dấu phẩy phải đặt trong ngoặc kép.",
-        )
+        (f"{place}, dòng {line}", f"Có {len(cells)} ô, nhiều hơn {width} cột ở dòng đầu. {advice}")
         for line, cells in body
         if any(cells[width:])
     ]
@@ -117,7 +115,14 @@ def locate(field: str, point_lines: list[int], matrix_lines: list[int]) -> str:
 
 def translate(message: str, point_lines: list[int], matrix_lines: list[int]) -> str:
     """Lời báo của API có lúc trỏ tới chỗ khác bằng chỉ số đếm từ 0; đổi sang dòng, cột của tệp."""
-    message = re.sub(r"points\[(\d+)\]", lambda m: f"dòng {point_lines[int(m[1])]}", message)
+    # Tên điểm do người dùng đặt cũng có thể trông như points[99]: chỉ số không có thật thì để nguyên.
+    message = re.sub(
+        r"points\[(\d+)\]",
+        lambda m: f"dòng {point_lines[int(m[1])]}" if int(m[1]) < len(point_lines) else m[0],
+        message,
+    )
     return re.sub(
-        r"ô \[(\d+)\]\[(\d+)\]", lambda m: f"ô ở dòng {matrix_lines[int(m[1])]}, cột {int(m[2]) + 1}", message
+        r"ô \[(\d+)\]\[(\d+)\]",
+        lambda m: f"ô ở dòng {matrix_lines[int(m[1])]}, cột {int(m[2]) + 1}" if int(m[1]) < len(matrix_lines) else m[0],
+        message,
     )

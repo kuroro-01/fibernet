@@ -1,8 +1,8 @@
 # FiberNet
 
-FiberNet tìm mạng cáp quang rẻ nhất nối 34 tỉnh, thành của Việt Nam. Trang web vẽ mạng lên bản đồ, chiếu lại từng bước tính, và cho cắt thử một tuyến cáp để xem những nơi nào mất kết nối.
+FiberNet thiết kế mạng cáp quang nối 34 tỉnh, thành của Việt Nam. Trang web vẽ mạng lên bản đồ, chiếu lại từng bước tính, so sánh bốn phương án giữa chi phí và độ tin cậy, và cho cắt thử một tuyến cáp để xem những nơi nào mất kết nối.
 
-Đây là bài tập lớn môn Toán rời rạc, đề tài 31. "Rẻ nhất" ở đây là cây khung nhỏ nhất: nối đủ mọi điểm với tổng chiều dài nhỏ nhất. Nhóm tự cài đặt Kruskal, Prim và hợp–tìm.
+Đây là bài tập lớn môn Toán rời rạc, đề tài 31. Mạng rẻ nhất là cây khung nhỏ nhất: nối đủ mọi điểm với tổng chiều dài nhỏ nhất. Mạng dự phòng là mạng 2-liên thông cạnh: đứt một tuyến bất kỳ thì vẫn không điểm nào mất kết nối. Lõi thuật toán (Kruskal, Prim, hợp–tìm và cách tính ba phương án còn lại) chỉ dùng thư viện chuẩn của Python, không gọi thư viện đồ thị nào. Phần do công cụ AI viết được khai ở phụ lục C của báo cáo.
 
 ![Trang FiberNet: bảng 33 tuyến cáp ở bên trái, bản đồ Việt Nam với mạng cáp ở bên phải](docs/hinh/mang-re-nhat.png)
 
@@ -14,9 +14,22 @@ Chỉ cần dùng, không lập trình: đọc [Hướng dẫn sử dụng](docs
 |---|---|---|
 | F1 | Nhập điểm, ma trận chi phí riêng, tuyến bị cấm | Đã có |
 | F2 | Cây khung nhỏ nhất trên bản đồ, tổng chiều dài, từng bước Kruskal và Prim | Đã có |
-| F3 | Mạng 2-liên thông cạnh, chi phí tăng thêm so với cây khung nhỏ nhất | Chưa có (vai trò 2) |
-| F4 | Cắt một tuyến, đếm số tỉnh mất kết nối, so sánh các phương án | Một phần: cắt được mọi tuyến của cây khung nhỏ nhất; phần so sánh chờ F3 và F5 |
-| F5 | Thêm r tuyến để giảm thiệt hại lớn nhất | Chưa có (vai trò 2) |
+| F3 | Mạng 2-liên thông cạnh, chi phí tăng thêm so với cây khung nhỏ nhất | Đã có (heuristic) |
+| F4 | Cắt một tuyến, đếm số tỉnh mất kết nối, so sánh các phương án | Đã có |
+| F5 | Thêm r tuyến để giảm thiệt hại lớn nhất | Đã có (heuristic), r từ 0 đến 20 |
+
+| Hướng mở rộng của đề | Trạng thái |
+|---|---|
+| Giới hạn số cổng của thiết bị (cây khung có ràng buộc bậc) | Đã có (heuristic) |
+| Cây Steiner (thêm điểm trung chuyển) | Chưa làm |
+
+"Heuristic" nghĩa là cách tính cho kết quả tốt nhưng không bảo đảm là rẻ nhất. Chỉ cây khung là tối ưu.
+
+Kết quả với 34 tỉnh, thành, trung tâm Hà Nội, khoảng cách đường chim bay:
+
+- Mạng rẻ nhất dài 2718,86 km. Đứt một tuyến có thể làm 21/34 điểm mất kết nối.
+- Mạng dự phòng dài 4216,91 km (thêm 55,1 %). Đứt một tuyến bất kỳ thì không điểm nào mất kết nối. Mạng này dài hơn mạng dự phòng tối ưu 0,45 %.
+- Mạng dự phòng có tuyến Sơn La – An Giang chạy phần lớn ngoài lãnh thổ. Xem [Đường vẽ ra ngoài lãnh thổ](docs/HUONG_DAN_SU_DUNG.md#đường-vẽ-ra-ngoài-lãnh-thổ).
 
 ## Cài đặt (làm một lần)
 
@@ -28,6 +41,8 @@ Cần có Git, Python 3.12 trở lên và Internet. Xem phiên bản đang có b
 git clone https://github.com/kuroro-01/fibernet.git
 cd fibernet
 ```
+
+Có bản nén rồi thì không cần Git: giải nén, mở cửa sổ lệnh ở thư mục `fibernet` vừa có và làm tiếp từ bước 2.
 
 **2. Tạo môi trường ảo và bật nó lên**
 
@@ -51,7 +66,9 @@ source .venv/bin/activate
 python -m pip install -e ".[dev]"
 ```
 
-Giữ nguyên `-e`, vì API đọc dữ liệu ngay trong thư mục dự án.
+Bước này mất khoảng 1 phút, thư mục `.venv` nặng khoảng 540 MB. Giữ nguyên `-e` để mỗi lần sửa mã là có tác dụng ngay, không phải cài lại.
+
+Nếu pip báo không tìm thấy `setup.py` thì Python đang cũ hơn 3.12: xóa thư mục `.venv`, cài bản Python mới rồi làm lại từ bước 2.
 
 Nếu PowerShell không cho chạy `Activate.ps1`, gõ `Set-ExecutionPolicy -Scope Process RemoteSigned` rồi bật lại. Lệnh này chỉ có hiệu lực trong cửa sổ đang mở.
 
@@ -63,9 +80,9 @@ python scripts/run_app.py
 
 Trình duyệt tự mở trang http://127.0.0.1:8501. Muốn tắt, quay lại cửa sổ lệnh và nhấn Ctrl+C. Những lần sau chỉ cần vào thư mục `fibernet`, bật môi trường ảo rồi chạy lệnh này.
 
-- API chạy ở http://127.0.0.1:8000, trang thử API ở http://127.0.0.1:8000/docs. Cả API và trang chỉ mở được trên chính máy đang chạy.
+- API chạy ở http://127.0.0.1:8000, trang thử API ở http://127.0.0.1:8000/docs (trang thử này cần Internet). Cả API và trang chỉ mở được trên chính máy đang chạy.
 - Thêm `--no-browser` nếu không muốn trình duyệt tự mở.
-- Bản đồ cần Internet để tải thư viện Leaflet. Mất mạng thì bản đồ trống, các bảng số vẫn đúng.
+- Cài xong thì trang chạy được khi không có Internet, kể cả bản đồ.
 - Nếu lệnh báo cổng 8000 hoặc 8501 đang bận, hãy tắt chương trình đang dùng cổng đó rồi chạy lại.
 
 ### Chạy bằng Docker
@@ -78,7 +95,7 @@ docker compose up --build
 
 Mở http://127.0.0.1:8501. Nhấn Ctrl+C để dừng, chạy `docker compose down` để dọn hai container.
 
-> **Chưa chạy thử:** các lệnh dành riêng cho Windows và phần Docker, vì máy viết tài liệu không có hai thứ này. CI có sẵn bước thử cả hai, nhưng tới ngày 24/12/2026 CI chưa chạy lần nào. Mọi lệnh còn lại đã chạy trong ngày đó trên macOS 26.7.3 với Python 3.15.2.
+> **Chưa chạy thử:** các lệnh dành riêng cho Windows và phần Docker, vì máy viết tài liệu không có hai thứ này. CI có sẵn bước thử cả hai nhưng chưa chạy trên bản mã này. Các lệnh cài đặt, chạy và kiểm thử cho macOS đã chạy ngày 24/12/2026 trên macOS 26.7.3.
 
 ## Kiểm thử
 
@@ -89,42 +106,93 @@ python -m mypy                     # kiểm tra kiểu tĩnh
 python scripts/benchmark_mst.py    # đo Kruskal và Prim, ghi kết quả vào outputs/step4/
 ```
 
-Kết quả ngày 24/12/2026: 200 bài đạt, độ phủ nhánh của lõi 100% (56/56 nhánh), mypy không báo lỗi; như nhau trên Python 3.12, 3.13, 3.14 và 3.15. Tệp trong `lean/` do CI biên dịch bằng Lean 4.37.1.
+Kết quả ngày 24/12/2026: 453 bài đạt, 2 bài bỏ qua, độ phủ nhánh của lõi 100 % (220/220 nhánh), mypy không báo lỗi; như nhau trên Python 3.12 và 3.15. Hai bài bỏ qua là bài vẽ biểu đồ, cần matplotlib; cài thêm `.[exp]` như dưới đây thì chúng chạy và đạt.
+
+Chạy lại toàn bộ thực nghiệm trong báo cáo:
+
+```
+python -m pip install -e ".[dev,exp]"
+python scripts/experiments.py         # khoảng 17 phút trên máy 12 lõi, ghi bảng số vào outputs/experiments/
+python scripts/plot_experiments.py    # vẽ bốn biểu đồ từ các bảng đó, ghi vào cùng thư mục
+```
+
+- Chỉ muốn thử xem lệnh có chạy không: `python scripts/experiments.py --quick`, chưa tới một phút. Bản này lấy ít mẫu hơn nên vài con số khác báo cáo, và nó ghi đè kết quả cũ trong `outputs/experiments/`.
+- Kiểm thử đột biến (sửa sai một chỗ trong lõi rồi xem bài kiểm thử có phát hiện không) là phần E8 của lệnh `experiments.py`, không có lệnh riêng. Phần này cần mutmut và hệ điều hành có `fork`, nên trên Windows nó tự bỏ qua. `--quick` cũng bỏ qua phần này.
+
+Lần chạy dùng trong báo cáo được giữ ở [`docs/thuc-nghiem/`](docs/thuc-nghiem/): `ket-qua.json` là kết quả đầy đủ, 17 tệp CSV là các bảng, bốn tệp PNG là biểu đồ. Lần chạy này bắt đầu lúc 18:49 ngày 24/12/2026 từ commit `bb55b99`, trên máy Apple M4 Pro (12 lõi, RAM 24 GB), macOS 26.7.3, Python 3.15.2.
+
+Muốn đối chiếu, so `ket-qua.json` bạn vừa tạo với tệp này. Phần `results` phải giống hệt khi dùng cùng phiên bản thư viện ghi ở phần `meta`. Phần `timing` là thời gian đo nên đổi theo máy.
+
+## Chứng minh bằng Lean
+
+- `lean/UnionFind.lean`: chứng minh hợp–tìm đúng. Đây là bản viết lại bằng Lean, bám theo `src/fibernet/dsu.py`; nó không chứng minh trực tiếp mã Python.
+- `lean/FibernetMst.lean`: chỉ khai báo kiểu dữ liệu và kiểm hai ví dụ ba điểm. Tệp này không chứng minh tính chất nào của Kruskal hay Prim.
+
+CI chạy ba lệnh dưới đây bằng Lean 4.37.1. Muốn tự chạy, cài đúng bản đó rồi gõ:
+
+```
+lean -DwarningAsError=true lean/UnionFind.lean
+lean -DwarningAsError=true lean/FibernetMst.lean
+python scripts/check_lean.py
+```
+
+Lệnh đầu in ra sáu định lý chính và các tiên đề chúng dùng: `propext`, `Classical.choice`, `Quot.sound`, là các tiên đề chuẩn của Lean.
+
+`python scripts/check_lean.py` biên dịch `UnionFind.lean`, rồi thử sáu bản cố ý viết sai; cả sáu phải bị Lean từ chối. Nếu `lean` không nằm trong PATH, ghi thêm đường dẫn tới nó ở cuối lệnh.
 
 ## Cấu trúc thư mục
 
 ```
-src/fibernet/        Lõi: khoảng cách, hợp–tìm, Kruskal, Prim. Chỉ dùng thư viện chuẩn của Python
+src/fibernet/        Lõi: khoảng cách, hợp–tìm, Kruskal, Prim, thiệt hại khi đứt tuyến,
+                     mạng dự phòng, thêm r tuyến, giới hạn cổng. Chỉ dùng thư viện chuẩn của Python
 src/fibernet_api/    Dịch vụ FastAPI: kiểm tra dữ liệu vào rồi gọi lõi
 src/fibernet_ui/     Trang Streamlit và bản đồ: chỉ nói chuyện với API qua HTTP
+data/raw/            Bảng nơi đặt trung tâm, các phần tử tải từ OpenStreetMap,
+                     34 điểm GeoNames để đối chiếu
 data/processed/      Tọa độ 34 điểm dùng để tính
-scripts/             Mở ứng dụng, chuẩn bị dữ liệu, đo thời gian
+data/README.md       Nguồn và cách tạo lại dữ liệu
+scripts/             Mở ứng dụng, chuẩn bị dữ liệu, đo thời gian; chạy thực nghiệm (experiments.py),
+                     vẽ biểu đồ (plot_experiments.py), thử các bản Lean viết sai (check_lean.py)
 tests/               Kiểm thử của cả ba lớp
-lean/                Mô hình đặc tả bằng Lean 4
-docs/                Hướng dẫn sử dụng, ảnh và tệp CSV mẫu
+lean/                Chứng minh hợp–tìm bằng Lean 4
+docs/                Hướng dẫn sử dụng, ảnh, tệp CSV mẫu và kết quả thực nghiệm (thuc-nghiem/)
 .github/             CI và mẫu pull request
 ```
 
 ## Dữ liệu
 
-**Tọa độ 34 điểm**, `data/processed/provinces_points.json`:
+**Tọa độ 34 điểm**, `data/processed/provinces_points.json`. Mỗi tỉnh, thành (đơn vị từ 1/7/2025) được đại diện bằng trụ sở cấp tỉnh tại nơi đặt trung tâm hành chính.
 
-- Nguồn: Free-GIS-Data (Nguyễn Duy Liêm), chuyển đổi bằng `scripts/prepare_data.py`.
-- Phương pháp tọa độ: tâm hình học của đa giác lớn nhất (bỏ đảo xa), áp dụng bản sửa lỗi mã 31 (Lạng Sơn -> Đồng Tháp).
-- Điều chỉnh so với bản nháp: chuyển sang `provinces_points.json` do không lấy được tệp điểm trụ sở ban đầu.
-- Ngày truy cập: 2026-12-19.
+- Nguồn: OpenStreetMap, qua Overpass API (https://overpass-api.de/api/interpreter), trạng thái 24/12/2026 lúc 06:00 UTC, truy cập ngày 2026-12-24.
+- Giấy phép: Open Database License (ODbL) 1.0. Khi dùng lại, ghi câu sau:
+
+  > © những người đóng góp OpenStreetMap (OpenStreetMap contributors), dữ liệu theo giấy phép ODbL
+
+  kèm đường dẫn https://www.openstreetmap.org/copyright.
+- Đối chiếu với GeoNames (CC BY 4.0): lệch trung vị 0,88 km, lớn nhất 9,34 km (TP. Hồ Chí Minh). Tính lại bằng `python -m pytest tests/test_capitals.py -k geonames -s`. Cả 34 điểm nằm trong ranh giới tỉnh của nó.
 - Quyền riêng tư: không chứa dữ liệu cá nhân.
 
-Các điểm này không phải trung tâm hành chính như tiêu chí N1 của đề yêu cầu. Hai điểm còn rơi ra ngoài ranh giới tỉnh vì tỉnh có hình lõm: Tây Ninh khoảng 2 km, TP. Hồ Chí Minh khoảng 0,5 km.
+Tạo lại, chạy ở thư mục dự án:
+
+```
+python scripts/make_capitals.py
+python scripts/prepare_data.py data/raw/Provincial_capitals.geojson data/processed/provinces_points.json
+```
+
+Cách chọn điểm, mã SHA-256 và cách tải lại từ OpenStreetMap ghi trong [data/README.md](data/README.md).
 
 **Ranh giới tỉnh làm nền bản đồ**, `src/fibernet_ui/provinces.geojson`:
 
 - Nguồn: tệp `Provinces.geojson` của Free-GIS-Data, tải ngày 2026-12-24, rút gọn bằng `scripts/make_provinces.py`. Có đủ Hoàng Sa và Trường Sa.
 - Tệp này chỉ để vẽ, không tham gia tính toán.
-
-**Điều kiện dùng cả hai tệp:** kho Free-GIS-Data không gắn giấy phép chuẩn. README của kho cho dùng công khai miễn phí và yêu cầu trích dẫn. Khi dùng lại, hãy ghi nguồn:
+- Kho Free-GIS-Data không gắn giấy phép chuẩn. README của kho cho dùng công khai miễn phí và yêu cầu trích dẫn. Khi dùng lại, hãy ghi nguồn:
 
 > Nguyễn Duy Liêm. (2025, 10 tháng 7). *Dữ liệu GIS Việt Nam*. GitHub. https://github.com/nguyenduy1133/Free-GIS-Data
+
+**Thư viện vẽ bản đồ Leaflet 1.9.4**, `src/fibernet_ui/leaflet.js` và `leaflet.css`:
+
+- Nguồn: https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/, tải ngày 24/12/2026, giữ nguyên bản gốc.
+- Giấy phép: BSD 2 điều khoản. Toàn văn và mã SHA-256 ở [src/fibernet_ui/LICENSE-leaflet.txt](src/fibernet_ui/LICENSE-leaflet.txt).
 
 ## Nhánh và pull request
 

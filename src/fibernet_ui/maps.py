@@ -8,6 +8,7 @@ Trạng thái luôn khác nhau cả về hình (nét, cỡ, ký hiệu), vì ả
 
 from __future__ import annotations
 
+from base64 import b64encode
 from collections.abc import Sequence
 from html import escape
 from pathlib import Path
@@ -50,13 +51,28 @@ CROSS = (
 )
 
 
+def _ring(color: str) -> str:
+    """Vòng quanh một điểm, vẽ chồng lên ký hiệu của điểm đó."""
+    return f'<circle r="8.5" stroke="{color}" stroke-width="2.5"/>'
+
+
 def _bundled(name: str) -> str:
-    """Nội dung một tệp đi kèm mã nguồn; thiếu tệp thường là do cài mà quên -e."""
+    """Nội dung một tệp đi kèm mã nguồn."""
     try:
         return (HERE / name).read_text(encoding="utf-8")
     except OSError as error:
-        advice = 'Hãy chạy lại ở thư mục dự án: python -m pip install -e ".[dev]"'
+        advice = f"Ở thư mục dự án, chạy `git restore src/fibernet_ui/{name}` để lấy lại tệp rồi khởi động lại."
         raise RuntimeError(f"Không đọc được tệp {name} đi kèm mã nguồn. {advice}") from error
+
+
+def _embedded(name: str, kind: str) -> list[tuple[str, str]]:
+    """Tệp viết thẳng vào địa chỉ data:, để trình duyệt không phải tải từ Internet."""
+    return [(name, f"data:text/{kind};base64,{b64encode(_bundled(name).encode()).decode()}")]
+
+
+# Leaflet 1.9.4 bản gốc; nguồn, SHA-256 và giấy phép ở LICENSE-leaflet.txt.
+LEAFLET_JS = _embedded("leaflet.js", "javascript")
+LEAFLET_CSS = _embedded("leaflet.css", "css")
 
 
 class Backdrop(folium.MacroElement):
@@ -95,8 +111,8 @@ class Backdrop(folium.MacroElement):
 def base_map(points: Sequence[Point], whole_country: bool) -> folium.Map:
     """Nền và tên các điểm. Lăn chuột không thu phóng, để trang vẫn cuộn được."""
     view = folium.Map(tiles=None, zoom_control=False, scroll_wheel_zoom=False, zoom_snap=0.1)
-    # Chỉ cần Leaflet; mặc định folium còn tải jQuery, Bootstrap, Font Awesome từ ba máy chủ khác.
-    view.default_js, view.default_css = view.default_js[:1], view.default_css[:1]
+    # Mặc định folium tải Leaflet, jQuery, Bootstrap, Font Awesome từ Internet. Trang chỉ cần Leaflet, đã có sẵn.
+    view.default_js, view.default_css = LEAFLET_JS, LEAFLET_CSS
     if whole_country:
         view.fit_bounds(VIETNAM)
     else:
@@ -166,10 +182,13 @@ def step_layer(
         if step["action"] == "accept":
             _draw(layer, points, step, unit, USED)
     now = steps[-1]
+    shapes = dict.fromkeys(set(range(len(points))) - joined(steps, start), HOLLOW)
     if now["action"] != "stop_early":
-        _draw(layer, points, now, unit, TAKEN if now["action"] == "accept" else CUT)
-    waiting = set(range(len(points))) - joined(steps, start)
-    _mark_points(layer, points, dict.fromkeys(waiting, HOLLOW))
+        style = TAKEN if now["action"] == "accept" else CUT
+        _draw(layer, points, now, unit, style)
+        for end in (now["u"], now["v"]):  # hai điểm sát nhau thì hai chấm che hết đường nối
+            shapes[end] = shapes.get(end, SOLID) + _ring(style["color"])
+    _mark_points(layer, points, shapes)
     return layer
 
 
@@ -233,6 +252,7 @@ STEP_LEGEND = _legend(
     (_line_sample(USED), "Tuyến đã chọn"),
     (_line_sample(TAKEN), "Đang xét: được chọn"),
     (_line_sample(CUT, CROSS), "Đang xét: bị bỏ"),
+    (_svg(SOLID + _ring(ORANGE)), "Hai đầu tuyến đang xét"),
     (_svg(SOLID), "Đã vào mạng"),
     (_svg(HOLLOW), "Chưa vào mạng"),
 )
