@@ -19,7 +19,7 @@ class BackupNetworkResult:
 def _connected(num_nodes: int, edges: list[Edge]) -> bool:
     if num_nodes == 0:
         return False
-    adj = [[] for _ in range(num_nodes)]
+    adj: list[list[int]] = [[] for _ in range(num_nodes)]
     for e in edges:
         adj[e.u].append(e.v)
         adj[e.v].append(e.u)

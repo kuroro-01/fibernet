@@ -48,7 +48,7 @@ def bfs_after_failure(
     if not any((min(e.u, e.v), max(e.u, e.v)) == key for e in edges):
         raise ValueError(f"Cạnh cần cắt không tồn tại: {key}")
 
-    adj = [[] for _ in range(num_nodes)]
+    adj: list[list[int]] = [[] for _ in range(num_nodes)]
     for e in edges:
         if (min(e.u, e.v), max(e.u, e.v)) != key:
             adj[e.u].append(e.v)
