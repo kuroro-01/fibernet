@@ -559,3 +559,123 @@ def test_proxy_of_the_machine_is_not_used(monkeypatch: pytest.MonkeyPatch) -> No
         monkeypatch.delenv(name, raising=False)
     with api.open_client() as client, server:
         assert client.get("/").status_code == 501  # máy chủ trống không biết GET, nhưng yêu cầu đã tới nơi
+
+
+# --- Phương án ---
+
+
+def rows(at: AppTest) -> list[dict[str, str]]:
+    return at.table[0].value.to_dict("records")
+
+
+def slider(at: AppTest) -> Any:
+    return widget(at.slider, "Số tuyến thêm r")
+
+
+def ports(at: AppTest) -> Any:
+    return widget(at.number_input, "Số cổng tối đa mỗi điểm b")
+
+
+def test_plans_table_shows_the_numbers_of_the_api(page: AppTest) -> None:
+    open_section(page, "Phương án")
+    assert (slider(page).value, slider(page).min, slider(page).max, ports(page).value, ports(page).min) == (2, 0, 20, 2, 2)
+    answer = raw("/plans", {})
+    table = rows(page)
+    assert [row["Phương án"] for row in table] == [
+        "Rẻ nhất (cây khung)", "Thêm 2 tuyến", "Dự phòng (2-liên thông cạnh)", "Giới hạn cổng (b = 2)",
+    ]
+    for row, plan in zip(table, answer["plans"]):
+        assert row["Số tuyến"] == str(len(plan["edges"]))
+        assert row["Tổng (km)"] == wording.number(plan["total_weight"])
+        assert row["Mất kết nối nhiều nhất"] == f"{plan['worst_lost_count']}/34"
+        assert (row["Tuyến là cầu"], row["Cổng nhiều nhất"]) == (str(plan["bridges"]), str(plan["max_ports_used"]))
+        assert "Ghi chú" not in row
+    assert [row["Thêm so với cây"] for row in table][:2] == ["0", "+1391,07 km (+51,2 %)"]
+    assert "vòng khép kín qua cả 34" in text(page) and "6 tuyến của cây khung bị bỏ" in text(page)
+    assert "không thể thấp hơn" in text(page)
+    assert "đường thẳng nối hai điểm" in text(page) and "Tuyến bị cấm" in text(page)
+
+
+def test_map_tells_kept_added_and_dropped_links_apart(page: AppTest) -> None:
+    open_section(page, "Phương án")
+    view = widget(page.radio, "Xem trên bản đồ")
+    for plan_id, expected in (("tree", (33, 0, 0)), ("extra", (33, 2, 0)), ("redundant", (27, 7, 6))):
+        ok(widget(page.radio, view.label).set_value(plan_id).run())
+        assert (lines(page, maps.BLUE), lines(page, maps.ORANGE), lines(page, maps.GREY)) == expected
+
+
+def test_changing_r_b_and_center(page: AppTest) -> None:
+    open_section(page, "Phương án")
+    ok(slider(page).set_value(5).run())
+    assert rows(page)[1]["Phương án"] == "Thêm 3 tuyến"  # thêm nữa không giảm được gì
+    assert "Chỉ thêm 3 trong 5 tuyến" in text(page)
+    ok(slider(page).set_value(0).run())
+    assert rows(page)[1]["Phương án"] == "Thêm 0 tuyến" and "r = 0" in text(page)
+    ok(ports(page).set_value(3).run())
+    assert rows(page)[3]["Phương án"] == "Giới hạn cổng (b = 3)" and rows(page)[3]["Tổng (km)"] == "2731,91"
+    ok(widget(page.selectbox, "Trung tâm").set_value("Đà Nẵng").run())
+    answer = raw("/plans", {"center": 20, "extra_links": 0, "max_ports": 3})
+    assert answer["points"][20]["name"] == "Đà Nẵng"
+    assert rows(page)[0]["Mất kết nối nhiều nhất"] == f"{answer['plans'][0]['worst_lost_count']}/34"
+    assert "mất kết nối với Đà Nẵng" in text(page)
+
+
+def test_plan_choices_survive_sections_and_are_shared_with_cutting(page: AppTest) -> None:
+    open_section(page, "Phương án")
+    ok(slider(page).set_value(3).run())
+    ok(ports(page).set_value(4).run())
+    ok(widget(page.radio, "Xem trên bản đồ").set_value("ports").run())
+    ok(widget(page.selectbox, "Trung tâm").set_value("Huế").run())
+    open_section(page, "Cắt cáp")
+    assert widget(page.selectbox, "Trung tâm").value == "Huế"
+    ok(widget(page.selectbox, "Phương án bị cắt").set_value("extra").run())
+    assert "Thêm 3 tuyến" in text(page)
+    assert page.subheader[0].value == "0/34 tỉnh, thành mất kết nối với Huế"
+    open_section(page, "Phương án")
+    assert (slider(page).value, ports(page).value) == (3, 4)
+    assert widget(page.radio, "Xem trên bản đồ").value == "ports"
+    assert widget(page.selectbox, "Trung tâm").value == "Huế"
+    open_section(page, "Cắt cáp")
+    assert widget(page.selectbox, "Phương án bị cắt").value == "extra"
+
+
+def test_cutting_the_backup_network_loses_nobody(page: AppTest) -> None:
+    open_section(page, "Cắt cáp")
+    ok(widget(page.selectbox, "Phương án bị cắt").set_value("redundant").run())
+    cut = widget(page.selectbox, "Tuyến bị đứt")
+    assert len(cut.options) == 34
+    for link in (cut.options[0], cut.options[-1]):
+        ok(widget(page.selectbox, "Tuyến bị đứt").set_value(link).run())
+        assert page.subheader[0].value == "0/34 tỉnh, thành mất kết nối với Hà Nội"
+        assert "Mất kết nối: không có." in text(page) and "cũng không làm mất kết nối" in text(page)
+        assert (drawn(page, maps.SQUARE), drawn(page, maps.CROSS)) == (0, 1)
+
+
+def test_plan_that_cannot_be_built_says_why(page: AppTest) -> None:
+    with_own_points(page, "\n".join(POINTS.splitlines()[:3]))
+    open_section(page, "Phương án")
+    table = rows(page)
+    assert table[2]["Số tuyến"] == "–" and "đường nối duy nhất" in table[2]["Ghi chú"]
+    assert [row["Số tuyến"] for row in table] == ["1", "1", "–", "1"]
+    ok(widget(page.radio, "Xem trên bản đồ").set_value("redundant").run())
+    assert map_args(page)["feature_group"].count("L.polyline(") == 0
+    open_section(page, "Cắt cáp")
+    ok(widget(page.selectbox, "Phương án bị cắt").set_value("redundant").run())
+    assert "Hà Nội" in page.warning[0].value and not page.subheader
+
+
+def test_plans_with_three_own_points_and_a_cost_matrix(page: AppTest) -> None:
+    with_own_points(page, "\n".join(POINTS.splitlines()[:4]))
+    upload(page, "Tệp ma trận (không bắt buộc)", "0,5,9\n5,0,2.5\n9,2.5,0\n")
+    open_section(page, "Phương án")
+    table = rows(page)
+    assert table[2]["Tổng (chi phí)"] == "16,50" and table[2]["Thêm so với cây"] == "+9,00 (+120,0 %)"
+    assert "vòng khép kín qua cả 3 điểm" in text(page)
+    upload(page, "Tệp điểm", None)
+    upload(page, "Tệp ma trận (không bắt buộc)", None)
+    upload(page, "Tệp điểm", POINTS)
+    assert rows(page)[0]["Số tuyến"] == "3"
+
+
+def test_tree_change_without_a_base_has_no_percent() -> None:
+    assert wording.tree_change(5, 0, "chi phí") == "+5,00"

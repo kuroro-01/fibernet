@@ -52,6 +52,30 @@ class MstResponse(BaseModel):
     steps: list[Step]
 
 
+PlanId = Literal["tree", "extra", "redundant", "ports"]
+
+
+class Plan(BaseModel):
+    id: PlanId
+    edges: list[Edge]
+    total_weight: float
+    worst_lost_count: int
+    worst_edge: int | None
+    bridges: int
+    max_ports_used: int
+    problem: str | None
+
+
+class PlansResponse(BaseModel):
+    unit: Literal["km", "chi phí"]
+    points: list[Point]
+    center: int
+    extra_links: int
+    max_ports: int
+    worst_lost_floor: int
+    plans: list[Plan]
+
+
 class Failure(BaseModel):
     u: int
     v: int

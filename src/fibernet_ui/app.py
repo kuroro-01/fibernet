@@ -1,4 +1,4 @@
-"""Trang FiberNet: nhập dữ liệu ở thanh bên, xem kết quả ở bốn mục."""
+"""Trang FiberNet: nhập dữ liệu ở thanh bên, xem kết quả ở năm mục."""
 
 from __future__ import annotations
 
@@ -24,6 +24,13 @@ RULES = {
     "tuyến nào dẫn tới điểm chưa có trong mạng thì chọn.",
 }
 MAX_POINTS = 200
+MAX_EXTRA_LINKS = 20
+PLAN_NAMES = {
+    "tree": "Rẻ nhất (cây khung)",
+    "extra": "Thêm r tuyến",
+    "redundant": "Dự phòng (2-liên thông cạnh)",
+    "ports": "Giới hạn cổng",
+}
 MAP_HEIGHT = 600
 SIDE_BY_SIDE = [2, 3]
 # Bớt lề để cả bản đồ nằm trọn trong một màn hình; trên điện thoại thì bản đồ đứng trước bảng tuyến
@@ -34,6 +41,8 @@ STYLE = """<style>
     [data-testid="stMainBlockContainer"] { padding: 3rem 1rem 1rem; }
     [data-testid="stMainBlockContainer"] h1 { font-size: 1.6rem; }
     .st-key-network [data-testid="stHorizontalBlock"] { flex-direction: column-reverse; }
+    [data-testid="stTable"] :is(th, td, th *, td *) { font-size: 11px; }
+    [data-testid="stTable"] :is(th, td) { padding: 4px 3px; }
   }
   @media (max-device-width: 640px) { iframe { height: 400px !important; } }
 </style>"""
@@ -202,14 +211,157 @@ def show_steps(inputs: Inputs, mst: api.Mst) -> None:
         show_map(inputs, mst, maps.step_layer(points, seen, unit, inputs.start), maps.STEP_LEGEND)
 
 
-def show_failures(inputs: Inputs, mst: api.Mst) -> None:
-    points, edges, unit = mst["points"], mst["edges"], mst["unit"]
+def choose_center(inputs: Inputs, names: list[str]) -> int:
+    """Ô dùng chung cho mục Phương án và mục Cắt cáp."""
+    default = inputs.builtin["center"] if inputs.builtin else 0
+    return names.index(st.selectbox("Trung tâm", names, index=default, **kept("center")))
+
+
+def find_plans(inputs: Inputs, center: int) -> api.Plans:
+    fields = ("points", "terrain_factor", "cost_matrix", "forbidden_edges")
+    body = {name: inputs.body[name] for name in fields}
+    body |= {"center": center, "extra_links": st.session_state["extra"], "max_ports": st.session_state["ports"]}
+    with st.spinner("Đang tính bốn phương án…"):
+        return api.find_plans(body)
+
+
+def plan_name(plan: api.Plan, answer: api.Plans) -> str:
+    """Tên trong bảng, với số tuyến thật sự được thêm và số cổng đang chọn."""
+    if plan["id"] == "extra":
+        return f"Thêm {len(plan['edges']) - len(answer['plans'][0]['edges'])} tuyến"
+    if plan["id"] == "ports":
+        return f"{PLAN_NAMES['ports']} (b = {answer['max_ports']})"
+    return PLAN_NAMES[plan["id"]]
+
+
+def comparison_table(answer: api.Plans) -> pd.DataFrame:
+    n, unit, tree = len(answer["points"]), answer["unit"], answer["plans"][0]
+    total = f"Tổng ({unit})"
+    rows = []
+    for plan in answer["plans"]:
+        row = {"Phương án": plan_name(plan, answer)}
+        if plan["problem"]:
+            row |= dict.fromkeys(
+                ("Số tuyến", total, "Thêm so với cây", "Mất kết nối nhiều nhất", "Tuyến là cầu", "Cổng nhiều nhất"), "–"
+            )
+        else:
+            row |= {
+                "Số tuyến": str(len(plan["edges"])),
+                total: wording.number(plan["total_weight"]),
+                "Thêm so với cây": wording.tree_change(plan["total_weight"], tree["total_weight"], unit),
+                "Mất kết nối nhiều nhất": f"{plan['worst_lost_count']}/{n}",
+                "Tuyến là cầu": str(plan["bridges"]),
+                "Cổng nhiều nhất": str(plan["max_ports_used"]),
+            }
+        if any(other["problem"] for other in answer["plans"]):
+            row["Ghi chú"] = wording.plain(plan["problem"] or "")
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def explain_plan(plan: api.Plan, answer: api.Plans, noun: str) -> str:
+    """Một, hai câu lời thường về một phương án dựng được."""
+    points, tree = answer["points"], answer["plans"][0]
+    n, center = len(points), wording.plain(points[answer["center"]]["name"])
+    nowhere = f"không {noun.split(',')[0]} nào"
+    worst = f"{plan['worst_lost_count']}/{n} {noun}"
+    pairs = {frozenset((edge["u"], edge["v"])) for edge in plan["edges"]}
+    dropped = [e for e in tree["edges"] if frozenset((e["u"], e["v"])) not in pairs]
+
+    if plan["id"] == "tree":
+        edge = plan["edges"][plan["worst_edge"] or 0]
+        name = wording.plain(wording.link(points, edge["u"], edge["v"]))
+        return (
+            f"Rẻ nhất có thể, nhưng cả {plan['bridges']} tuyến đều là cầu: đứt tuyến nào cũng có điểm mất kết nối. "
+            f"Xấu nhất là đứt tuyến {name}, {worst} mất kết nối với {center}."
+        )
+    if plan["id"] == "extra":
+        r, added = answer["extra_links"], len(plan["edges"]) - len(tree["edges"])
+        if r == 0:
+            return "Chưa cho thêm tuyến nào (r = 0), nên phương án này giống cây khung."
+        sentences = [f"Giữ nguyên cây khung và thêm {added} tuyến."]
+        if plan["worst_lost_count"] == 0:
+            sentences.append(f"Đứt một tuyến bất kỳ thì {nowhere} mất kết nối với {center}.")
+        else:
+            sentences.append(f"Đứt một tuyến thì nhiều nhất còn {worst} mất kết nối với {center}.")
+            if plan["worst_lost_count"] == answer["worst_lost_floor"]:
+                sentences.append(f"Thêm {r} tuyến vào cây khung thì không thể thấp hơn mức này.")
+        if added < r:
+            reason = "vì không còn gì để giảm" if plan["worst_lost_count"] == 0 else "vì chừng đó đã đạt mức nêu trên"
+            sentences.append(f"Chỉ thêm {added} trong {r} tuyến được phép, {reason}.")
+        return " ".join(sentences)
+    if plan["id"] == "redundant":
+        ports = [0] * n
+        for edge in plan["edges"]:
+            ports[edge["u"]] += 1
+            ports[edge["v"]] += 1
+        if set(ports) == {2}:
+            why = (
+                f"Đây là một vòng khép kín qua cả {n} {noun}: đứt một tuyến thì vẫn đi vòng theo chiều còn lại, "
+                f"nên {nowhere} mất kết nối."
+            )
+        else:
+            why = (
+                "Hai đầu của mỗi tuyến vẫn còn một đường khác để tới nhau, "
+                f"nên đứt một tuyến bất kỳ thì {nowhere} mất kết nối."
+            )
+        dropped_note = f" Có {len(dropped)} tuyến của cây khung bị bỏ." if dropped else ""
+        return f"{why}{dropped_note} Mạng này không chắc là mạng dự phòng rẻ nhất."
+    same = "Cây khung rẻ nhất vốn đã nằm trong giới hạn này. " if not dropped else ""
+    return (
+        f"{same}Mỗi {noun.split(',')[0]} dùng không quá {answer['max_ports']} cổng. Mạng vẫn là một cây nên đứt tuyến nào cũng có nơi "
+        "mất kết nối: giới hạn cổng không phải là dự phòng."
+    )
+
+
+def show_plans(inputs: Inputs, mst: api.Mst) -> None:
+    points, unit = mst["points"], mst["unit"]
     names = [point["name"] for point in points]
-    links = wording.links(points, [(edge["u"], edge["v"]) for edge in edges])
+    first, second, third = st.columns(3)
+    with first:
+        st.slider("Số tuyến thêm r", 0, MAX_EXTRA_LINKS, **kept("extra"))
+    with second:
+        st.number_input("Số cổng tối đa mỗi điểm b", min_value=2, max_value=MAX_POINTS - 1, **kept("ports"))
+    with third:
+        center = choose_center(inputs, names)
+    answer = find_plans(inputs, center)
+    st.table(comparison_table(answer), hide_index=True)
+
+    view = st.radio("Xem trên bản đồ", list(PLAN_NAMES), format_func=PLAN_NAMES.__getitem__, horizontal=True, **kept("view"))
+    shown = next(plan for plan in answer["plans"] if plan["id"] == view)
+    with st.container(key="network"):
+        left, right = st.columns(SIDE_BY_SIDE)
+    with right:
+        tree = answer["plans"][0]["edges"]
+        layer = maps.plan_layer(points, shown["edges"], tree if shown["edges"] else [], unit)
+        show_map(inputs, mst, layer, maps.PLAN_LEGEND)
+        st.caption(
+            "Đường vẽ là đường thẳng nối hai điểm, có thể chạy ra ngoài lãnh thổ hoặc qua biển. "
+            "Tuyến nào không kéo được thì thêm vào ô Tuyến bị cấm ở thanh bên rồi xem lại."
+        )
+    with left:
+        for plan in answer["plans"]:
+            text = wording.plain(plan["problem"]) if plan["problem"] else explain_plan(plan, answer, inputs.noun)
+            st.markdown(f"**{plan_name(plan, answer)}.** {text}")
+
+
+def show_failures(inputs: Inputs, mst: api.Mst) -> None:
+    points, unit = mst["points"], mst["unit"]
+    names = [point["name"] for point in points]
     left, right = st.columns(SIDE_BY_SIDE)
     with left:
-        default = inputs.builtin["center"] if inputs.builtin else 0
-        center = names.index(st.selectbox("Trung tâm", names, index=default, **kept("center")))
+        which = st.selectbox("Phương án bị cắt", list(PLAN_NAMES), format_func=PLAN_NAMES.__getitem__, **kept("cut_plan"))
+        center = choose_center(inputs, names)
+        edges = mst["edges"]  # cây khung: đúng mạng đang hiện ở mục đầu, không cần tính bốn phương án
+        if which != "tree":
+            plans = find_plans(inputs, center)
+            plan = next(plan for plan in plans["plans"] if plan["id"] == which)
+            if plan["problem"]:
+                st.warning(wording.plain(plan["problem"]))
+                return
+            edges = plan["edges"]
+            st.caption(f"Đang cắt: {plan_name(plan, plans)}. Số r và b chọn ở mục Phương án.")
+        links = wording.links(points, [(edge["u"], edge["v"]) for edge in edges])
         answer = api.find_failures(len(points), edges, center)
         counts = [failure["lost_count"] for failure in answer["failures"]]
         worst = [i for i, count in enumerate(counts) if count == answer["worst_lost_count"]]
@@ -217,12 +369,15 @@ def show_failures(inputs: Inputs, mst: api.Mst) -> None:
         lost = answer["failures"][cut]["lost"]
 
         st.subheader(f"{len(lost)}/{len(points)} {inputs.noun} mất kết nối với {wording.plain(names[center])}")
-        st.markdown("Mất kết nối: " + wording.plain(", ".join(names[i] for i in lost)) + ".")
+        st.markdown("Mất kết nối: " + (wording.plain(", ".join(names[i] for i in lost)) or "không có") + ".")
         others = f" (và {len(worst) - 1} tuyến khác cũng vậy)" if len(worst) > 1 else ""
-        st.markdown(
-            f"**Trường hợp xấu nhất trong {len(links)} tuyến:** đứt tuyến {wording.plain(links[worst[0]])}{others}, "
-            f"mất {answer['worst_lost_count']}/{len(points)} {inputs.noun}."
-        )
+        if answer["worst_lost_count"]:
+            st.markdown(
+                f"**Trường hợp xấu nhất trong {len(links)} tuyến:** đứt tuyến "
+                f"{wording.plain(links[worst[0]])}{others}, mất {answer['worst_lost_count']}/{len(points)} {inputs.noun}."
+            )
+        else:
+            st.markdown(f"**Đứt bất kỳ tuyến nào trong {len(links)} tuyến** cũng không làm mất kết nối.")
     with right:
         layer = maps.failure_layer(points, edges, unit, center, cut, lost)
         show_map(inputs, mst, layer, maps.FAILURE_LEGEND)
@@ -245,6 +400,7 @@ def show_data(inputs: Inputs, mst: api.Mst) -> None:
 SECTIONS = {
     "Mạng rẻ nhất": show_network,
     "Từng bước": show_steps,
+    "Phương án": show_plans,
     "Cắt cáp": show_failures,
     "Dữ liệu": show_data,
 }
@@ -267,8 +423,11 @@ def show_unavailable() -> None:
 def main() -> None:
     st.set_page_config(page_title="FiberNet", layout="wide")
     st.html(STYLE)
-    st.title("FiberNet: mạng cáp quang rẻ nhất")
+    st.title("FiberNet: thiết kế mạng cáp quang")
     st.session_state["drawing"] = {}  # các ô vẽ trong lượt này, xem kept()
+    # Mặc định đặt ở đây, không ở ô: mục Cắt cáp cần r và b cả khi mục Phương án chưa từng mở.
+    for key, value in (("extra", 2), ("ports", 2), ("view", "extra")):
+        st.session_state.setdefault(key, value)
     if "section" in st.session_state:  # st.tabs không có persist_state; gán lại thì mục đang mở vẫn được nhớ
         st.session_state["section"] = st.session_state["section"]
     inputs: Inputs | None = None

@@ -34,6 +34,8 @@ USED: dict[str, Any] = {"color": BLUE, "weight": 3.5}
 TAKEN: dict[str, Any] = {"color": ORANGE, "weight": 8}
 CUT: dict[str, Any] = {"color": RED, "weight": 3.5, "dash_array": "6 6"}
 CUT_OFF: dict[str, Any] = {"color": GREY, "weight": 1.5}
+ADDED: dict[str, Any] = {"color": ORANGE, "weight": 5.5, "dash_array": "13 8"}
+DROPPED: dict[str, Any] = {"color": GREY, "weight": 5, "dash_array": "1 10", "line_cap": "round"}
 
 SOLID = f'<circle r="5" fill="{INK}" stroke="#fff" stroke-width="2"/>'
 HOLLOW = f'<circle r="4.5" fill="#fff" stroke="{INK}" stroke-width="2"/>'
@@ -171,6 +173,22 @@ def step_layer(
     return layer
 
 
+def plan_layer(
+    points: Sequence[Point], edges: Sequence[Edge], tree: Sequence[Edge], unit: str
+) -> folium.FeatureGroup:
+    """Một phương án so với cây khung: tuyến giữ lại, tuyến không có trong cây, tuyến của cây bị bỏ."""
+    layer = folium.FeatureGroup()
+    in_tree = {frozenset((edge["u"], edge["v"])) for edge in tree}
+    chosen = {frozenset((edge["u"], edge["v"])) for edge in edges}
+    for edge in tree:
+        if frozenset((edge["u"], edge["v"])) not in chosen:
+            _draw(layer, points, edge, unit, DROPPED)
+    for edge in edges:
+        _draw(layer, points, edge, unit, USED if frozenset((edge["u"], edge["v"])) in in_tree else ADDED)
+    _mark_points(layer, points, {})
+    return layer
+
+
 def failure_layer(
     points: Sequence[Point], edges: Sequence[Edge], unit: str, center: int, cut: int, lost: Sequence[int]
 ) -> folium.FeatureGroup:
@@ -186,6 +204,7 @@ def failure_layer(
 
 def _line_sample(style: dict[str, Any], extra: str = "") -> str:
     dashes = f' stroke-dasharray="{style["dash_array"]}"' if "dash_array" in style else ""
+    dashes += f' stroke-linecap="{style["line_cap"]}"' if "line_cap" in style else ""
     line = f'<path d="M-20 0H20" stroke="{style["color"]}" stroke-width="{style["weight"]}"{dashes}/>'
     return _svg(line + extra, 40)
 
@@ -204,6 +223,12 @@ def _legend(*items: tuple[str, str]) -> str:
 
 
 NETWORK_LEGEND = _legend((_line_sample(USED), "Tuyến cáp trong mạng rẻ nhất"), (_svg(SOLID), "Điểm cần nối"))
+PLAN_LEGEND = _legend(
+    (_line_sample(USED), "Tuyến có trong cây khung"),
+    (_line_sample(ADDED), "Tuyến không có trong cây khung"),
+    (_line_sample(DROPPED), "Tuyến của cây khung bị bỏ"),
+    (_svg(SOLID), "Điểm cần nối"),
+)
 STEP_LEGEND = _legend(
     (_line_sample(USED), "Tuyến đã chọn"),
     (_line_sample(TAKEN), "Đang xét: được chọn"),

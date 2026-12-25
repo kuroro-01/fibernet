@@ -62,6 +62,27 @@ class Failures(TypedDict):
     failures: list[Failure]
 
 
+class Plan(TypedDict):
+    id: str
+    edges: list[Edge]
+    total_weight: float
+    worst_lost_count: int
+    worst_edge: int | None
+    bridges: int
+    max_ports_used: int
+    problem: str | None
+
+
+class Plans(TypedDict):
+    unit: str
+    points: list[Point]
+    center: int
+    extra_links: int
+    max_ports: int
+    worst_lost_floor: int
+    plans: list[Plan]
+
+
 class FieldError(TypedDict):
     field: str
     message: str
@@ -109,6 +130,11 @@ def get_points() -> PointSet:
 def find_mst(body: dict[str, Any]) -> Mst:
     mst: Mst = _call("POST", "/mst", body)
     return mst
+
+
+def find_plans(body: dict[str, Any]) -> Plans:
+    plans: Plans = _call("POST", "/plans", body)
+    return plans
 
 
 def find_failures(num_points: int, edges: list[Edge], center: int) -> Failures:
