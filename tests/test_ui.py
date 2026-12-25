@@ -508,6 +508,7 @@ def test_matrix_errors_point_at_line_and_column(page: AppTest) -> None:
         ("code;name;lat;lon\nHN;Hà Nội;21,03;105,85\n", "Tệp điểm", "dấu chấm phẩy"),
         ("code,name;lat;lon\nHN,Hà Nội;21;105\n", "Tệp điểm", "dấu chấm phẩy"),
         ("code,name,lat\nHN,Hà Nội,21\n", "Tệp điểm, dòng 1", "Thiếu cột lon"),
+        ("code,name,lat,Lat,lon\nHN,Hà Nội,21,16,105\n", "Tệp điểm, dòng 1", "Tên cột bị lặp: lat."),
         (POINTS + "X,Đảo, Bé,10,107\n", "Tệp điểm, dòng 6", "ngoặc kép"),
         ("code,name,lat,lon\nHN,Hà Nội,21,03,105,85\n", "Tệp điểm, dòng 2", "dấu chấm (21.03)"),
         ("code,name,lat,lon\n", "Tệp điểm", "[2, 200]"),
@@ -619,12 +620,14 @@ def test_address_of_the_api_comes_from_the_environment() -> None:
 
 def test_proxy_of_the_machine_is_not_used(monkeypatch: pytest.MonkeyPatch) -> None:
     server = HTTPServer(("127.0.0.1", 0), BaseHTTPRequestHandler)
-    threading.Thread(target=server.handle_request, daemon=True).start()
     monkeypatch.setattr(api, "URL", f"http://127.0.0.1:{server.server_port}")
     monkeypatch.setenv("HTTP_PROXY", "http://127.0.0.1:9")  # cổng không ai nghe
     for name in ("NO_PROXY", "no_proxy"):  # có biến này thì httpx vốn đã bỏ qua proxy, bài không thử được gì
         monkeypatch.delenv(name, raising=False)
     with api.open_client() as client, server:
+        # Mở máy khách xong mới chạy luồng máy chủ. Lần mở đầu tiên httpx mới nhập httpcore; nếu luồng máy chủ đã chạy,
+        # coverage có thể dọn sys.modules từ luồng đó đúng lúc này và làm hỏng lệnh nhập (đã gặp trên Windows của CI).
+        threading.Thread(target=server.handle_request, daemon=True).start()
         assert client.get("/").status_code == 501  # máy chủ trống không biết GET, nhưng yêu cầu đã tới nơi
 
 

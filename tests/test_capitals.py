@@ -4,7 +4,9 @@ from __future__ import annotations
 import csv
 import itertools
 import json
+import os
 import statistics
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -87,9 +89,19 @@ def test_gaps_to_geonames_are_the_reported_ones() -> None:
     assert [seat.code for seat in seats] == [point.code for point in points]
     gaps = sorted((haversine_km(point, seat), point.name) for point, seat in zip(points, seats))
     median, (largest, farthest) = statistics.median(gap for gap, _ in gaps), gaps[-1]
+    sys.stdout.reconfigure(encoding="utf-8")  # chạy với -s trên Windows, trước Python 3.15: xem scripts/run_app.py
     print(f"\nLệch so với GeoNames: trung vị {median:.2f} km, lớn nhất {largest:.2f} km ({farthest})")
     assert round(median, 2) == 0.88
     assert [(name, round(gap, 2)) for gap, name in gaps if gap > 5] == [("Quảng Ninh", 5.28), ("TP. Hồ Chí Minh", 9.34)]
+
+
+def test_reported_gaps_are_printed_when_the_output_is_not_utf8() -> None:
+    """README bảo chạy bài trên với -s. Trong Git Bash hoặc khi ghi ra tệp, Windows dùng cp1252: in dấu làm hỏng bài."""
+    done = subprocess.run(
+        [sys.executable, "-B", "-m", "pytest", "-p", "no:cacheprovider", "tests/test_capitals.py", "-k", "geonames", "-s"],
+        cwd=ROOT, capture_output=True, encoding="utf-8", check=False, env=os.environ | {"PYTHONIOENCODING": "cp1252"},
+    )
+    assert done.returncode == 0 and "Lệch so với GeoNames: trung vị 0.88 km" in done.stdout, done.stdout
 
 
 ROW = {"Ma": "01", "TinhThanh": "Hà Nội", "TrungTam": "Hà Nội", "OSM": "node/1"}

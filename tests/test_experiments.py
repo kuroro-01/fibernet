@@ -4,13 +4,21 @@ Cùng tệp này kiểm `scripts/plot_experiments.py`, script vẽ biểu đồ 
 """
 from __future__ import annotations
 
+import heapq
 import importlib.util
 import json
 import sys
+from itertools import combinations
 from pathlib import Path
 from typing import Any
 
 import pytest
+from hypothesis import given
+from test_core_properties import graphs, union_sequences
+
+from fibernet import mst
+from fibernet.dsu import DisjointSetUnion
+from fibernet.mst import Edge, prim_mst
 
 SCRIPTS = Path(__file__).parents[1] / "scripts"
 CHARTS = ("f-danh-doi", "f-ty-so-f3", "f-thoi-gian", "f-low-link")
@@ -25,8 +33,17 @@ def runs(tmp_path_factory: pytest.TempPathFactory) -> list[dict[str, Any]]:
         module.main(["--quick", "--out", str(out)])
         assert (out / "e2_plans.csv").is_file()
         assert {path.suffix for path in out.iterdir()} == {".csv", ".json"}  # tệp ghi thử không được sót lại
-        documents.append(json.loads((out / "ket-qua.json").read_text(encoding="utf-8")))
+        document = json.loads((out / "ket-qua.json").read_text(encoding="utf-8"))
+        tables = [rows for part in ("results", "timing") for rows in document[part].values() if isinstance(rows, list)]
+        assert len(list(out.glob("*.csv"))) == len(list(filter(None, tables)))  # không bảng nào ghi đè bảng nào
+        assert "gap" in (out / "e3_medium.csv").read_text(encoding="utf-8").splitlines()[0].split(",")
+        documents.append(document)
     return documents
+
+
+@pytest.fixture(scope="module")
+def script() -> Any:
+    return load_script()
 
 
 def test_results_are_reproducible(runs: list[dict[str, Any]]) -> None:
@@ -64,6 +81,16 @@ def test_border_info_names_the_weakest_tree_link_and_the_best_single_links(runs:
     assert info["r1_inside_min"] == pytest.approx(0.10, abs=0.03)
     assert info["r1_inside_max"] == pytest.approx(0.24, abs=0.03)
     assert info["r1_km_min"] == pytest.approx(1263.61, abs=0.01)
+
+
+def test_f5_and_port_limits_have_times_and_a_stopping_rule(runs: list[dict[str, Any]]) -> None:
+    """M4: hàng nào của F5 và giới hạn cổng trên 34 điểm cũng có thời gian đo lặp lại và điều kiện dừng."""
+    for table, keys in (("e4_provinces", ("center", "r")), ("e5_provinces", ("b",))):
+        rows, times = runs[0]["results"][table], runs[0]["timing"][table]
+        assert [[row[key] for key in keys] for row in rows] == [[row[key] for key in keys] for row in times], table
+        assert all(row["runs"] == 3 and 0 < row["q1_ms"] <= row["median_ms"] <= row["q3_ms"] for row in times), table
+        (stop,) = {row["stop"] for row in rows}
+        assert stop.startswith("đã xét hết"), table
 
 
 def test_array_prim_only_adds_rows_to_the_timing_tables(runs: list[dict[str, Any]]) -> None:
@@ -125,6 +152,10 @@ def test_unwritable_output_and_missing_inputs_are_reported(tmp_path: Path, monke
     assert not list(tmp_path.glob("*.tmp"))
     monkeypatch.setattr(module, "POINTS", tmp_path / "thieu.json")
     monkeypatch.setattr(module, "BORDERS", tmp_path / "thieu.geojson")
+    with pytest.raises(SystemExit, match=r"Không đọc được bộ điểm.*scripts/prepare_data\.py"):
+        module.load_points()
+    empty = [{"code": str(i), "name": str(i), "lat": None, "lon": 105} for i in range(34)]
+    (tmp_path / "thieu.json").write_text(json.dumps(empty), encoding="utf-8")
     with pytest.raises(SystemExit, match="Không đọc được bộ điểm"):
         module.load_points()
     with pytest.raises(SystemExit, match="Không đọc được ranh giới tỉnh"):
@@ -140,6 +171,30 @@ def test_unwritable_out_stops_before_any_experiment(tmp_path: Path, monkeypatch:
     with pytest.raises(SystemExit, match="Không ghi được .*tep.*--out"):
         module.main(["--quick", "--out", str(not_a_folder / "ket-qua")])
     assert capsys.readouterr().err == ""  # chưa phần nào báo bắt đầu
+
+
+@given(union_sequences(), graphs())
+def test_plain_and_compressed_union_find_agree(
+    script: Any, sequence: tuple[int, list[tuple[int, int]]], graph: tuple[int, list[Edge]]
+) -> None:
+    """Hai bản hợp–tìm đem đo trước và sau (E7) phải nói cùng một điều ở từng phép hợp và cho cùng cây Kruskal."""
+    n, pairs = sequence
+    plain, current = script.PlainUnionFind(n), DisjointSetUnion(n)
+    for a, b in pairs:
+        assert plain.union(a, b) == current.union(a, b)
+        assert plain.components == current.components
+    assert all(plain.connected(x, y) == current.connected(x, y) for x, y in combinations(range(n), 2))
+    assert script.kruskal_with(script.PlainUnionFind, *graph) == script.kruskal_with(DisjointSetUnion, *graph)
+
+
+@given(graphs())
+def test_prim_baselines_choose_the_links_of_prim(script: Any, graph: tuple[int, list[Edge]]) -> None:
+    """Các bản Prim đem đo trước và sau ở E7 phải chọn đúng các tuyến của `prim_mst`, kể cả khi trọng số bằng nhau."""
+    n, edges = graph
+    expected = prim_mst(n, edges).edges
+    assert script.prim_with(script.WAITING_LIST, n, edges) == expected
+    assert script.prim_quiet(n, edges, matrix=True) == script.prim_quiet(n, edges, matrix=False) == expected
+    assert mst.heapq is heapq  # đo xong phải trả lại đống thật
 
 
 def test_solvers_on_the_smallest_inputs() -> None:

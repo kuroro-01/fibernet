@@ -31,7 +31,7 @@ Tải lại trang hoặc bấm nút lùi của trình duyệt thì trang trở v
 
 Vài chữ có sẵn trên trang là tiếng Anh: "Upload" là tải tệp lên, "No results" là không tìm thấy, "Press Enter to apply" là nhấn Enter để nhận số vừa gõ.
 
-> Các bước dành riêng cho Windows chưa được chạy thử, vì máy viết hướng dẫn này là máy Mac (24/12/2026).
+> Các bước dành riêng cho Windows (tạo và bật môi trường ảo trong PowerShell) chưa có ai làm trên một máy Windows thật, vì máy viết hướng dẫn này là máy Mac. Phần cài đặt, kiểm thử và mở ứng dụng thì từ ngày 25/12/2026 chạy tự động trên máy Windows của GitHub mỗi khi mã đổi; trước đó mới chạy thử bằng Python bản Windows qua Wine.
 
 ## 1. Xem mạng cáp rẻ nhất
 
@@ -275,6 +275,7 @@ HN,Đà Nẵng,16.05,
 | Bạn thấy | Vì sao | Cách sửa |
 |---|---|---|
 | Cửa sổ lệnh báo "Cổng 8000 (API) đang bận" | FiberNet đang chạy ở một cửa sổ khác | Dùng luôn trang đang mở, hoặc nhấn Ctrl+C ở cửa sổ kia rồi chạy lại |
+| PowerShell báo "running scripts is disabled on this system" khi bật môi trường ảo | Windows mặc định không cho chạy tệp `Activate.ps1` | Bỏ qua bước bật môi trường ảo. Ở bước 3, gõ `.venv\Scripts\python scripts/run_app.py` |
 | Cửa sổ lệnh báo "command not found: python" hoặc "No module named uvicorn" | Chưa bật môi trường ảo, hoặc chưa cài FiberNet | Làm lại bước 2 ở mục [Mở FiberNet](#mở-fibernet). Vẫn báo thì cài lại theo README |
 | Trang báo "Connection error" | Cửa sổ lệnh đã đóng hoặc FiberNet đã tắt | Chạy lại `python scripts/run_app.py` rồi tải lại trang |
 | Trang báo "Không kết nối được với phần tính toán" | Trang đang chạy nhưng phần tính toán thì không | Nhấn Ctrl+C trong cửa sổ lệnh, chạy lại `python scripts/run_app.py` rồi tải lại trang |

@@ -1,19 +1,19 @@
-center,r,added,extra_km,worst_lost,floor,optimum_lost,optimum_km,length_ratio
-Hà Nội,1,1,1263.6112,2,2,2,1263.6112,1.0
-Hà Nội,2,2,1391.0682,1,1,1,1391.0682,1.0
-Hà Nội,3,3,1827.7008,0,0,0,1681.2067,1.0871
-Hà Nội,4,3,1827.7008,0,0,0,1681.2067,1.0871
-Hà Nội,5,3,1827.7008,0,0,0,1681.2067,1.0871
-Hà Nội,6,3,1827.7008,0,0,0,1681.2067,1.0871
-Đà Nẵng,1,1,1263.6112,2,2,2,1263.6112,1.0
-Đà Nẵng,2,2,1391.0682,1,1,1,1391.0682,1.0
-Đà Nẵng,3,3,1827.7008,0,0,0,1681.2067,1.0871
-Đà Nẵng,4,3,1827.7008,0,0,0,1681.2067,1.0871
-Đà Nẵng,5,3,1827.7008,0,0,0,1681.2067,1.0871
-Đà Nẵng,6,3,1827.7008,0,0,0,1681.2067,1.0871
-TP. Hồ Chí Minh,1,1,1263.6112,2,2,2,1263.6112,1.0
-TP. Hồ Chí Minh,2,2,1391.0682,1,1,1,1391.0682,1.0
-TP. Hồ Chí Minh,3,3,1827.7008,0,0,0,1681.2067,1.0871
-TP. Hồ Chí Minh,4,3,1827.7008,0,0,0,1681.2067,1.0871
-TP. Hồ Chí Minh,5,3,1827.7008,0,0,0,1681.2067,1.0871
-TP. Hồ Chí Minh,6,3,1827.7008,0,0,0,1681.2067,1.0871
+center,r,added,extra_km,worst_lost,floor,optimum_lost,optimum_km,length_ratio,stop
+Hà Nội,1,1,1263.6112,2,2,2,1263.6112,1.0,"đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
+Hà Nội,2,2,1391.0682,1,1,1,1391.0682,1.0,"đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
+Hà Nội,3,3,1827.7008,0,0,0,1681.2067,1.0871,"đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
+Hà Nội,4,3,1827.7008,0,0,0,1681.2067,1.0871,"đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
+Hà Nội,5,3,1827.7008,0,0,0,1681.2067,1.0871,"đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
+Hà Nội,6,3,1827.7008,0,0,0,1681.2067,1.0871,"đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
+Đà Nẵng,1,1,1263.6112,2,2,2,1263.6112,1.0,"đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
+Đà Nẵng,2,2,1391.0682,1,1,1,1391.0682,1.0,"đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
+Đà Nẵng,3,3,1827.7008,0,0,0,1681.2067,1.0871,"đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
+Đà Nẵng,4,3,1827.7008,0,0,0,1681.2067,1.0871,"đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
+Đà Nẵng,5,3,1827.7008,0,0,0,1681.2067,1.0871,"đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
+Đà Nẵng,6,3,1827.7008,0,0,0,1681.2067,1.0871,"đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
+TP. Hồ Chí Minh,1,1,1263.6112,2,2,2,1263.6112,1.0,"đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
+TP. Hồ Chí Minh,2,2,1391.0682,1,1,1,1391.0682,1.0,"đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
+TP. Hồ Chí Minh,3,3,1827.7008,0,0,0,1681.2067,1.0871,"đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
+TP. Hồ Chí Minh,4,3,1827.7008,0,0,0,1681.2067,1.0871,"đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
+TP. Hồ Chí Minh,5,3,1827.7008,0,0,0,1681.2067,1.0871,"đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
+TP. Hồ Chí Minh,6,3,1827.7008,0,0,0,1681.2067,1.0871,"đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"

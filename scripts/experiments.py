@@ -1,16 +1,18 @@
 """Chạy lại toàn bộ thực nghiệm của báo cáo bằng một lệnh (R4).
 
     python -m pip install -e ".[dev,exp]"
-    python scripts/experiments.py                # đủ, khoảng 15 phút trên máy 12 lõi
+    python scripts/experiments.py                # đủ, khoảng 18 phút trên máy 12 lõi
     python scripts/experiments.py --quick        # thử nhanh script, không dùng số này cho báo cáo
 
 Kết quả nằm trong `outputs/experiments/`: mỗi bảng một tệp CSV và `ket-qua.json` gồm `meta` (máy, phiên bản,
-commit, ngày giờ), `results` (chạy lại phải giống hệt) và `timing` (phụ thuộc máy).
+commit, ngày giờ), `results` (chạy lại phải giống hệt) và `timing` (phụ thuộc máy). Bảng của `timing` trùng tên
+với bảng của `results` thì tệp CSV có thêm đuôi `_ms`.
 
 E1 tổng cây khung đối chứng (N1); E2 bảng phương án (N2); E3 chất lượng F3 (T4, M4); E4 F5 so cận dưới và tối
 ưu; E5 giới hạn cổng; E9 độ nhạy khi cấm tuyến đi ngoài ranh giới tỉnh; E8 kiểm thử đột biến (R3); E6 thời gian
 Kruskal, Prim, Prim dạng mảng trên đồ thị đầy đủ, và networkx làm cài đặt tham chiếu ở các cỡ lớn nhất (T2);
-E7 điểm nóng và trước/sau (R8). Vẽ biểu đồ từ kết quả: `python scripts/plot_experiments.py`.
+E7 điểm nóng và trước/sau (R8). E3, E4, E5 ghi cả thời gian chạy và điều kiện dừng trên 34 điểm (M4). Vẽ biểu đồ
+từ kết quả: `python scripts/plot_experiments.py`.
 
 Thiếu scipy thì bỏ các cột nghiệm tối ưu; thiếu networkx hoặc mutmut thì bỏ phần cần tới nó. Phần bị bỏ được
 ghi trong `meta.skipped`.
@@ -26,6 +28,7 @@ import argparse
 import cProfile
 import csv
 import gc
+import heapq
 import importlib.util
 import io
 import json
@@ -47,6 +50,7 @@ from functools import partial
 from importlib import metadata
 from itertools import pairwise
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -212,8 +216,8 @@ def measure(call: Callable[[], Any], repeats: int) -> dict[str, float]:
 def load_points() -> list[Province]:
     try:
         return load_provinces_json(POINTS)
-    except (OSError, ValueError, KeyError) as error:
-        sys.exit(f"Không đọc được bộ điểm {POINTS}: {error}. Chạy lại scripts/make_capitals.py hoặc lấy tệp từ Git.")
+    except (OSError, ValueError, KeyError, TypeError) as error:  # TypeError: tọa độ để trống (null)
+        sys.exit(f"Không đọc được bộ điểm {POINTS}: {error}. Tạo lại bằng scripts/prepare_data.py (lệnh ở README).")
 
 
 def plane_graph(n: int, seed: str) -> list[Edge]:
@@ -622,7 +626,8 @@ def e3_medium(points: list[Province], quick: bool, skipped: list[str]) -> tuple[
     for name, i, n, edges in cases:
         row: dict[str, Any] = {"data": name, "instance": i, "n": n}
         timing: dict[str, Any] = dict(row)
-        timing["f3_ms"] = round(once_ms(lambda: two_edge_connected(n, edges, kruskal_mst(n, edges).edges)), 3)
+        spent = measure(lambda: two_edge_connected(n, edges, kruskal_mst(n, edges).edges), 3 if quick else 30)
+        timing.update(f3_ms=spent["median_ms"], f3_q1_ms=spent["q1_ms"], f3_q3_ms=spent["q3_ms"], f3_runs=spent["runs"])
         best = None
         if solver:
             started = time.perf_counter()
@@ -659,6 +664,9 @@ def e3_loop_counts(quick: bool) -> tuple[Rows, Rows]:
 
 # --- E4: F5 -----------------------------------------------------------------------------------------------------
 
+F5_STOP = "đã xét hết các mức thiệt hại; ở mỗi mức, một lượt đổi tuyến không còn tìm được tuyến rẻ hơn"
+
+
 def f5_case(n: int, edges: list[Edge], tree: list[Edge], r: int, center: int) -> dict[str, Any]:
     extra = add_backup_edges(n, edges, tree, r, center)
     row: dict[str, Any] = {
@@ -677,12 +685,21 @@ def f5_case(n: int, edges: list[Edge], tree: list[Edge], r: int, center: int) ->
     return row
 
 
-def e4_extra_links(points: list[Province], quick: bool) -> tuple[Rows, Rows]:
+def e4_extra_links(points: list[Province], quick: bool) -> tuple[Rows, Rows, Rows]:
+    full34 = len(points)
     names = [p.name for p in points]
     edges = build_complete_graph_edges(points)
-    tree = kruskal_mst(len(points), edges).edges
-    provinces = [{"center": c, **f5_case(len(points), edges, tree, r, names.index(c))}
-                 for c in CENTERS for r in range(1, 7)]
+    tree = kruskal_mst(full34, edges).edges
+    provinces: Rows = []
+    times: Rows = []
+    for name in CENTERS:
+        center = names.index(name)
+        for r in range(1, 7):
+            provinces.append({"center": name, **f5_case(full34, edges, tree, r, center), "stop": F5_STOP})
+            # Tính cả việc dựng cây khung, như f3_ms ở E3.
+            times.append({"center": name, "r": r, **measure(
+                lambda: add_backup_edges(full34, edges, kruskal_mst(full34, edges).edges, r, center),
+                3 if quick else 30)})
     rows: Rows = []
     count = 2 if quick else 30
     for n in (10, 20) if quick else (10, 20, 30, 40):
@@ -700,10 +717,13 @@ def e4_extra_links(points: list[Province], quick: bool) -> tuple[Rows, Rows]:
                 row["length_ratio_mean"] = round(statistics.fmean(ratios), 4) if ratios else ""
                 row["length_ratio_max"] = max(ratios, default="")
             rows.append(row)
-    return provinces, rows
+    return provinces, rows, times
 
 
 # --- E5: giới hạn cổng ------------------------------------------------------------------------------------------
+
+PORTS_STOP = "đã xét hết các tuyến từ rẻ đến đắt, mỗi tuyến một lần"
+
 
 def kruskal_ports(n: int, edges: list[Edge], limit: int) -> float:
     try:
@@ -721,7 +741,7 @@ def forbid(n: int, edges: list[Edge], fraction: float, seed: str) -> list[Edge]:
             return kept
 
 
-def e5_ports(points: list[Province], quick: bool) -> tuple[Rows, Rows, Rows]:
+def e5_ports(points: list[Province], quick: bool) -> tuple[Rows, Rows, Rows, Rows]:
     count = 3 if quick else 30
     small: Rows = []
     for n in (5, 6) if quick else (5, 6, 7, 8):
@@ -750,10 +770,13 @@ def e5_ports(points: list[Province], quick: bool) -> tuple[Rows, Rows, Rows]:
     edges = build_complete_graph_edges(points)
     base = total(kruskal_mst(n, edges).edges)
     provinces: Rows = []
+    times: Rows = []
     for limit in (2, 3, 4):
         links = limited_tree(n, edges, limit)
         provinces.append({"b": limit, "total_km": round4(total(links)),
-                          "over_tree_pct": round(100 * (total(links) / base - 1), 2), "longest_km": longest(links)})
+                          "over_tree_pct": round(100 * (total(links) / base - 1), 2), "longest_km": longest(links),
+                          "stop": PORTS_STOP})
+        times.append({"b": limit, **measure(lambda: limited_tree(n, edges, limit), 3 if quick else 30)})
     trials = 10 if quick else 200
     failures: Rows = []
     for limit in (2, 3):
@@ -763,7 +786,7 @@ def e5_ports(points: list[Province], quick: bool) -> tuple[Rows, Rows, Rows]:
                 for i in range(trials)
             )
             failures.append({"b": limit, "forbidden": fraction, "trials": trials, "kruskal_failed": failed})
-    return small, provinces, failures
+    return small, provinces, failures, times
 
 
 # --- E9: độ nhạy theo tỷ lệ tuyến nằm trong ranh giới tỉnh ------------------------------------------------------
@@ -1040,6 +1063,60 @@ def kruskal_with(kind: type[DisjointSetUnion], n: int, edges: list[Edge]) -> lis
         mst.DisjointSetUnion = original  # type: ignore[misc]
 
 
+def scan_pop(waiting: list[Any]) -> Any:
+    """Lấy phần tử nhỏ nhất bằng cách quét hết danh sách chờ."""
+    best = min(range(len(waiting)), key=waiting.__getitem__)
+    waiting[best], waiting[-1] = waiting[-1], waiting[best]
+    return waiting.pop()
+
+
+# Bản cơ sở để đo: danh sách chờ không giữ thứ tự, thay cho mô-đun heapq trong `prim_mst`.
+WAITING_LIST = SimpleNamespace(heappush=list.append, heappop=scan_pop)
+
+
+def prim_with(queue: Any, n: int, edges: list[Edge]) -> list[Edge]:
+    """Chính `prim_mst`, chỉ đổi cấu trúc dữ liệu giữ các tuyến đang chờ."""
+    original = mst.heapq
+    mst.heapq = queue
+    try:
+        return prim_mst(n, edges).edges
+    finally:
+        mst.heapq = original
+
+
+def scan_row(row: list[Edge | None]) -> list[Edge]:
+    """Láng giềng của một đỉnh, tìm bằng cách xem đủ n ô trong hàng của nó ở ma trận kề."""
+    return [link for link in row if link is not None]
+
+
+def prim_quiet(n: int, edges: list[Edge], matrix: bool) -> list[Edge]:
+    """Prim với đống nhị phân nhưng không ghi nhật ký, để đo riêng cách tìm láng giềng.
+
+    Bản cơ sở (`matrix`) quét cả hàng của ma trận kề n × n, bản sau dùng danh sách kề như `prim_mst`; phần còn lại
+    là cùng một đoạn mã. Dành cho đồ thị liên thông, mỗi cặp đỉnh có nhiều nhất một tuyến.
+    """
+    rows: list[list[Any]] = [[None] * n if matrix else [] for _ in range(n)]
+    for e in edges:
+        if matrix:
+            rows[e.u][e.v] = rows[e.v][e.u] = e
+        else:
+            rows[e.u].append(e)
+            rows[e.v].append(e)
+    v, visited = 0, [True] + [False] * (n - 1)
+    queue: list[tuple[float, int, int, int]] = []
+    tree: list[Edge] = []
+    while len(tree) < n - 1:
+        for link in scan_row(rows[v]) if matrix else rows[v]:
+            other = link.u + link.v - v
+            if not visited[other]:
+                heapq.heappush(queue, (link.weight_km, link.u, link.v, other))
+        while visited[v]:
+            weight, a, b, v = heapq.heappop(queue)
+        visited[v] = True
+        tree.append(Edge(a, b, weight))
+    return tree
+
+
 def e7_before_after(points: list[Province], quick: bool) -> tuple[Rows, Rows, Rows]:
     repeats = 3 if quick else 30
     big = 60 if quick else 200
@@ -1053,6 +1130,17 @@ def e7_before_after(points: list[Province], quick: bool) -> tuple[Rows, Rows, Ro
     dense = weight_graph(large, "e7-k")
     profiles += profile_top(lambda: kruskal_mst(large, dense), f"Kruskal, đồ thị đầy đủ n = {large}")
     profiles += profile_top(lambda: prim_mst(large, dense), f"Prim (đống nhị phân), đồ thị đầy đủ n = {large}")
+    # Ba bản cơ sở còn lại của vòng tối ưu, trên đúng các đồ thị đem đo trước và sau ở dưới.
+    sparse_n = 200 if quick else 8000
+    sparse_edges = connected_sparse(sparse_n, 4 * sparse_n, "e7-d")
+    middle = 100 if quick else 1000
+    middle_edges = connected_sparse(middle, 4 * middle, "e7-m")
+    profiles += profile_top(lambda: kruskal_with(PlainUnionFind, sparse_n, sparse_edges),
+                            f"Kruskal với hợp–tìm thường, đồ thị thưa n = {sparse_n}")
+    profiles += profile_top(lambda: prim_with(WAITING_LIST, big, edges),
+                            f"Prim quét danh sách chờ, đồ thị đầy đủ n = {big}")
+    profiles += profile_top(lambda: prim_quiet(middle, middle_edges, matrix=True),
+                            f"Prim quét ma trận kề, đồ thị thưa n = {middle}")
 
     bridges: Rows = []
     provinces = build_complete_graph_edges(points)
@@ -1089,13 +1177,18 @@ def e7_before_after(points: list[Province], quick: bool) -> tuple[Rows, Rows, Ro
         ("Kruskal, thưa n = 8000, m = 32000" if not quick else "Kruskal, thưa n = 200", 200 if quick else 8000,
          None),  # type: ignore[list-item]
     ]
-    sparse_n = 200 if quick else 8000
-    sparse_edges = connected_sparse(sparse_n, 4 * sparse_n, "e7-d")
     workloads[2] = (workloads[2][0], sparse_n, lambda kind: kruskal_with(kind, sparse_n, sparse_edges))
     for name, n, work in workloads:
         assert work(PlainUnionFind) == work(DisjointSetUnion), "Hai bản hợp–tìm cho kết quả khác nhau."
         unions.append(compared(name, n, lambda: work(PlainUnionFind), lambda: work(DisjointSetUnion)))
-    # Cùng bảng với hợp–tìm: "plain" là bản đống nhị phân, "current" là bản mảng khoảng cách.
+    # Ba cặp Prim cùng bảng với hợp–tìm: "plain" là bản trước, "current" là bản sau.
+    assert prim_with(WAITING_LIST, big, edges) == prim_mst(big, edges).edges, "Hai cách giữ tuyến chờ khác nhau."
+    unions.append(compared(f"Prim, đầy đủ n = {big}: quét danh sách chờ → đống nhị phân", big,
+                           lambda: prim_with(WAITING_LIST, big, edges), lambda: prim_mst(big, edges)))
+    by_matrix, by_lists = (partial(prim_quiet, middle, middle_edges, matrix=matrix) for matrix in (True, False))
+    assert by_matrix() == by_lists() == prim_mst(middle, middle_edges).edges, "Hai cách tìm láng giềng khác nhau."
+    unions.append(compared(f"Prim không nhật ký, thưa n = {middle}, m = {4 * middle}: quét ma trận kề → danh sách kề",
+                           middle, by_matrix, by_lists))
     assert total(prim_mst(large, dense).edges) == total(prim_dense(large, dense)), "Hai bản Prim cho tổng khác nhau."
     unions.append(compared(f"Prim trên đồ thị đầy đủ n = {large}: đống nhị phân → mảng khoảng cách", large,
                            lambda: prim_mst(large, dense), lambda: prim_dense(large, dense)))
@@ -1159,9 +1252,10 @@ def main(argv: list[str] | None = None) -> None:
     results["e3_medium"], timing["e3_medium"] = e3_medium(points, quick, skipped)
     results["e3_loops"], timing["e3_loops"] = e3_loop_counts(quick)
     note("E4: F5")
-    results["e4_provinces"], results["e4_random"] = e4_extra_links(points, quick)
+    results["e4_provinces"], results["e4_random"], timing["e4_provinces"] = e4_extra_links(points, quick)
     note("E5: giới hạn cổng")
-    results["e5_small"], results["e5_provinces"], results["e5_failures"] = e5_ports(points, quick)
+    (results["e5_small"], results["e5_provinces"], results["e5_failures"],
+     timing["e5_provinces"]) = e5_ports(points, quick)
     note("E9: tuyến trong ranh giới tỉnh")
     results["e9_borders"], results["e9_info"] = e9_borders(points, quick)
     note("E8: kiểm thử đột biến")
@@ -1178,10 +1272,11 @@ def main(argv: list[str] | None = None) -> None:
     meta["load_after_timing"] = load_average()
     meta["total_seconds"] = round(time.perf_counter() - started, 1)
 
-    for group in (results, timing):
-        for name, rows in group.items():
-            if isinstance(rows, list) and rows:
-                write_csv(options.out / f"{name}.csv", rows)
+    # Bảng giờ trùng tên bảng số (như e3_medium) thêm đuôi _ms, để hai bảng không ghi đè nhau.
+    tables = {**results, **{f"{name}_ms" if name in results else name: rows for name, rows in timing.items()}}
+    for name, rows in tables.items():
+        if isinstance(rows, list) and rows:
+            write_csv(options.out / f"{name}.csv", rows)
     document = {"meta": meta, "results": results, "timing": timing}
     write_text(options.out / "ket-qua.json", json.dumps(document, ensure_ascii=False, indent=1) + "\n")
     print(f"Xong sau {meta['total_seconds']} s. Kết quả: {options.out / 'ket-qua.json'}")
