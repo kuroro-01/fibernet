@@ -73,6 +73,9 @@ jobs:
       # Lệnh "print axioms" ở cuối tệp ghi ra nhật ký các tiên đề mà từng định lý dùng.
       - name: Kiểm chứng minh hợp–tìm và in tiên đề đã dùng
         run: lean -DwarningAsError=true lean/UnionFind.lean
+      # Chứng minh chỉ có ích khi bắt được mã sai; tập lệnh thử sáu bản cố ý viết sai và một bản vô hại.
+      - name: Các bản hợp–tìm viết sai phải bị từ chối
+        run: python3 scripts/check_lean.py
 
   docker:
     name: Docker

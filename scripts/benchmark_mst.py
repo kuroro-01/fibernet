@@ -3,6 +3,7 @@ from __future__ import annotations
 import csv
 import json
 import statistics
+import sys
 import time
 from pathlib import Path
 
@@ -21,12 +22,18 @@ def measure_runs(fn, repeats: int = 20) -> tuple[float, float, object]:
 
 
 def main() -> None:
-    provinces = load_provinces_json()
+    try:
+        provinces = load_provinces_json()
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        sys.exit(f"Không đọc được bộ 34 điểm: {error!r}. Hãy chạy lệnh này ở thư mục gốc của repo.")
     n = len(provinces)
     factors = [1.0, 1.2, 1.4, 1.6, 2.0]
 
     out_dir = Path("outputs/step4")
-    out_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        out_dir.mkdir(parents=True, exist_ok=True)
+    except OSError as error:
+        sys.exit(f"Không tạo được thư mục {out_dir}: {error}. Kiểm tra quyền ghi.")
 
     rows: list[dict[str, object]] = []
     sample_traces: dict[str, list[dict[str, object]]] = {}
@@ -67,16 +74,21 @@ def main() -> None:
             sample_traces["prim_first_10"] = [s.__dict__ for s in res_p.steps[:10]]
 
     csv_path = out_dir / "mst_benchmark.csv"
-    with csv_path.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
-        writer.writeheader()
-        writer.writerows(rows)
+    try:
+        with csv_path.open("w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+            writer.writeheader()
+            writer.writerows(rows)
 
-    (out_dir / "trace_sample_k1.json").write_text(
-        json.dumps(sample_traces, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
+        (out_dir / "trace_sample_k1.json").write_text(
+            json.dumps(sample_traces, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+    except OSError as error:
+        sys.exit(f"Không ghi được kết quả vào {out_dir}: {error}. Kiểm tra quyền ghi và dung lượng đĩa.")
     print(f"OK - Đã ghi {csv_path} và trace mẫu cho {len(factors)} mức k.")
 
 
 if __name__ == "__main__":
+    for stream in (sys.stdout, sys.stderr):  # Windows, trước Python 3.15: xem run_app.py
+        stream.reconfigure(encoding="utf-8")
     main()

@@ -1,13 +1,17 @@
 """Bộ điểm trụ sở (tiêu chí N1): đủ 34, đúng mã và tên, nằm trong đúng tỉnh, tạo lại được từ tệp nguồn."""
 from __future__ import annotations
 
+import csv
 import itertools
 import json
+import statistics
 import sys
 from pathlib import Path
 from typing import Any
 
 import pytest
+
+from fibernet.geo import Province, haversine_km
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -67,6 +71,25 @@ def test_committed_files_are_what_the_scripts_produce() -> None:
     assert match_capitals(table, source) == read("data/raw/Provincial_capitals.geojson")
     points, notes = load_points(ROOT / "data/raw/Provincial_capitals.geojson")
     assert points == read("data/processed/provinces_points.json") and notes == []
+
+
+def test_gaps_to_geonames_are_the_reported_ones() -> None:
+    """Tính lại số đã ghi ở mục 5.2 của báo cáo (trung vị, lớn nhất) và ở data/README.md (hai nơi lệch trên 5 km).
+
+    Chạy với -s thì in hai số của báo cáo ra màn hình.
+    """
+    points = [Province(**point) for point in read("data/processed/provinces_points.json")]
+    with open(ROOT / "data/raw/geonames_seats.csv", encoding="utf-8", newline="") as file:
+        seats = [
+            Province(row["Ma"], row["Ten"], float(row["ViDo"]), float(row["KinhDo"]), row["Loai"])
+            for row in csv.DictReader(file)
+        ]
+    assert [seat.code for seat in seats] == [point.code for point in points]
+    gaps = sorted((haversine_km(point, seat), point.name) for point, seat in zip(points, seats))
+    median, (largest, farthest) = statistics.median(gap for gap, _ in gaps), gaps[-1]
+    print(f"\nLệch so với GeoNames: trung vị {median:.2f} km, lớn nhất {largest:.2f} km ({farthest})")
+    assert round(median, 2) == 0.88
+    assert [(name, round(gap, 2)) for gap, name in gaps if gap > 5] == [("Quảng Ninh", 5.28), ("TP. Hồ Chí Minh", 9.34)]
 
 
 ROW = {"Ma": "01", "TinhThanh": "Hà Nội", "TrungTam": "Hà Nội", "OSM": "node/1"}

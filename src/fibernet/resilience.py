@@ -150,7 +150,7 @@ def _greedy_cover(links: list[_Link], need: int, penalty: float) -> list[_Link]:
     """COVER(N, λ): tham lam phủ tập, mỗi lần lấy tuyến có (w + λ) / số cạnh mới che được nhỏ nhất.
 
     Tỷ số của một tuyến chỉ tăng khi N co lại, nên đống ưu tiên tính lại muộn cho đúng tuyến mà quét toàn bộ sẽ chọn.
-    Mọi cạnh trong `need` phải có tuyến che được. Thời gian O(m n log m · n/64) xấu nhất, bộ nhớ O(m).
+    Mọi cạnh trong `need` phải có tuyến che được. Thời gian xấu nhất O(nm(log m + ⌈n/64⌉)), bộ nhớ O(m⌈n/64⌉).
     """
     heap = [((e.weight_km + penalty) / (mask & need).bit_count(), i) for i, (e, mask) in enumerate(links) if mask & need]
     heapq.heapify(heap)
@@ -363,7 +363,11 @@ def _leximin_greedy(
 
 
 def _swap_for_cheaper(links: list[_Link], chosen: list[_Link], need: int) -> list[_Link]:
-    """Bỏ tuyến thừa, đổi từng tuyến lấy tuyến rẻ hơn mà vẫn che hết `need`, lặp tới khi không cải thiện."""
+    """Bỏ tuyến thừa, đổi từng tuyến lấy tuyến rẻ hơn mà vẫn che hết `need`, lặp tới khi không cải thiện.
+
+    Mỗi lần đổi đưa một trong k tuyến lên trước trong danh sách m tuyến xếp theo giá, nên có không quá km lần đổi.
+    Thời gian xấu nhất O(k²m(k + m)) phép trên mặt nạ.
+    """
     chosen = _drop_redundant_links(chosen, need)
     improved = True
     while improved:
@@ -392,21 +396,28 @@ def _worst_uncovered(links: list[_Link], size: list[int], tree_edges: int) -> in
 def add_backup_edges(num_nodes: int, edges: list[Edge], tree: list[Edge], r: int, center: int) -> list[Edge]:
     """F5: thêm không quá r tuyến vào cây để giảm thiệt hại lớn nhất; chỉ trả tuyến thêm, xếp theo (w, u, v).
 
-    Tham lam leximin cho mức thiệt hại D đạt được, rồi tìm các cách rẻ hơn để che mọi cạnh có s(v) > D. Lấy cách có
-    thiệt hại thật nhỏ nhất (có thể thấp hơn D), hòa thì rẻ nhất. Khi r tuyến không hạ được thiệt hại lớn nhất thì
-    không thêm tuyến nào. Thời gian O(r(n + m)) phép số lớn cộng 7 lần COVER. Bộ nhớ O(m + n²).
+    Tham lam leximin chạy tới hết. Mỗi đoạn đầu của dãy chọn đạt một mức thiệt hại D; với từng mức, tìm các cách rẻ
+    để che mọi cạnh có s(v) > D. Trong các cách dùng không quá r tuyến, lấy cách có thiệt hại thật nhỏ nhất (có thể
+    thấp hơn D), hòa thì rẻ nhất. r chỉ lọc, không đổi các cách được xét, nên tăng r không bao giờ cho kết quả tệ hơn.
+    Không tìm được cách hạ thiệt hại lớn nhất thì không thêm tuyến nào; khi có tuyến cấm, vẫn có thể còn cách khác.
+    Thời gian xấu nhất O(n³m(n + m)⌈n/64⌉), do bước đổi tuyến. Bộ nhớ O(n² + m⌈n/64⌉).
     """
     if r < 0:
         raise ValueError("Số tuyến thêm r không được âm.")
     order, parent, size, up = _rooted_tree(num_nodes, tree, center)
     links = _links_outside_tree(edges, tree, up)
-    greedy, left = _leximin_greedy(links, r, order, parent, size, up)
-    worst = _worst_uncovered([], size, left)
-    need = sum(1 << v for v in order[1:] if size[v] > worst)
+    greedy, _ = _leximin_greedy(links, num_nodes, order, parent, size, up)
     unit = statistics.median(e.weight_km for e, _ in links) if links else 0.0
-    tried = [greedy] + [_greedy_cover(links, need, lam * unit) for lam in _LAMBDAS]
-    fitting = [c for c in (_swap_for_cheaper(links, t, need) for t in tried) if len(c) <= r]
     every = (1 << num_nodes) - 1 ^ 1 << center
+    levels: dict[int, list[list[_Link]]] = {}  # mức D: các đoạn đầu của dãy tham lam đạt đúng mức đó
+    for k in range(len(greedy)):
+        start = greedy[:k + 1]
+        levels.setdefault(_worst_uncovered(start, size, every), []).append(start)
+    fitting: list[list[_Link]] = [[]]
+    for worst, tried in levels.items():
+        need = sum(1 << v for v in order[1:] if size[v] > worst)
+        tried += [_greedy_cover(links, need, lam * unit) for lam in _LAMBDAS]
+        fitting += [c for c in (_swap_for_cheaper(links, t, need) for t in tried) if len(c) <= r]
     best = min(fitting, key=lambda added: (_worst_uncovered(added, size, every), _total_weight(added)))
     return sorted((edge for edge, _ in best), key=_by_weight)
 

@@ -1,0 +1,186 @@
+"""Chạy `scripts/experiments.py --quick` hai lần: số không phụ thuộc máy phải giống nhau và khớp vài mốc.
+
+Cùng tệp này kiểm `scripts/plot_experiments.py`, script vẽ biểu đồ từ kết quả đó.
+"""
+from __future__ import annotations
+
+import importlib.util
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+SCRIPTS = Path(__file__).parents[1] / "scripts"
+CHARTS = ("f-danh-doi", "f-ty-so-f3", "f-thoi-gian", "f-low-link")
+
+
+@pytest.fixture(scope="module")
+def runs(tmp_path_factory: pytest.TempPathFactory) -> list[dict[str, Any]]:
+    module = load_script()
+    documents = []
+    for name in ("a", "b"):
+        out = tmp_path_factory.mktemp(name)
+        module.main(["--quick", "--out", str(out)])
+        assert (out / "e2_plans.csv").is_file()
+        assert {path.suffix for path in out.iterdir()} == {".csv", ".json"}  # tệp ghi thử không được sót lại
+        documents.append(json.loads((out / "ket-qua.json").read_text(encoding="utf-8")))
+    return documents
+
+
+def test_results_are_reproducible(runs: list[dict[str, Any]]) -> None:
+    assert runs[0]["results"] == runs[1]["results"]
+
+
+def test_totals_and_plans_of_the_34_points(runs: list[dict[str, Any]]) -> None:
+    results = runs[0]["results"]
+    assert results["e1_tree_totals"]["same_edge_set"]
+    assert results["e1_tree_totals"]["totals_km"]["kruskal"] == pytest.approx(2718.8588, abs=1e-3)
+    hanoi = {row["plan"]: row for row in results["e2_plans"] if row["center"] == "Hà Nội"}
+    expected = {
+        "cây khung": (2718.8588, 21), "thêm r = 1": (2718.8588 + 1263.61, 2), "thêm r = 2": (2718.8588 + 1391.07, 1),
+        "thêm r = 3": (2718.8588 + 1827.70, 0), "mạng dự phòng": (4216.91, 0),
+        "giới hạn cổng b = 2": (2983.56, 21), "giới hạn cổng b = 3": (2731.91, 21),
+    }
+    for plan, (length, worst) in expected.items():
+        assert hanoi[plan]["total_km"] == pytest.approx(length, abs=0.01), plan
+        assert hanoi[plan]["worst_lost"] == worst, plan
+
+
+def test_border_thresholds(runs: list[dict[str, Any]]) -> None:
+    # Bản chạy nhanh lấy 50 điểm mỗi tuyến, nên chỉ kiểm mức không cấm tuyến nào.
+    rows = {(row["threshold"], row["plan"]): row for row in runs[0]["results"]["e9_borders"]}
+    assert rows[0.0, "cây khung"]["allowed"] == 561
+    assert rows[0.0, "cây khung"]["total_km"] == pytest.approx(2718.8588, abs=1e-3)
+    assert runs[0]["results"]["e9_info"]["son_la_an_giang_inside"] < 0.3
+
+
+def test_border_info_names_the_weakest_tree_link_and_the_best_single_links(runs: list[dict[str, Any]]) -> None:
+    info = runs[0]["results"]["e9_info"]
+    assert set(info["tree_least_inside_link"].split(" – ")) == {"Quảng Ninh", "Hải Phòng"}
+    assert info["tree_least_inside"] == pytest.approx(0.67, abs=0.03)
+    assert (info["r1_worst_lost"], info["r1_links_at_worst"]) == (2, 9)
+    assert info["r1_inside_min"] == pytest.approx(0.10, abs=0.03)
+    assert info["r1_inside_max"] == pytest.approx(0.24, abs=0.03)
+    assert info["r1_km_min"] == pytest.approx(1263.61, abs=0.01)
+
+
+def test_array_prim_only_adds_rows_to_the_timing_tables(runs: list[dict[str, Any]]) -> None:
+    timing = runs[0]["timing"]
+    for table in ("e6_runs", "e6_slopes"):  # bản mảng chỉ đo trên đồ thị đầy đủ
+        assert {row["graph"] for row in timing[table] if row["algorithm"] == "prim_dense"} == {"đầy đủ"}
+    assert timing["e7_union_find"][-1]["workload"].startswith("Prim trên đồ thị đầy đủ")
+    for table in ("e6_runs", "e6_slopes", "e7_profile", "e7_union_find"):
+        assert len({tuple(row) for row in timing[table]}) == 1, f"{table}: các dòng phải cùng tên cột"
+
+
+def test_networkx_is_timed_on_the_two_largest_graphs_of_each_kind(runs: list[dict[str, Any]]) -> None:
+    pytest.importorskip("networkx")
+    timing = runs[0]["timing"]
+    sizes: dict[str, set[int]] = {}
+    for row in timing["e6_runs"]:
+        sizes.setdefault(row["graph"], set()).add(row["n"])
+    largest = {(graph, n) for graph, every in sizes.items() for n in sorted(every)[-2:]}
+    assert len(largest) == 4 and all(len(every) > 2 for every in sizes.values())
+    for name in ("networkx kruskal", "networkx prim"):
+        assert {(row["graph"], row["n"]) for row in timing["e6_runs"] if row["algorithm"] == name} == largest
+    assert {row["algorithm"] for row in timing["e6_slopes"]} == {"kruskal", "prim", "prim_dense"}
+
+
+def test_networkx_must_agree_before_it_is_timed(monkeypatch: pytest.MonkeyPatch) -> None:
+    pytest.importorskip("networkx")
+    module = load_script()
+    edges = module.weight_graph(5, "tham-chieu")
+    called = {name: call.keywords["algorithm"] for name, call in module.networkx_calls(5, edges).items()}
+    assert called == {"networkx kruskal": "kruskal", "networkx prim": "prim"}
+    monkeypatch.setattr(module, "total", lambda links: 1.0)
+    with pytest.raises(AssertionError, match="networkx kruskal cho tổng"):
+        module.networkx_calls(5, edges)
+
+
+def test_timing_without_networkx_says_what_was_skipped(monkeypatch: pytest.MonkeyPatch) -> None:
+    module = load_script()
+    monkeypatch.setattr(module, "have", lambda *names: "networkx" not in names)
+    skipped: list[str] = []
+    rows, _ = module.e6_timing(True, skipped)
+    assert {row["algorithm"] for row in rows} == {"kruskal", "prim", "prim_dense"}
+    assert len(skipped) == 1 and skipped[0].startswith("E6") and "thiếu networkx" in skipped[0]
+
+
+def load_script(name: str = "experiments") -> Any:
+    spec = importlib.util.spec_from_file_location(name, SCRIPTS / f"{name}.py")
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_unwritable_output_and_missing_inputs_are_reported(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    module = load_script()
+    not_a_folder = tmp_path / "tep"
+    not_a_folder.write_text("", encoding="utf-8")
+    with pytest.raises(SystemExit, match="Không ghi được"):
+        module.write_text(not_a_folder / "ket-qua.json", "{}")
+    assert not list(tmp_path.glob("*.tmp"))
+    monkeypatch.setattr(module, "POINTS", tmp_path / "thieu.json")
+    monkeypatch.setattr(module, "BORDERS", tmp_path / "thieu.geojson")
+    with pytest.raises(SystemExit, match="Không đọc được bộ điểm"):
+        module.load_points()
+    with pytest.raises(SystemExit, match="Không đọc được ranh giới tỉnh"):
+        module.border_index()
+
+
+def test_unwritable_out_stops_before_any_experiment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+                                                    capsys: pytest.CaptureFixture[str]) -> None:
+    module = load_script()
+    monkeypatch.setattr(module, "load_points", lambda: pytest.fail("đã chạy trước khi thử ghi vào --out"))
+    not_a_folder = tmp_path / "tep"
+    not_a_folder.write_text("", encoding="utf-8")
+    with pytest.raises(SystemExit, match="Không ghi được .*tep.*--out"):
+        module.main(["--quick", "--out", str(not_a_folder / "ket-qua")])
+    assert capsys.readouterr().err == ""  # chưa phần nào báo bắt đầu
+
+
+def test_solvers_on_the_smallest_inputs() -> None:
+    module = load_script()
+    assert module.brute_port_cost(1, [], 2) == 0.0
+    assert module.brute_port_cost(3, [], 2) == float("inf")
+    assert module.longest([]) == 0.0
+
+
+def test_charts_are_drawn_from_the_results(runs: list[dict[str, Any]], tmp_path: Path) -> None:
+    pytest.importorskip("matplotlib")
+    module = load_script("plot_experiments")
+    source = tmp_path / "ket-qua.json"
+    source.write_text(json.dumps(runs[0]), encoding="utf-8")
+    module.main([str(source)])
+    module.main([str(source), "--out", str(tmp_path / "hinh")])
+    expected = {f"{name}.{suffix}" for name in CHARTS for suffix in ("png", "svg")}
+    assert {path.name for path in tmp_path.iterdir()} == {*expected, "ket-qua.json", "hinh"}
+    assert {path.name for path in (tmp_path / "hinh").iterdir()} == expected
+    drawn = {name: (tmp_path / f"{name}.svg").read_text(encoding="utf-8") for name in CHARTS}
+    assert "Thêm r tuyến (FiberNet)" in drawn["f-danh-doi"]
+    assert "Prim (đống nhị phân)" in drawn["f-thoi-gian"] and "Prim (mảng)" in drawn["f-thoi-gian"]
+    assert "networkx" not in drawn["f-thoi-gian"]
+
+
+def test_charts_report_bad_input_and_unwritable_output(runs: list[dict[str, Any]], tmp_path: Path) -> None:
+    pytest.importorskip("matplotlib")
+    module = load_script("plot_experiments")
+    source = tmp_path / "ket-qua.json"
+    with pytest.raises(SystemExit, match="Không đọc được"):
+        module.main([str(source)])
+    source.write_text(json.dumps({"results": {}, "timing": {}}), encoding="utf-8")
+    with pytest.raises(SystemExit, match="thiếu số liệu"):
+        module.main([str(source)])
+    source.write_text(json.dumps(runs[0]), encoding="utf-8")
+    with pytest.raises(SystemExit, match="Không ghi được .*--out"):
+        module.main([str(source), "--out", str(source)])
+    assert [path.name for path in tmp_path.iterdir()] == ["ket-qua.json"]
+
+
+def test_missing_matplotlib_says_how_to_install_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setitem(sys.modules, "matplotlib", None)
+    with pytest.raises(SystemExit, match=r"matplotlib.*pip install -e.*\[exp\]"):
+        load_script("plot_experiments")

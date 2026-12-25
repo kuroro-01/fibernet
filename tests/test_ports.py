@@ -53,7 +53,7 @@ def test_limited_tree_against_brute_force(graph: tuple[int, list[Edge]], ports: 
     try:
         tree = limited_tree(n, edges, ports)
     except PortLimitError:
-        return  # tham lam có thể không thấy cây dù có; trên đồ thị đầy đủ với b >= 2 thì mệnh đề 4.12 cấm điều đó
+        return  # tham lam có thể không thấy cây dù có; trên đồ thị đầy đủ với b >= 2 thì mệnh đề 4.13 cấm điều đó
     assert total(tree) >= min(feasible)
     if ports >= n - 1:  # không bị giới hạn thì phải là cây khung nhỏ nhất
         assert total(tree) == total(kruskal_mst(n, edges).edges)
