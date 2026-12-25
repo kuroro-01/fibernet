@@ -101,7 +101,7 @@ docker compose up --build
 
 Mở http://127.0.0.1:8501. Nhấn Ctrl+C để dừng, chạy `docker compose down` để dọn hai container.
 
-> **Đã thử đến đâu.** Các lệnh cài đặt, chạy và kiểm thử cho macOS đã chạy ngày 24/12/2026 trên macOS 26.7.3. Phần Docker đã dựng và chạy được ngày 25/12/2026 trong một máy ảo Ubuntu 26.04, cùng lúc với hai nhóm việc Python và Lean của CI. Các lệnh dành riêng cho Windows **chưa chạy trên Windows thật**: ngày 25/12/2026 mới chạy các bước cài, kiểm thử, kiểm tra kiểu và mở ứng dụng bằng Python bản Windows 3.12.10 và 3.15.3, qua Wine trên máy Mac (462 bài đạt, 2 bài bỏ qua). Kết quả CI trên GitHub xem ở thẻ Actions của kho.
+> **Đã thử đến đâu.** Các lệnh cài đặt, chạy và kiểm thử cho macOS đã chạy ngày 24/12/2026 trên macOS 26.7.3. Phần Docker đã dựng và chạy được ngày 25/12/2026 trong một máy ảo Ubuntu 26.04, cùng lúc với hai nhóm việc Python và Lean của CI. Các lệnh dành riêng cho Windows **chưa chạy trên Windows thật**: ngày 25/12/2026 mới chạy các bước cài, kiểm thử, kiểm tra kiểu và mở ứng dụng bằng Python bản Windows 3.12.10 và 3.15.3, qua Wine trên máy Mac (462 bài đạt, 2 bài bỏ qua, trước khi thêm bản cài thứ hai vào lõi). Kết quả CI trên GitHub xem ở thẻ Actions của kho.
 
 ## Kiểm thử
 
@@ -112,7 +112,7 @@ python -m mypy                     # kiểm tra kiểu tĩnh
 python scripts/benchmark_mst.py    # đo Kruskal và Prim, ghi kết quả vào outputs/step4/
 ```
 
-Kết quả ngày 25/12/2026: 462 bài đạt, 2 bài bỏ qua, độ phủ nhánh của lõi 100 % (220/220 nhánh), mypy không báo lỗi; như nhau trên Python 3.12 và 3.15. Hai bài bỏ qua là bài vẽ biểu đồ, cần matplotlib; cài thêm `.[exp]` như dưới đây thì chúng chạy và đạt.
+Kết quả ngày 25/12/2026: 485 bài đạt, 2 bài bỏ qua, độ phủ nhánh của lõi 95,1 % (331/348 nhánh), mypy không báo lỗi; như nhau trên Python 3.12 và 3.15. Riêng năm mô-đun mà ứng dụng dùng được phủ 100 % (220/220 nhánh). Hai bài bỏ qua là bài vẽ biểu đồ, cần matplotlib; cài thêm `.[exp]` như dưới đây thì chúng chạy và đạt.
 
 Chạy lại toàn bộ thực nghiệm trong báo cáo:
 
@@ -150,7 +150,10 @@ Lệnh đầu in ra sáu định lý chính và các tiên đề chúng dùng: `
 
 ```
 src/fibernet/        Lõi: khoảng cách, hợp–tìm, Kruskal, Prim, thiệt hại khi đứt tuyến,
-                     mạng dự phòng, thêm r tuyến, giới hạn cổng. Chỉ dùng thư viện chuẩn của Python
+                     mạng dự phòng, thêm r tuyến, giới hạn cổng. Chỉ dùng thư viện chuẩn của Python.
+                     Bốn tệp failure_analysis.py, backup_network.py, resilience_greedy.py và
+                     degree_limited.py là bản cài thứ hai của bốn phần sau cùng: có bài kiểm thử
+                     riêng, ứng dụng không gọi tới
 src/fibernet_api/    Dịch vụ FastAPI: kiểm tra dữ liệu vào rồi gọi lõi
 src/fibernet_ui/     Trang Streamlit và bản đồ: chỉ nói chuyện với API qua HTTP
 data/raw/            Bảng nơi đặt trung tâm, các phần tử tải từ OpenStreetMap,
