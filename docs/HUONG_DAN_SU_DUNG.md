@@ -31,7 +31,7 @@ Tải lại trang hoặc bấm nút lùi của trình duyệt thì trang trở v
 
 Vài chữ có sẵn trên trang là tiếng Anh: "Upload" là tải tệp lên, "No results" là không tìm thấy, "Press Enter to apply" là nhấn Enter để nhận số vừa gõ.
 
-> Các bước dành riêng cho Windows chưa được chạy trên Windows thật, vì máy viết hướng dẫn này là máy Mac. Ngày 25/12/2026 mới chạy thử phần cài đặt, kiểm thử và mở ứng dụng bằng Python bản Windows qua Wine.
+> Các bước dành riêng cho Windows (tạo và bật môi trường ảo trong PowerShell) chưa có ai làm trên một máy Windows thật, vì máy viết hướng dẫn này là máy Mac. Phần cài đặt, kiểm thử và mở ứng dụng thì từ ngày 25/12/2026 chạy tự động trên máy Windows của GitHub mỗi khi mã đổi; trước đó mới chạy thử bằng Python bản Windows qua Wine.
 
 ## 1. Xem mạng cáp rẻ nhất
 
