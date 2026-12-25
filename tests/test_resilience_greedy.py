@@ -1,6 +1,6 @@
 import pytest
 from fibernet.mst import Edge
-from fibernet.resilience import (
+from fibernet.resilience_greedy import (
     calculate_edge_damage, calculate_worst_damage,
     select_best_backup_edge, improve_network_resilience,
 )
