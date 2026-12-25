@@ -2,239 +2,239 @@
  {
   "code": "01",
   "name": "Hà Nội",
-  "lon": 105.70001,
-  "lat": 20.99896,
-  "method": "tâm hình học"
+  "lon": 105.85419,
+  "lat": 21.02831,
+  "method": "trụ sở"
  },
  {
   "code": "02",
   "name": "Bắc Ninh",
-  "lon": 106.41553,
-  "lat": 21.31422,
-  "method": "tâm hình học"
+  "lon": 106.20048,
+  "lat": 21.27567,
+  "method": "trụ sở"
  },
  {
   "code": "03",
   "name": "Quảng Ninh",
-  "lon": 107.26043,
-  "lat": 21.2623,
-  "method": "tâm hình học"
+  "lon": 107.12351,
+  "lat": 20.94285,
+  "method": "trụ sở"
  },
  {
   "code": "04",
   "name": "Hải Phòng",
-  "lon": 106.47377,
-  "lat": 20.87535,
-  "method": "tâm hình học"
+  "lon": 106.67802,
+  "lat": 20.88217,
+  "method": "trụ sở"
  },
  {
   "code": "05",
   "name": "Hưng Yên",
-  "lon": 106.27165,
-  "lat": 20.61777,
-  "method": "tâm hình học"
+  "lon": 106.05466,
+  "lat": 20.65577,
+  "method": "trụ sở"
  },
  {
   "code": "06",
   "name": "Ninh Bình",
-  "lon": 106.04754,
-  "lat": 20.31463,
-  "method": "tâm hình học"
+  "lon": 105.9766,
+  "lat": 20.25816,
+  "method": "trụ sở"
  },
  {
   "code": "07",
   "name": "Cao Bằng",
-  "lon": 106.08539,
-  "lat": 22.74456,
-  "method": "tâm hình học"
+  "lon": 106.22165,
+  "lat": 22.67664,
+  "method": "trụ sở"
  },
  {
   "code": "08",
   "name": "Tuyên Quang",
-  "lon": 105.10096,
-  "lat": 22.48857,
-  "method": "tâm hình học"
+  "lon": 105.21707,
+  "lat": 21.82221,
+  "method": "trụ sở"
  },
  {
   "code": "09",
   "name": "Lào Cai",
-  "lon": 104.34905,
-  "lat": 22.05982,
-  "method": "tâm hình học"
+  "lon": 104.91136,
+  "lat": 21.72294,
+  "method": "trụ sở"
  },
  {
   "code": "10",
   "name": "Thái Nguyên",
-  "lon": 105.82552,
-  "lat": 22.02295,
-  "method": "tâm hình học"
+  "lon": 105.8405,
+  "lat": 21.59524,
+  "method": "trụ sở"
  },
  {
   "code": "11",
   "name": "Lạng Sơn",
-  "lon": 106.62049,
-  "lat": 21.83859,
-  "method": "tâm hình học"
+  "lon": 106.75773,
+  "lat": 21.84659,
+  "method": "trụ sở"
  },
  {
   "code": "12",
   "name": "Phú Thọ",
-  "lon": 105.28605,
-  "lat": 21.01436,
-  "method": "tâm hình học"
+  "lon": 105.40175,
+  "lat": 21.3231,
+  "method": "trụ sở"
  },
  {
   "code": "13",
   "name": "Điện Biên",
-  "lon": 103.02277,
-  "lat": 21.71075,
-  "method": "tâm hình học"
+  "lon": 103.01612,
+  "lat": 21.38534,
+  "method": "trụ sở"
  },
  {
   "code": "14",
   "name": "Lai Châu",
-  "lon": 103.18694,
-  "lat": 22.3168,
-  "method": "tâm hình học"
+  "lon": 103.47638,
+  "lat": 22.38933,
+  "method": "trụ sở"
  },
  {
   "code": "15",
   "name": "Sơn La",
-  "lon": 104.07063,
-  "lat": 21.19384,
-  "method": "tâm hình học"
+  "lon": 103.91142,
+  "lat": 21.32088,
+  "method": "trụ sở"
  },
  {
   "code": "16",
   "name": "Thanh Hóa",
-  "lon": 105.31905,
-  "lat": 20.046,
-  "method": "tâm hình học"
+  "lon": 105.7752,
+  "lat": 19.80735,
+  "method": "trụ sở"
  },
  {
   "code": "17",
   "name": "Nghệ An",
-  "lon": 104.94589,
-  "lat": 19.23627,
-  "method": "tâm hình học"
+  "lon": 105.69232,
+  "lat": 18.6732,
+  "method": "trụ sở"
  },
  {
   "code": "18",
   "name": "Hà Tĩnh",
-  "lon": 105.73731,
-  "lat": 18.29021,
-  "method": "tâm hình học"
+  "lon": 105.90542,
+  "lat": 18.34315,
+  "method": "trụ sở"
  },
  {
   "code": "19",
   "name": "Quảng Trị",
-  "lon": 106.52628,
-  "lat": 17.24443,
-  "method": "tâm hình học"
+  "lon": 106.62286,
+  "lat": 17.4673,
+  "method": "trụ sở"
  },
  {
   "code": "20",
   "name": "Huế",
-  "lon": 107.51237,
-  "lat": 16.3319,
-  "method": "tâm hình học"
+  "lon": 107.58524,
+  "lat": 16.46194,
+  "method": "trụ sở"
  },
  {
   "code": "21",
   "name": "Đà Nẵng",
-  "lon": 107.96762,
-  "lat": 15.63057,
-  "method": "tâm hình học"
+  "lon": 108.22269,
+  "lat": 16.07708,
+  "method": "trụ sở"
  },
  {
   "code": "22",
   "name": "Quảng Ngãi",
-  "lon": 108.14524,
-  "lat": 14.76745,
-  "method": "tâm hình học"
+  "lon": 108.80087,
+  "lat": 15.12221,
+  "method": "trụ sở"
  },
  {
   "code": "23",
   "name": "Khánh Hòa",
-  "lon": 108.96445,
-  "lat": 12.06885,
-  "method": "tâm hình học"
+  "lon": 109.19618,
+  "lat": 12.25553,
+  "method": "trụ sở"
  },
  {
   "code": "24",
   "name": "Gia Lai",
-  "lon": 108.44054,
-  "lat": 13.88874,
-  "method": "tâm hình học"
+  "lon": 109.22919,
+  "lat": 13.77022,
+  "method": "trụ sở"
  },
  {
   "code": "25",
   "name": "Đắk Lắk",
-  "lon": 108.44452,
-  "lat": 12.92129,
-  "method": "tâm hình học"
+  "lon": 108.0435,
+  "lat": 12.67404,
+  "method": "trụ sở"
  },
  {
   "code": "26",
   "name": "Lâm Đồng",
-  "lon": 107.96976,
-  "lat": 11.6731,
-  "method": "tâm hình học"
+  "lon": 108.44291,
+  "lat": 11.93592,
+  "method": "trụ sở"
  },
  {
   "code": "27",
   "name": "Tây Ninh",
-  "lon": 106.16673,
-  "lat": 11.04923,
-  "method": "tâm hình học"
+  "lon": 106.41392,
+  "lat": 10.54129,
+  "method": "trụ sở"
  },
  {
   "code": "28",
   "name": "Đồng Nai",
-  "lon": 107.03562,
-  "lat": 11.43562,
-  "method": "tâm hình học"
+  "lon": 106.81776,
+  "lat": 10.94564,
+  "method": "trụ sở"
  },
  {
   "code": "30",
   "name": "Vĩnh Long",
-  "lon": 106.29405,
-  "lat": 9.99399,
-  "method": "tâm hình học"
+  "lon": 105.94697,
+  "lat": 10.25125,
+  "method": "trụ sở"
  },
  {
   "code": "31",
   "name": "Đồng Tháp",
-  "lon": 105.89824,
-  "lat": 10.49528,
-  "method": "tâm hình học"
+  "lon": 106.36312,
+  "lat": 10.35318,
+  "method": "trụ sở"
  },
  {
   "code": "32",
   "name": "An Giang",
-  "lon": 105.09727,
-  "lat": 10.17979,
-  "method": "tâm hình học"
+  "lon": 105.08088,
+  "lat": 10.01265,
+  "method": "trụ sở"
  },
  {
   "code": "33",
   "name": "Cần Thơ",
-  "lon": 105.75907,
-  "lat": 9.74227,
-  "method": "tâm hình học"
+  "lon": 105.78839,
+  "lat": 10.03718,
+  "method": "trụ sở"
  },
  {
   "code": "34",
   "name": "Cà Mau",
-  "lon": 105.18629,
-  "lat": 9.13567,
-  "method": "tâm hình học"
+  "lon": 105.1521,
+  "lat": 9.17608,
+  "method": "trụ sở"
  },
  {
   "code": "79",
   "name": "TP. Hồ Chí Minh",
-  "lon": 106.84914,
-  "lat": 10.88542,
-  "method": "tâm hình học"
+  "lon": 106.70096,
+  "lat": 10.7766,
+  "method": "trụ sở"
  }
 ]

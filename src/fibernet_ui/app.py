@@ -231,7 +231,7 @@ def show_failures(inputs: Inputs, mst: api.Mst) -> None:
 def show_data(inputs: Inputs, mst: api.Mst) -> None:
     if inputs.builtin:
         st.markdown(
-            "Tọa độ dưới đây là **tâm hình học phần đất liền** của từng tỉnh, thành, không phải vị trí trụ sở."
+            "Tọa độ dưới đây là **trụ sở cấp tỉnh** tại trung tâm hành chính của từng tỉnh, thành (từ 1/7/2025)."
         )
         st.caption(f"Nguồn: {inputs.builtin['source']}")
     else:

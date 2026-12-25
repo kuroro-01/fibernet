@@ -1,0 +1,607 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-24T06:25:36Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 7935777059,
+  "lat": 22.3893332,
+  "lon": 103.4763827,
+  "tags": {
+    "air_conditioning": "yes",
+    "government": "administrative",
+    "name": "UBND tỉnh Lai Châu",
+    "name:en": "People’s Committee of Lai Chau Province",
+    "name:id": "Komite Rakyat Provinsi Lai Chau",
+    "name:zh": "莱州省人民委员会",
+    "office": "government"
+  }
+},
+{
+  "type": "node",
+  "id": 10756203748,
+  "lat": 17.4672967,
+  "lon": 106.6228635,
+  "tags": {
+    "government": "administrative",
+    "name": "Văn phòng UBND tỉnh Quảng Bình",
+    "office": "government"
+  }
+},
+{
+  "type": "node",
+  "id": 14097507731,
+  "lat": 20.8821679,
+  "lon": 106.6780209,
+  "tags": {
+    "addr:city": "Thành phố Hải Phòng",
+    "addr:province": "Hai Phong",
+    "addr:subdistrict": "Phường Thủy Nguyên",
+    "amenity": "townhall",
+    "name": "Đảng ủy - Uỷ ban Nhân dân Thành phố Hải Phòng",
+    "townhall:type": "city"
+  }
+},
+{
+  "type": "node",
+  "id": 14444889301,
+  "lat": 13.7702192,
+  "lon": 109.2291884,
+  "tags": {
+    "addr:housenumber": "59 61",
+    "addr:postcode": "55100",
+    "addr:street": "Lê Hồng Phong",
+    "check_date": "2026-12-03",
+    "name": "Uỷ ban nhân dân tỉnh GIÁ LAI",
+    "office": "government"
+  }
+},
+{
+  "type": "way",
+  "id": 89608639,
+  "center": {
+    "lat": 10.0371837,
+    "lon": 105.7883889
+  },
+  "tags": {
+    "addr:housenumber": "2",
+    "addr:street": "Hòa Bình",
+    "amenity": "townhall",
+    "building": "yes",
+    "name": "Uỷ ban nhân dân thành phố Cần Thơ",
+    "townhall:type": "city"
+  }
+},
+{
+  "type": "way",
+  "id": 295178275,
+  "center": {
+    "lat": 16.0770805,
+    "lon": 108.2226948
+  },
+  "tags": {
+    "amenity": "townhall",
+    "building": "office",
+    "check_date": "2023-01-07",
+    "name": "Trung tâm Hành chính Thành phố Đà Nẵng",
+    "name:en": "Town Hall",
+    "office": "government"
+  }
+},
+{
+  "type": "way",
+  "id": 318391531,
+  "center": {
+    "lat": 12.6740357,
+    "lon": 108.0435034
+  },
+  "tags": {
+    "addr:housenumber": "9",
+    "addr:street": "Lê Duẩn",
+    "building": "yes",
+    "name": "Hội đồng nhân dân và Uỷ ban nhân dân tỉnh Đắk Lắk",
+    "office": "government"
+  }
+},
+{
+  "type": "way",
+  "id": 341504305,
+  "center": {
+    "lat": 10.7765959,
+    "lon": 106.7009554
+  },
+  "tags": {
+    "addr:city": "Thành phố Hồ Chí Minh",
+    "addr:country": "VN",
+    "addr:district": "Quận 1",
+    "addr:housenumber": "86",
+    "addr:postcode": "71006",
+    "addr:street": "Lê Thánh Tôn",
+    "amenity": "townhall",
+    "architect": "Femand Gardès",
+    "building": "civic",
+    "building:levels": "3",
+    "end_date": "1909",
+    "heritage": "2",
+    "name": "Trụ sở Ủy ban nhân dân Thành phố Hồ Chí Minh",
+    "name:cjm-Latn": "Kommit Buel-bhap Madin Ho Chi Minh",
+    "name:de": "Sitz des Volkskomitees",
+    "name:en": "Ho Chi Minh City Hall",
+    "name:es": "Ayuntamiento de Ciudad Ho Chi Minh",
+    "name:fr": "Hôtel de ville de Hô-Chi-Minh-Ville",
+    "name:id": "Balai Komite Rakyat Kota Ho Chi Minh",
+    "name:it": "Palazzo del Comitato del Popolo",
+    "name:ja": "ホーチミン人民委員会庁舎",
+    "name:ko": "호찌민 시청",
+    "name:ru": "Здание Народного комитета Хошимина",
+    "name:vi": "Trụ sở Ủy ban nhân dân Thành phố Hồ Chí Minh",
+    "name:vi-Hani": "住所委辦人民城庯胡志明",
+    "name:zh": "胡志明市政宮",
+    "official_name:ko": "호찌민시 인민위원회 청사",
+    "old_name": "Tòa đô chánh Saigon",
+    "old_name:en": "Saigon City Hall",
+    "old_name:fr": "Hôtel de Ville de Saïgon",
+    "old_name:zh": "都政宫",
+    "opening_hours": "Mo-Fr 07:30-17:00",
+    "phone": "+84 28 3829 6052",
+    "polling_station": "no",
+    "smoking": "outside",
+    "start_date": "1898",
+    "tourism": "attraction",
+    "townhall:type": "city",
+    "website": "https://vpub.hochiminhcity.gov.vn/",
+    "wikidata": "Q2227195",
+    "wikimedia_commons": "Category:People's Committee Building of Ho Chi Minh City",
+    "wikipedia": "vi:Trụ sở Ủy ban Nhân dân Thành phố Hồ Chí Minh"
+  }
+},
+{
+  "type": "way",
+  "id": 367547102,
+  "center": {
+    "lat": 18.3431482,
+    "lon": 105.9054156
+  },
+  "tags": {
+    "building": "yes",
+    "government": "administrative",
+    "name": "Uỷ ban nhân dân tỉnh Hà Tĩnh",
+    "office": "government"
+  }
+},
+{
+  "type": "way",
+  "id": 427215715,
+  "center": {
+    "lat": 10.3531797,
+    "lon": 106.3631235
+  },
+  "tags": {
+    "addr:housenumber": "23",
+    "addr:street": "30 Tháng 4",
+    "building": "civic",
+    "government": "administrative",
+    "name": "Ủy ban nhân dân tỉnh Đồng Tháp",
+    "name:en": "People's Committee of Dong Thap Province",
+    "office": "government",
+    "phone": "+84 733 977 184",
+    "service_times": "Mo-Fr 07:00-17:00",
+    "website": "https://dongthap.gov.vn/"
+  }
+},
+{
+  "type": "way",
+  "id": 513005923,
+  "center": {
+    "lat": 10.5412886,
+    "lon": 106.4139170
+  },
+  "tags": {
+    "addr:housenumber": "61",
+    "addr:street": "Nguyễn Huệ",
+    "building": "yes",
+    "government": "administrative",
+    "name": "Ủy ban nhân dân tỉnh Tây Ninh",
+    "office": "government",
+    "old_name": "Ủy ban nhân dân tỉnh Long An"
+  }
+},
+{
+  "type": "way",
+  "id": 542486101,
+  "center": {
+    "lat": 11.9359249,
+    "lon": 108.4429137
+  },
+  "tags": {
+    "addr:housenumber": "4",
+    "addr:province": "Lâm Đồng",
+    "addr:street": "Trần Hưng Đạo",
+    "addr:subdistrict": "Phường Xuân Hương - Đà Lạt",
+    "building": "yes",
+    "building:architecture": "french_colonial",
+    "building:levels": "2",
+    "government": "administrative",
+    "name": "Uỷ ban nhân dân tỉnh Lâm Đồng",
+    "name:en": "Lam Dong Province People's Committee",
+    "office": "government"
+  }
+},
+{
+  "type": "way",
+  "id": 593624179,
+  "center": {
+    "lat": 15.1222137,
+    "lon": 108.8008713
+  },
+  "tags": {
+    "addr:housenumber": "52",
+    "addr:province": "Quảng Ngãi",
+    "addr:street": "Đại Lộ Hùng Vương",
+    "addr:subdistrict": "Trần Hưng Đạo",
+    "building": "yes",
+    "building:levels": "2",
+    "description": "khu nhà làm việc của UBND tỉnh Quảng Ngãi",
+    "height": "10",
+    "name": "Nhà làm việc UBND tỉnh Quảng Ngãi"
+  }
+},
+{
+  "type": "way",
+  "id": 676535790,
+  "center": {
+    "lat": 20.9428510,
+    "lon": 107.1235059
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Office_UBNDTinhQuangNinh Stories 5"
+  }
+},
+{
+  "type": "way",
+  "id": 684391515,
+  "center": {
+    "lat": 10.0126512,
+    "lon": 105.0808751
+  },
+  "tags": {
+    "government": "administrative",
+    "landuse": "commercial",
+    "name": "Ủy ban Nhân dân tỉnh Kiên Giang",
+    "office": "government"
+  }
+},
+{
+  "type": "way",
+  "id": 695770476,
+  "center": {
+    "lat": 16.4619415,
+    "lon": 107.5852412
+  },
+  "tags": {
+    "addr:housenumber": "16",
+    "addr:postcode": "53000",
+    "addr:province": "Huế",
+    "addr:street": "Lê Lợi",
+    "addr:subdistrict": "Phường Thuận Hóa",
+    "amenity": "townhall",
+    "building": "office",
+    "building:levels": "4",
+    "government": "government",
+    "name": "Ủy ban nhân dân thành phố Huế",
+    "name:en": "Hue City People's Commitee",
+    "name:zh": "顺化市人民委员会",
+    "townhall:type": "city",
+    "website": "https://hue.gov.vn/"
+  }
+},
+{
+  "type": "way",
+  "id": 718355095,
+  "center": {
+    "lat": 21.8465880,
+    "lon": 106.7577333
+  },
+  "tags": {
+    "building": "yes",
+    "government": "administrative",
+    "name": "office_danguyUBNDtinhlangson stories 3",
+    "name:en": "People’s Committee of Lang Son Province",
+    "office": "government"
+  }
+},
+{
+  "type": "way",
+  "id": 921166028,
+  "center": {
+    "lat": 21.7229364,
+    "lon": 104.9113553
+  },
+  "tags": {
+    "building": "yes",
+    "name": "UBND Tỉnh Lào Cai",
+    "office": "government"
+  }
+},
+{
+  "type": "way",
+  "id": 973977753,
+  "center": {
+    "lat": 19.8073496,
+    "lon": 105.7752004
+  },
+  "tags": {
+    "addr:housenumber": "35",
+    "addr:street": "Đại lộ Lê Lợi",
+    "amenity": "townhall",
+    "building": "yes",
+    "name": "HĐND - UBND tỉnh Thanh Hóa",
+    "townhall:type": "city"
+  }
+},
+{
+  "type": "way",
+  "id": 974063624,
+  "center": {
+    "lat": 18.6732046,
+    "lon": 105.6923178
+  },
+  "tags": {
+    "addr:city": "Vinh",
+    "addr:housenumber": "3",
+    "addr:province": "Nghệ An",
+    "addr:street": "Trường Thi",
+    "addr:subdistrict": "Trường Thi",
+    "amenity": "townhall",
+    "building": "yes",
+    "name": "HĐND - UBND tỉnh Nghệ An",
+    "townhall:type": "city"
+  }
+},
+{
+  "type": "way",
+  "id": 1018689172,
+  "center": {
+    "lat": 21.3231043,
+    "lon": 105.4017451
+  },
+  "tags": {
+    "building": "yes",
+    "government": "administrative",
+    "name": "Hội đồng nhân dân - Ủy ban nhân dân tỉnh Phú Thọ",
+    "office": "government"
+  }
+},
+{
+  "type": "way",
+  "id": 1028612040,
+  "center": {
+    "lat": 21.3208813,
+    "lon": 103.9114169
+  },
+  "tags": {
+    "amenity": "townhall",
+    "building": "yes",
+    "name": "HĐND - UBND tỉnh Sơn La"
+  }
+},
+{
+  "type": "way",
+  "id": 1039825139,
+  "center": {
+    "lat": 10.9456356,
+    "lon": 106.8177563
+  },
+  "tags": {
+    "amenity": "townhall",
+    "building": "yes",
+    "name": "Ủy ban nhân dân thành phố Đồng Nai",
+    "opening_hours": "Mo-Sa 07:00-16:30",
+    "phone": "+84 251 3822 501",
+    "townhall:type": "city",
+    "website": "https://www.dongnai.gov.vn/"
+  }
+},
+{
+  "type": "way",
+  "id": 1050691180,
+  "center": {
+    "lat": 21.2756681,
+    "lon": 106.2004835
+  },
+  "tags": {
+    "addr:city": "Thành phố Bắc Ninh",
+    "addr:housenumber": "82",
+    "addr:province": "Bac Ninh",
+    "addr:street": "Đường Hùng Vương",
+    "addr:subdistrict": "Phường Bắc Giang",
+    "building": "yes",
+    "government": "administrative",
+    "name": "Ủy ban nhân dân Thành phố Bắc Ninh",
+    "office": "government"
+  }
+},
+{
+  "type": "way",
+  "id": 1058235442,
+  "center": {
+    "lat": 9.1760846,
+    "lon": 105.1521039
+  },
+  "tags": {
+    "addr:housenumber": "2",
+    "addr:street": "Hùng Vương",
+    "building": "yes",
+    "government": "administrative",
+    "name": "Ủy ban nhân dân tỉnh Cà Mau",
+    "office": "government"
+  }
+},
+{
+  "type": "way",
+  "id": 1072923010,
+  "center": {
+    "lat": 20.2581609,
+    "lon": 105.9765957
+  },
+  "tags": {
+    "amenity": "townhall",
+    "landuse": "commercial",
+    "name": "UBND tỉnh Ninh Bình",
+    "townhall:type": "province"
+  }
+},
+{
+  "type": "way",
+  "id": 1084250487,
+  "center": {
+    "lat": 21.5952358,
+    "lon": 105.8404952
+  },
+  "tags": {
+    "addr:housenumber": "28",
+    "addr:street": "Đường Nha Trang",
+    "amenity": "townhall",
+    "landuse": "commercial",
+    "name": "HĐND - UBND tỉnh Thái Nguyên"
+  }
+},
+{
+  "type": "way",
+  "id": 1368088429,
+  "center": {
+    "lat": 22.6766438,
+    "lon": 106.2216499
+  },
+  "tags": {
+    "name": "HĐND - UBND - Đoàn đại biểu Quốc hội tỉnh Cao Bằng",
+    "office": "government"
+  }
+},
+{
+  "type": "way",
+  "id": 1378832883,
+  "center": {
+    "lat": 10.2512457,
+    "lon": 105.9469725
+  },
+  "tags": {
+    "addr:housenumber": "88",
+    "addr:street": "Võ Văn Kiệt",
+    "building": "yes",
+    "government": "administrative",
+    "layer": "1",
+    "name": "Uỷ ban nhân dân tỉnh Vĩnh Long",
+    "office": "government",
+    "website": "https://vinhlong.gov.vn"
+  }
+},
+{
+  "type": "way",
+  "id": 1457481236,
+  "center": {
+    "lat": 21.3853449,
+    "lon": 103.0161183
+  },
+  "tags": {
+    "building": "yes",
+    "name": "office_UBNDtinhdienbien stories 3"
+  }
+},
+{
+  "type": "way",
+  "id": 1588483332,
+  "center": {
+    "lat": 12.2555349,
+    "lon": 109.1961759
+  },
+  "tags": {
+    "addr:country": "VN",
+    "addr:housenumber": "01",
+    "addr:province": "Khánh Hòa",
+    "addr:street": "Trần Phú",
+    "addr:subdistrict": "Nha Trang",
+    "building": "civic",
+    "contact:email": "vp.ubnd@khanhhoa.gov.vn",
+    "contact:phone": "+84 258 3822 661",
+    "description:en": "Executive government authority of Khánh Hòa Province, responsible for coordinating and managing provincial administration.",
+    "description:ru": "Исполнительный орган государственной власти провинции Кханьхоа. Осуществляет руководство и координацию работы провинциальной администрации.",
+    "government": "administrative",
+    "name": "Ủy ban nhân dân tỉnh Khánh Hòa",
+    "name:en": "People's Committee of Khánh Hòa Province",
+    "name:ru": "Народный комитет провинции Кханьхоа",
+    "name:vi": "Ủy ban nhân dân tỉnh Khánh Hòa",
+    "office": "government",
+    "short_name": "UBND tỉnh Khánh Hòa",
+    "website": "https://khanhhoa.gov.vn/"
+  }
+},
+{
+  "type": "way",
+  "id": 1597161018,
+  "center": {
+    "lat": 21.8222126,
+    "lon": 105.2170713
+  },
+  "tags": {
+    "building": "yes",
+    "name": "UBND Tỉnh Tuyên Quang",
+    "name:en": "Tuyên Quang Province People's Committee",
+    "office": "government"
+  }
+},
+{
+  "type": "relation",
+  "id": 13109152,
+  "center": {
+    "lat": 20.6557682,
+    "lon": 106.0546614
+  },
+  "tags": {
+    "addr:housenumber": "10",
+    "addr:street": "Đường Chùa Chuông",
+    "building": "yes",
+    "government": "administrative",
+    "name": "Ủy ban nhân dân tỉnh Hưng Yên",
+    "office": "government",
+    "type": "multipolygon"
+  }
+},
+{
+  "type": "relation",
+  "id": 16523383,
+  "center": {
+    "lat": 21.0283068,
+    "lon": 105.8541925
+  },
+  "tags": {
+    "addr:city": "Hà Nội",
+    "addr:country": "VN",
+    "addr:district": "Hoàn Kiếm",
+    "addr:housenumber": "79",
+    "addr:postcode": "10140",
+    "addr:province": "Hà Nội",
+    "addr:street": "Phố Đinh Tiên Hoàng",
+    "addr:subdistrict": "Lý Thái Tổ",
+    "amenity": "townhall",
+    "building": "government",
+    "name": "Uỷ ban nhân dân thành phố Hà Nội",
+    "name:en": "People's Committee of Hanoi City",
+    "name:id": "Komite Rakyat Kota Ha Noi",
+    "name:zh": "河内市人民委员会",
+    "townhall:type": "city",
+    "type": "multipolygon",
+    "website": "https://hanoi.gov.vn/",
+    "wikidata": "Q10843014",
+    "wikipedia": "vi:Ủy ban nhân dân thành phố Hà Nội"
+  }
+}
+
+  ]
+}

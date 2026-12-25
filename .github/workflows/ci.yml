@@ -70,6 +70,9 @@ jobs:
       # Lean chỉ cảnh báo khi còn sorry; cờ này biến mọi cảnh báo thành lỗi.
       - name: Biên dịch tệp Lean
         run: lean -DwarningAsError=true lean/FibernetMst.lean
+      # Lệnh "print axioms" ở cuối tệp ghi ra nhật ký các tiên đề mà từng định lý dùng.
+      - name: Kiểm chứng minh hợp–tìm và in tiên đề đã dùng
+        run: lean -DwarningAsError=true lean/UnionFind.lean
 
   docker:
     name: Docker

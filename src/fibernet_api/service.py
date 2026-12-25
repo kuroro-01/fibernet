@@ -11,7 +11,7 @@ from fibernet_api import schemas
 from fibernet_api.validation import FailuresRequest, InputErrors, MstRequest
 
 DATA_FILE = Path(__file__).resolve().parents[2] / "data" / "processed" / "provinces_points.json"
-SOURCE = "Free-GIS-Data (Nguyễn Duy Liêm), truy cập 2026-12-19"
+SOURCE = "© những người đóng góp OpenStreetMap (ODbL), truy cập 2026-12-24"
 
 PROVINCES = load_provinces_json(DATA_FILE)
 CENTER = next(i for i, province in enumerate(PROVINCES) if province.name == "Hà Nội")
