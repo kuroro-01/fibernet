@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python ${{ matrix.python }} (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.12", "3.15"]  # bản thấp nhất cho phép và bản nhóm đang dùng
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: "1"  # trước 3.15, Python trên Windows in tiếng Việt ra nhật ký CI thì báo lỗi mã hóa
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Cài từ pyproject.toml
+        run: python -m pip install -e ".[dev]"
+      - name: Kiểm thử và đo độ phủ
+        run: python -m pytest --cov --cov-report=term --cov-report=json
+      # fail_under trong pyproject.toml tính gộp dòng với nhánh; R3 đòi riêng độ phủ nhánh.
+      - name: Độ phủ nhánh của lõi tối thiểu 85%
+        shell: python
+        run: |
+          import json
+
+          with open("coverage.json") as file:
+              totals = json.load(file)["totals"]
+          percent = totals["percent_branches_covered"]
+          print(f"Độ phủ nhánh: {percent:.1f}% ({totals['covered_branches']}/{totals['num_branches']})")
+          if percent < 85:
+              raise SystemExit("Chưa đạt 85%.")
+      - name: Kiểm tra kiểu tĩnh
+        run: python -m mypy
+      # pytest không chạy tệp này; Node có sẵn trên máy của GitHub.
+      - name: Cú pháp phần vẽ bản đồ
+        run: node --check src/fibernet_ui/backdrop.js
+      # Runner tự dọn các tiến trình còn chạy khi xong việc.
+      - name: Mở API và trang bằng một lệnh
+        shell: bash
+        run: |
+          python scripts/run_app.py --no-browser &
+          curl -fsS --retry 90 --retry-delay 1 --retry-connrefused http://127.0.0.1:8501/_stcore/health
+          curl -fsS --retry 10 --retry-delay 1 --retry-connrefused http://127.0.0.1:8000/health
+
+  lean:
+    name: Lean
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Cài Lean 4.37.1
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSLO https://github.com/leanprover/lean4/releases/download/v4.37.1/lean-4.37.1-linux.tar.zst
+          echo "dd354d8f12414de3ca9c53290c70c38f4272bd6d6c9b659da24fd3438873bea1  lean-4.37.1-linux.tar.zst" | sha256sum --check
+          tar --zstd -xf lean-4.37.1-linux.tar.zst
+          echo "$PWD/lean-4.37.1-linux/bin" >> "$GITHUB_PATH"
+      # Lean chỉ cảnh báo khi còn sorry; cờ này biến mọi cảnh báo thành lỗi.
+      - name: Biên dịch tệp Lean
+        run: lean -DwarningAsError=true lean/FibernetMst.lean
+
+  docker:
+    name: Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Dựng ảnh, chạy và chờ cả hai dịch vụ khỏe
+        run: docker compose up --build --wait --wait-timeout 180
+      - name: Gọi thử API và trang
+        run: |
+          curl -fsS http://127.0.0.1:8000/health
+          curl -fsS -o /dev/null http://127.0.0.1:8000/points
+          curl -fsS -o /dev/null http://127.0.0.1:8501/
+      - name: Trang gọi được API qua mạng nội bộ, không chạy bằng root
+        run: |
+          docker compose exec -T ui python -c "from fibernet_ui import api; assert len(api.get_points()['points']) == 34"
+          test "$(docker compose exec -T api id -u)" -gt 0
+          test "$(docker compose exec -T ui id -u)" -gt 0
+      - name: Nhật ký khi có lỗi
+        if: failure()
+        run: docker compose logs
