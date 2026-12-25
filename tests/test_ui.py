@@ -620,12 +620,14 @@ def test_address_of_the_api_comes_from_the_environment() -> None:
 
 def test_proxy_of_the_machine_is_not_used(monkeypatch: pytest.MonkeyPatch) -> None:
     server = HTTPServer(("127.0.0.1", 0), BaseHTTPRequestHandler)
-    threading.Thread(target=server.handle_request, daemon=True).start()
     monkeypatch.setattr(api, "URL", f"http://127.0.0.1:{server.server_port}")
     monkeypatch.setenv("HTTP_PROXY", "http://127.0.0.1:9")  # cổng không ai nghe
     for name in ("NO_PROXY", "no_proxy"):  # có biến này thì httpx vốn đã bỏ qua proxy, bài không thử được gì
         monkeypatch.delenv(name, raising=False)
     with api.open_client() as client, server:
+        # Mở máy khách xong mới chạy luồng máy chủ. Lần mở đầu tiên httpx mới nhập httpcore; nếu luồng máy chủ đã chạy,
+        # coverage có thể dọn sys.modules từ luồng đó đúng lúc này và làm hỏng lệnh nhập (đã gặp trên Windows của CI).
+        threading.Thread(target=server.handle_request, daemon=True).start()
         assert client.get("/").status_code == 501  # máy chủ trống không biết GET, nhưng yêu cầu đã tới nơi
 
 
