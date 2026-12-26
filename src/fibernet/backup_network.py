@@ -2,8 +2,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from .mst import Edge
+
 from .failure_analysis import find_bridges
+from .mst import Edge
 
 
 @dataclass(frozen=True)
@@ -63,6 +64,8 @@ def build_backup_network(
 
     Sau khi hết cầu, thử loại các cạnh nặng trước nếu mạng vẫn 2-liên thông.
     Đây là heuristic đa thức, không cam kết tối ưu toàn cục.
+    Mỗi lượt tìm lại cầu cho từng cạnh ứng viên nên chậm khi mạng lớn: trên máy thử, đồ thị đầy đủ 34 điểm mất khoảng
+    0,15 giây, 100 điểm mất 4 đến 5 giây.
     """
     if num_nodes < 2:
         raise ValueError("Mạng cần ít nhất 2 đỉnh")
@@ -80,7 +83,6 @@ def build_backup_network(
             break
         best: Edge | None = None
         best_score = float("inf")
-        best_gain = 0
         for candidate in candidates:
             trial = current + [candidate]
             remaining = find_bridges(num_nodes, trial, 0)
@@ -93,7 +95,7 @@ def build_backup_network(
                 best.weight_km if best else float("inf"),
                 _key(best) if best else (float("inf"), float("inf")),
             ):
-                best, best_score, best_gain = candidate, score, gain
+                best, best_score = candidate, score
         if best is None:
             break
         current.append(best)
@@ -105,7 +107,7 @@ def build_backup_network(
 
     removed: list[Edge] = []
     # Bỏ cạnh đắt nhất nếu việc bỏ không làm mạng mất tính 2-liên thông.
-    for edge in sorted(list(current), key=lambda e: e.weight_km, reverse=True):
+    for edge in sorted(current, key=lambda e: e.weight_km, reverse=True):
         if edge not in current or len(current) <= num_nodes:
             continue
         trial = [e for e in current if e is not edge]

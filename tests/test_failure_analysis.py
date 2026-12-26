@@ -1,9 +1,13 @@
 import pytest
-from fibernet.mst import Edge
+
 from fibernet.failure_analysis import (
-    bfs_after_failure, disconnected_after_failure, find_bridges,
-    analyze_failure, analyze_all_failures,
+    analyze_all_failures,
+    analyze_failure,
+    bfs_after_failure,
+    disconnected_after_failure,
+    find_bridges,
 )
+from fibernet.mst import Edge
 
 
 def path():
