@@ -52,3 +52,8 @@ def test_negative_weight_and_duplicate_edge():
         find_bridges(2, [Edge(0, 1, -1)], 0)
     with pytest.raises(ValueError, match="trùng lặp"):
         find_bridges(2, [Edge(0, 1, 1), Edge(1, 0, 2)], 0)
+
+
+def test_long_path_does_not_hit_recursion_limit():
+    edges = [Edge(i, i + 1, 1) for i in range(4999)]
+    assert find_bridges(5000, edges, 0)[(0, 1)] == 4999

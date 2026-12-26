@@ -106,23 +106,30 @@ def find_bridges(
     timer = 0
     bridges: dict[tuple[int, int], int] = {}
 
-    def dfs(u: int, parent: int) -> None:
-        nonlocal timer
-        tin[u] = low[u] = timer
-        timer += 1
-        for v, _ in adj[u]:
+    # DFS dùng ngăn xếp riêng để không vượt giới hạn đệ quy của Python.
+    tin[center] = low[center] = timer
+    timer += 1
+    stack = [(center, -1, iter(adj[center]))]
+    while stack:
+        u, parent, neighbours = stack[-1]
+        for v, _ in neighbours:
             if v == parent:
                 continue
             if tin[v] != -1:
                 low[u] = min(low[u], tin[v])
             else:
-                dfs(v, u)
-                subtree[u] += subtree[v]
-                low[u] = min(low[u], low[v])
-                if low[v] > tin[u]:
-                    bridges[(min(u, v), max(u, v))] = subtree[v]
+                tin[v] = low[v] = timer
+                timer += 1
+                stack.append((v, u, iter(adj[v])))
+                break
+        else:  # đã duyệt hết láng giềng của u
+            stack.pop()
+            if stack:
+                subtree[parent] += subtree[u]
+                low[parent] = min(low[parent], low[u])
+                if low[u] > tin[parent]:
+                    bridges[(min(parent, u), max(parent, u))] = subtree[u]
 
-    dfs(center, -1)
     if any(t == -1 for t in tin):
         raise ValueError("Đồ thị phải liên thông để phân tích thiệt hại từ trung tâm")
     return bridges
