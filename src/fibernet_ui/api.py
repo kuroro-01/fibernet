@@ -8,6 +8,7 @@ from typing import Any, TypedDict
 import httpx
 
 URL = os.environ.get("FIBERNET_API_URL", "http://127.0.0.1:8000")
+IN_PROCESS = "inprocess"  # đặt FIBERNET_API_URL bằng chữ này khi không có máy chủ API (bản chạy trong trình duyệt)
 
 
 class Point(TypedDict):
@@ -109,6 +110,10 @@ def open_client() -> httpx.Client:
 
     trust_env=False: API chạy tại chỗ, không được đi vòng qua proxy khai báo trên máy.
     """
+    if URL == IN_PROCESS:
+        from fibernet_api.local import Transport  # nạp ở đây để bản chạy thường không kéo cả API vào trang
+
+        return httpx.Client(base_url="http://fibernet.invalid", transport=Transport())
     return httpx.Client(base_url=URL, timeout=httpx.Timeout(180, connect=5), trust_env=False)
 
 

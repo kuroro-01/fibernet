@@ -106,6 +106,26 @@ def problems(at: AppTest) -> list[tuple[str, str]]:
     return [(re.sub(r"\\(.)", r"\1", place), re.sub(r"\\(.)", r"\1", message)) for place, message in rows]
 
 
+def test_page_without_a_server_shows_the_same(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Bản chạy trong trình duyệt gọi thẳng các hàm của API; mọi mục phải ra đúng chữ, bảng và số tuyến như qua HTTP."""
+
+    def shown() -> list[tuple[str, list[Any], list[int]]]:
+        at = ok(AppTest.from_file(fibernet_ui.app.__file__, default_timeout=60).run())
+        sections = []
+        for name in fibernet_ui.app.SECTIONS:
+            open_section(at, name)
+            tables = [frame.value.to_dict() for frame in at.dataframe]
+            maps_drawn = [json.loads(m.proto.json_args)["feature_group"] for m in at.get("component_instance")]
+            sections.append((text(at), tables, [code.count("L.polyline(") for code in maps_drawn]))
+        return sections
+
+    monkeypatch.setattr(api, "URL", api.IN_PROCESS)
+    alone = shown()
+    assert "33 tuyến cáp, tổng chiều dài 2718,86 km" in alone[0][0] and alone[0][2] == [33]
+    monkeypatch.setattr(api, "open_client", lambda: TestClient(app))
+    assert alone == shown()
+
+
 # --- Mạng rẻ nhất ---
 
 
