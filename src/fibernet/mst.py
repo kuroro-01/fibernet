@@ -61,7 +61,10 @@ def kruskal_mst(
     edges: list[Edge],
     provinces: list[Province] | None = None,
 ) -> MstResult:
-    """Tìm MST bằng Kruskal + DisjointSetUnion, có xuất log từng bước."""
+    """Tìm MST bằng Kruskal + DisjointSetUnion, có xuất log từng bước.
+
+    Đồ thị rời thì trả về rừng khung nhỏ nhất mà không báo lỗi; nơi gọi phải kiểm số cạnh.
+    """
     if num_nodes <= 0:
         raise ValueError("num_nodes phải > 0")
 

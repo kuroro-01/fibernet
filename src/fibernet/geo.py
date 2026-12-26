@@ -14,12 +14,12 @@ class Province:
     name: str
     lat: float      # vĩ độ (độ)
     lon: float      # kinh độ (độ)
-    method: str     # ví dụ: "tâm hình học"
+    method: str     # ví dụ: "trụ sở"
 
 
 def haversine_km(a: Province, b: Province, terrain_factor: float = 1.0) -> float:
     """Tính khoảng cách Haversine (km) nhân hệ số địa hình k >= 1."""
-    if terrain_factor < 1.0:
+    if not terrain_factor >= 1.0:  # viết ngược để nan cũng bị từ chối
         raise ValueError("Hệ số địa hình k phải >= 1.0")
 
     phi1 = math.radians(a.lat)
@@ -31,7 +31,7 @@ def haversine_km(a: Province, b: Province, terrain_factor: float = 1.0) -> float
         math.sin(dphi / 2.0) ** 2
         + math.cos(phi1) * math.cos(phi2) * (math.sin(dlam / 2.0) ** 2)
     )
-    h = min(1.0, max(0.0, h))
+    h = min(max(h, 0.0), 1.0)  # h đứng trước để nan vẫn là nan: max(0.0, nan) cho 0.0, tức khoảng cách 0
     return 2.0 * EARTH_RADIUS_KM * terrain_factor * math.asin(math.sqrt(h))
 
 
