@@ -45,7 +45,7 @@ def degree_limited_kruskal(
         raise ValueError("num_nodes phải > 0")
     if b < 0:
         raise ValueError("b phải >= 0")
-    if num_nodes > 1 and b < 2:
+    if num_nodes > 2 and b < 2:
         raise ValueError("Cây khung với ít nhất 3 đỉnh cần b >= 2")
     if num_nodes == 2 and b < 1:
         raise ValueError("Hai đỉnh cần b >= 1")
