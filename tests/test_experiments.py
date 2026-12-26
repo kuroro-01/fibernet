@@ -247,7 +247,8 @@ def test_charts_report_bad_input_and_unwritable_output(runs: list[dict[str, Any]
     with pytest.raises(SystemExit, match="Không đọc được"):
         module.main([str(source)])
     timing = {name: rows for name, rows in runs[0]["timing"].items() if name != "e7_bridges"}  # thiếu số của hình cuối
-    for damaged in ({"results": {}, "timing": {}}, {**runs[0], "timing": timing}):
+    for damaged in ({"results": {}, "timing": {}}, {**runs[0], "timing": timing},
+                    {**runs[0], "timing": {**timing, "e7_bridges": []}}):
         source.write_text(json.dumps(damaged), encoding="utf-8")
         with pytest.raises(SystemExit, match="thiếu số liệu"):
             module.main([str(source)])

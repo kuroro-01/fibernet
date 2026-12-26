@@ -191,7 +191,9 @@ def main(argv: list[str] | None = None) -> None:
               "f-thoi-gian": draw_timing, "f-low-link": draw_low_link}
     try:  # vẽ đủ bốn hình rồi mới ghi: thiếu số liệu thì hình mới không nằm lẫn với hình cũ
         figures = {name: draw(data) for name, draw in charts.items()}
-    except (KeyError, TypeError) as error:
+        for figure in figures.values():
+            figure.draw_without_rendering()  # bảng rỗng thì tới lúc dựng hình mới lộ lỗi
+    except (KeyError, TypeError, ValueError) as error:
         sys.exit(f"{source} thiếu số liệu để vẽ: {error!r}. Chạy lại python scripts/experiments.py.")
     for name, figure in figures.items():
         save_figure(figure, folder, name)

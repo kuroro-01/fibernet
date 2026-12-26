@@ -19,6 +19,10 @@ def pairs(edges):
 def test_f3_buys_the_cheapest_cover():
     result = build_backup_network(4, PATH, [Edge(0, 3, 2), Edge(0, 2, 3), Edge(1, 3, 4)])
     assert (pairs(result.added_edges), result.total_weight_km) == ([(0, 3)], 5)
+    # Cạnh 0-3 che cả ba cầu nhưng giá 10, mỗi cầu 3,33. Cạnh 0-2 che hai cầu, mỗi cầu 1,5 nên được chọn trước; còn cầu
+    # 2-3 thì 1-3 (4) rẻ hơn 0-3 (10). Sau đó 1-2 thành thừa và bị bỏ: 0-1, 2-3, 0-2, 1-3 dài 1 + 1 + 3 + 4.
+    result = build_backup_network(4, PATH, [Edge(0, 3, 10), Edge(0, 2, 3), Edge(1, 3, 4)])
+    assert (pairs(result.added_edges), result.total_weight_km) == ([(0, 2), (1, 3)], 9)
 
 
 def test_f3_drops_the_link_that_became_spare():
@@ -27,10 +31,10 @@ def test_f3_drops_the_link_that_became_spare():
 
 
 def test_f4_damage_on_a_network_that_has_bridges():
-    network = [*PATH, Edge(0, 2, 5)]  # tam giác 0-1-2 và cầu 2-3
-    assert analyze_all_failures(4, network, 0) == {(0, 1): 0, (1, 2): 0, (2, 3): 1, (0, 2): 0}
-    assert analyze_failure(4, network, 0, (2, 3)).disconnected_nodes == {3}
-    assert disconnected_after_failure(4, network, 0, (2, 3)) == {3}
+    network = [*PATH, Edge(0, 2, 5), Edge(3, 4, 1)]  # tam giác 0-1-2, cầu 2-3 rồi cầu 3-4
+    assert analyze_all_failures(5, network, 0) == {(0, 1): 0, (1, 2): 0, (2, 3): 2, (0, 2): 0, (3, 4): 1}
+    assert analyze_failure(5, network, 0, (2, 3)).disconnected_nodes == {3, 4}
+    assert disconnected_after_failure(5, network, 0, (2, 3)) == {3, 4}
 
 
 def test_f5_takes_the_cheaper_of_two_equal_links():

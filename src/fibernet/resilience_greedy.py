@@ -73,7 +73,7 @@ def improve_network_resilience(
     r: int,
     center: int = 0,
 ) -> ResilienceResult:
-    """Bổ sung tối đa r cạnh; dừng nếu không cạnh nào cải thiện được.
+    """Bổ sung tối đa r cạnh vào một cây khung; dừng nếu không cạnh nào cải thiện được.
 
     Chỉ giữ các cạnh tới lần hạ thiệt hại xấu nhất cuối cùng: cạnh sau đó tốn cáp mà mức xấu nhất vẫn vậy.
     """
@@ -81,12 +81,12 @@ def improve_network_resilience(
         raise ValueError("r phải >= 0")
     if num_nodes <= 0 or not 0 <= center < num_nodes:
         raise ValueError("num_nodes hoặc center không hợp lệ")
+    initial = calculate_worst_damage(num_nodes, tree_edges, center)
     if len(tree_edges) != num_nodes - 1:
         raise ValueError(
             f"tree_edges phải là cây khung có {num_nodes - 1} cạnh, đang nhận {len(tree_edges)} cạnh; "
             "kiểm lại thứ tự: tree_edges trước, candidate_edges sau"
         )
-    initial = calculate_worst_damage(num_nodes, tree_edges, center)
     current = list(tree_edges)
     candidates = list(candidate_edges)
     added: list[Edge] = []
