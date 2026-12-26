@@ -43,3 +43,7 @@ def test_validator_rejects_cycle_and_wrong_edge_count():
         3, [Edge(0, 1, 1), Edge(1, 2, 1), Edge(0, 2, 1)], 2
     )
     assert not validate_degree_limited_tree(3, [Edge(0, 1, 1)], 2)
+
+
+def test_two_nodes_need_only_one_port():
+    assert len(degree_limited_kruskal(2, [Edge(0, 1, 1)], 1).edges) == 1
