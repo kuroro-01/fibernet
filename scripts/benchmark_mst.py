@@ -85,7 +85,7 @@ def main() -> None:
         )
     except OSError as error:
         sys.exit(f"Không ghi được kết quả vào {out_dir}: {error}. Kiểm tra quyền ghi và dung lượng đĩa.")
-    print(f"OK - Đã ghi {csv_path} và trace mẫu cho {len(factors)} mức k.")
+    print(f"OK - Đã ghi {csv_path} cho {len(factors)} mức k, và trace mẫu ở k = 1.")
 
 
 if __name__ == "__main__":

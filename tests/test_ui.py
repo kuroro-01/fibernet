@@ -619,6 +619,13 @@ def test_slow_api_is_not_called_unreachable(page: AppTest, monkeypatch: pytest.M
     assert "vẫn đang chạy" in page.error[0].value and not page.code
 
 
+def test_waiting_time_is_the_one_the_page_and_the_guide_name() -> None:
+    with api.open_client() as client:
+        assert (client.timeout.connect, client.timeout.read) == (5, 180)
+    guide = (ROOT / "docs/HUONG_DAN_SU_DUNG.md").read_text(encoding="utf-8")
+    assert all("quá 3 phút chưa xong" in place for place in (guide, Path(fibernet_ui.app.__file__).read_text(encoding="utf-8")))
+
+
 def test_choices_survive_an_outage(page: AppTest, monkeypatch: pytest.MonkeyPatch) -> None:
     ok(terrain_factor(page).set_value(2.0).run())
     ok(widget(page.multiselect, "Tuyến bị cấm").select("Quảng Ninh – Hải Phòng").run())

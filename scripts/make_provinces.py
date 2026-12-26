@@ -15,8 +15,11 @@ import json
 import sys
 from typing import Any
 
-import shapely
-import shapely.geometry
+try:
+    import shapely
+    import shapely.geometry
+except ImportError as error:
+    sys.exit(f"Không nạp được shapely ({error}). Cài ở một môi trường riêng: python -m pip install shapely==2.2.0")
 
 TOLERANCE = 0.015  # độ, chừng 1,7 km: nhỏ hơn một điểm ảnh khi xem cả nước
 MIN_ISLET = 0.0004  # độ vuông, chừng 5 km2
@@ -75,7 +78,10 @@ if __name__ == "__main__":
     except (OSError, ValueError) as error:
         sys.exit(f"Không đọc được {sys.argv[1]}: {error}")
     # Tính xong hết rồi mới mở tệp đích, để lỗi giữa chừng không xóa trắng bản đang dùng.
-    result = json.dumps(simplify(source), ensure_ascii=False, separators=(",", ":")) + "\n"
+    try:
+        result = json.dumps(simplify(source), ensure_ascii=False, separators=(",", ":")) + "\n"
+    except (KeyError, TypeError, AttributeError) as error:
+        sys.exit(f"{sys.argv[1]} không phải tệp ranh giới tỉnh: {error!r}. Cần Provinces.geojson của Free-GIS-Data.")
     try:
         with open(sys.argv[2], "w", encoding="utf-8") as file:
             file.write(result)
