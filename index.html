@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FiberNet – mạng cáp quang nối 34 tỉnh, thành</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.16.0/build/stlite.css">
+</head>
+<body>
+<noscript>Trang này chạy FiberNet ngay trong trình duyệt nên cần bật JavaScript.</noscript>
+<div id="root"></div>
+<script type="module">
+import { mount } from "https://cdn.jsdelivr.net/npm/@stlite/browser@1.16.0/build/stlite.js";
+const source = "https://cdn.jsdelivr.net/gh/kuroro-01/fibernet@e2d9d1724f6d67bd579ff98d3000c9c5f5de6ae3/";
+const paths = [
+ "src/fibernet/__init__.py",
+ "src/fibernet/backup_network.py",
+ "src/fibernet/degree_limited.py",
+ "src/fibernet/dsu.py",
+ "src/fibernet/failure_analysis.py",
+ "src/fibernet/geo.py",
+ "src/fibernet/mst.py",
+ "src/fibernet/ports.py",
+ "src/fibernet/resilience.py",
+ "src/fibernet/resilience_greedy.py",
+ "src/fibernet_api/__init__.py",
+ "src/fibernet_api/local.py",
+ "src/fibernet_api/main.py",
+ "src/fibernet_api/request_docs.py",
+ "src/fibernet_api/schemas.py",
+ "src/fibernet_api/service.py",
+ "src/fibernet_api/validation.py",
+ "src/fibernet_ui/LICENSE-leaflet.txt",
+ "src/fibernet_ui/__init__.py",
+ "src/fibernet_ui/api.py",
+ "src/fibernet_ui/app.py",
+ "src/fibernet_ui/backdrop.js",
+ "src/fibernet_ui/files.py",
+ "src/fibernet_ui/leaflet.css",
+ "src/fibernet_ui/leaflet.js",
+ "src/fibernet_ui/maps.py",
+ "src/fibernet_ui/provinces.geojson",
+ "src/fibernet_ui/wording.py",
+ "data/processed/provinces_points.json"
+];
+// Ba gói nằm ở gốc như khi đã cài; tệp điểm giữ nguyên đường dẫn mà service.py tìm.
+const files = Object.fromEntries(paths.map((path) => [path.replace(/^src\//, ""), { url: source + path }]));
+files["start.py"] = "import os\nimport runpy\n\nos.environ[\"FIBERNET_API_URL\"] = \"inprocess\"\nrunpy.run_path(\"fibernet_ui/app.py\", run_name=\"__main__\")\n";
+mount(
+  {
+    requirements: ["fastapi==0.168.4", "folium==1.0.0", "streamlit-folium==0.29.0", "httpx==0.29.0", "pandas", "pydantic", "starlette==1.11.2"],
+    entrypoint: "start.py",
+    files,
+    streamlitConfig: {"browser.gatherUsageStats": false, "client.toolbarMode": "minimal", "client.showErrorDetails": "none", "server.maxUploadSize": 2, "theme.base": "light", "theme.primaryColor": "#1c6dd0"},
+  },
+  document.getElementById("root"),
+);
+</script>
+</body>
+</html>
