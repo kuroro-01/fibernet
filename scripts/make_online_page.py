@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 STLITE = "https://cdn.jsdelivr.net/npm/@stlite/browser@1.16.0/build"  # bản này kèm sẵn streamlit 1.69.0
-SOURCE = "https://cdn.jsdelivr.net/gh/kuroro-01/fibernet@{commit}/{path}"
+SOURCE = "https://cdn.jsdelivr.net/gh/kuroro-01/fibernet@{commit}/"
 PACKAGES = ("fibernet", "fibernet_api", "fibernet_ui")
 POINTS = "data/processed/provinces_points.json"
 NOT_INSTALLED = {"uvicorn", "streamlit"}  # không có máy chủ; streamlit đã nằm trong stlite
@@ -39,7 +39,20 @@ PAGE = """<!doctype html>
 <div id="root"></div>
 <script type="module">
 import {{ mount }} from "{stlite}/stlite.js";
-mount({options}, document.getElementById("root"));
+const source = "{source}";
+const paths = {paths};
+// Ba gói nằm ở gốc như khi đã cài; tệp điểm giữ nguyên đường dẫn mà service.py tìm.
+const files = Object.fromEntries(paths.map((path) => [path.replace(/^src\\//, ""), {{ url: source + path }}]));
+files["start.py"] = {start};
+mount(
+  {{
+    requirements: {requirements},
+    entrypoint: "start.py",
+    files,
+    streamlitConfig: {config},
+  }},
+  document.getElementById("root"),
+);
 </script>
 </body>
 </html>"""
@@ -51,17 +64,13 @@ def requirements() -> list[str]:
     return [name if name in FROM_PYODIDE else line for line, name in names.items() if name not in NOT_INSTALLED]
 
 
-def files(commit: str) -> dict[str, dict[str, str]]:
-    """Mọi tệp của ba gói, đặt ở gốc như khi đã cài; tệp điểm giữ nguyên đường dẫn mà service.py tìm."""
+def paths() -> list[str]:
+    """Mọi tệp của ba gói và tệp điểm, tính từ gốc kho."""
     sources = sorted(
         path for package in PACKAGES for path in (ROOT / "src" / package).iterdir()
         if path.is_file() and not path.name.startswith(".")
     )
-    mounted = {path.relative_to(ROOT / "src").as_posix(): path for path in sources} | {POINTS: ROOT / POINTS}
-    return {
-        name: {"url": SOURCE.format(commit=commit, path=path.relative_to(ROOT).as_posix())}
-        for name, path in mounted.items()
-    }
+    return [path.relative_to(ROOT).as_posix() for path in sources] + [POINTS]
 
 
 def streamlit_config() -> dict[str, object]:
@@ -72,13 +81,14 @@ def streamlit_config() -> dict[str, object]:
 
 
 def page(commit: str) -> str:
-    options = {
-        "requirements": requirements(),
-        "entrypoint": "start.py",
-        "files": files(commit) | {"start.py": START},
-        "streamlitConfig": streamlit_config(),
-    }
-    return PAGE.format(stlite=STLITE, options=json.dumps(options, ensure_ascii=False, indent=1))
+    return PAGE.format(
+        stlite=STLITE,
+        source=SOURCE.format(commit=commit),
+        paths=json.dumps(paths(), indent=1),
+        start=json.dumps(START),
+        requirements=json.dumps(requirements()),
+        config=json.dumps(streamlit_config()),
+    )
 
 
 def main() -> int:

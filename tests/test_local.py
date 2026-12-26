@@ -96,34 +96,34 @@ def online_page(*arguments: str) -> subprocess.CompletedProcess[str]:
     )
 
 
-def options() -> dict[str, Any]:
-    """Phần cấu hình mà trang đưa cho stlite."""
+def online_values() -> tuple[str, list[str], list[str]]:
+    """Địa chỉ gốc, danh sách tệp và danh sách thư viện mà trang đưa cho stlite."""
     page = online_page(COMMIT)
     assert page.returncode == 0, page.stderr
-    (found,) = re.findall(r"^mount\((\{.*\}), document", page.stdout, re.DOTALL | re.MULTILINE)
-    loaded: dict[str, Any] = json.loads(found)
-    return loaded
+    (source,) = re.findall(r'^const source = "(.*)";$', page.stdout, re.MULTILINE)
+    (paths,) = re.findall(r"^const paths = (\[.*?\]);$", page.stdout, re.MULTILINE | re.DOTALL)
+    (requirements,) = re.findall(r"^ *requirements: (\[.*\]),$", page.stdout, re.MULTILINE)
+    assert 'path.replace(/^src\\//, "")' in page.stdout  # ba gói phải nằm ở gốc thì `import fibernet_ui` mới chạy
+    return source, json.loads(paths), json.loads(requirements)
 
 
 def test_online_page_lists_every_file_of_the_app() -> None:
-    mounted = {name: file["url"] for name, file in options()["files"].items() if "url" in file}
-    source = {
-        path.relative_to(ROOT / "src").as_posix()
+    source, paths, _ = online_values()
+    assert source == f"https://cdn.jsdelivr.net/gh/kuroro-01/fibernet@{COMMIT}/"
+    in_packages = {
+        path.relative_to(ROOT).as_posix()
         for package in ("fibernet", "fibernet_api", "fibernet_ui")
         for path in (ROOT / "src" / package).iterdir()
         if path.is_file() and not path.name.startswith(".")
     }
-    assert set(mounted) == source | {"data/processed/provinces_points.json"}
-    base = f"https://cdn.jsdelivr.net/gh/kuroro-01/fibernet@{COMMIT}/"
-    assert mounted["fibernet_ui/app.py"] == base + "src/fibernet_ui/app.py"
-    assert mounted["data/processed/provinces_points.json"] == base + "data/processed/provinces_points.json"
-    assert all((ROOT / url.removeprefix(base)).is_file() for url in mounted.values())
+    assert sorted(paths) == sorted(in_packages | {"data/processed/provinces_points.json"})
+    assert "src/fibernet_ui/app.py" in paths and "src/fibernet_api/local.py" in paths
 
 
 def test_online_page_installs_what_pyproject_pins() -> None:
     """Trang cài đúng các bản ghim trong pyproject.toml; riêng thư viện có phần biên dịch thì lấy bản của Pyodide."""
     wanted = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["dependencies"]
-    installed = options()["requirements"]
+    _, _, installed = online_values()
     assert {"pydantic", "pandas"} <= set(installed)
     pinned = [line for line in installed if "==" in line]
     assert pinned and set(pinned) <= set(wanted)
