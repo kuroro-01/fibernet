@@ -45,23 +45,24 @@ def select_best_backup_edge(
     candidates: list[Edge],
     center: int,
 ) -> Edge | None:
-    """Chọn cạnh làm giảm thiệt hại xấu nhất nhiều nhất; hòa thì chọn cạnh rẻ hơn."""
-    current_worst = calculate_worst_damage(num_nodes, edges, center)
+    """Chọn cạnh cải thiện nhất theo (thiệt hại lớn nhất, tổng thiệt hại, chi phí).
+
+    Tổng thiệt hại giúp vẫn tiến được khi nhiều nhánh cùng đạt giá trị lớn nhất:
+    một cạnh chưa hạ được giá trị đó nhưng cạnh tiếp theo thì có thể.
+    """
+    def score(links: list[Edge]) -> tuple[int, int]:
+        values = calculate_edge_damage(num_nodes, links, center).values()
+        return max(values, default=0), sum(values)
+
+    current = score(edges)
     existing = {_key(e) for e in edges}
-    best: Edge | None = None
-    best_worst = current_worst
-    for candidate in candidates:
-        if _key(candidate) in existing:
-            continue
-        trial_worst = calculate_worst_damage(num_nodes, edges + [candidate], center)
-        if trial_worst < best_worst or (
-            trial_worst == best_worst
-            and trial_worst < current_worst
-            and best is not None
-            and candidate.weight_km < best.weight_km
-        ):
-            best, best_worst = candidate, trial_worst
-    return best
+    improving = [
+        (trial, candidate.weight_km, _key(candidate), candidate)
+        for candidate in candidates
+        if _key(candidate) not in existing
+        and (trial := score(edges + [candidate])) < current
+    ]
+    return min(improving, key=lambda item: item[:3])[3] if improving else None
 
 
 def improve_network_resilience(
@@ -71,7 +72,7 @@ def improve_network_resilience(
     r: int,
     center: int = 0,
 ) -> ResilienceResult:
-    """Bổ sung tối đa r cạnh; dừng nếu không còn cạnh giúp giảm thiệt hại xấu nhất."""
+    """Bổ sung tối đa r cạnh; dừng nếu không cạnh nào cải thiện được."""
     if r < 0:
         raise ValueError("r phải >= 0")
     if num_nodes <= 0 or not 0 <= center < num_nodes:
