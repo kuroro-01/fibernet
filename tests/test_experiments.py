@@ -30,6 +30,7 @@ def runs(tmp_path_factory: pytest.TempPathFactory) -> list[dict[str, Any]]:
     documents = []
     for name in ("a", "b"):
         out = tmp_path_factory.mktemp(name)
+        (out / "e8_mutation.csv").write_text("lần chạy trước", encoding="utf-8")  # --quick bỏ E8: bảng cũ phải mất
         module.main(["--quick", "--out", str(out)])
         assert (out / "e2_plans.csv").is_file()
         assert {path.suffix for path in out.iterdir()} == {".csv", ".json"}  # tệp ghi thử không được sót lại

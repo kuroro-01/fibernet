@@ -1277,7 +1277,12 @@ def main(argv: list[str] | None = None) -> None:
     for name, rows in tables.items():
         if isinstance(rows, list) and rows:
             write_csv(options.out / f"{name}.csv", rows)
-    document = {"meta": meta, "results": results, "timing": timing}
+        elif isinstance(rows, list):  # bảng bị bỏ lần này: không để bản của lần chạy trước nằm cạnh ket-qua.json mới
+            try:
+                (options.out / f"{name}.csv").unlink(missing_ok=True)
+            except OSError as error:  # ví dụ tệp đang mở trên Windows: báo rồi chạy tiếp, để ket-qua.json vẫn được ghi
+                note(f"Không xóa được bảng cũ {name}.csv: {error}")
+    document ={"meta": meta, "results": results, "timing": timing}
     write_text(options.out / "ket-qua.json", json.dumps(document, ensure_ascii=False, indent=1) + "\n")
     print(f"Xong sau {meta['total_seconds']} s. Kết quả: {options.out / 'ket-qua.json'}")
     for item in skipped:
