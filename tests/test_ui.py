@@ -114,7 +114,7 @@ def test_page_without_a_server_shows_the_same(monkeypatch: pytest.MonkeyPatch) -
         sections = []
         for name in fibernet_ui.app.SECTIONS:
             open_section(at, name)
-            tables = [frame.value.to_dict() for frame in at.dataframe]
+            tables = [frame.value.to_dict() for frame in (*at.dataframe, *at.table)]
             maps_drawn = [json.loads(m.proto.json_args)["feature_group"] for m in at.get("component_instance")]
             sections.append((text(at), tables, [code.count("L.polyline(") for code in maps_drawn]))
         return sections

@@ -17,7 +17,9 @@ from fastapi.testclient import TestClient
 from fibernet_api import service
 from fibernet_api.local import Transport
 from fibernet_api.main import app
+from fibernet_ui import api
 from test_api import BAD_BODIES, FAILURES_RULES, JSON_HEADERS, MST_RULES, NETWORK, A, B, C
+from test_experiments import load_script
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "make_online_page.py"
@@ -80,11 +82,20 @@ def test_other_addresses_are_refused_the_same(method: str, path: str, status: in
     assert same(method, path, b"{}" if method == "POST" else None).status_code == status
 
 
-def test_a_bug_is_raised_not_hidden(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Không có log máy chủ để xem lại, nên lỗi lập trình phải hiện ra chứ không thành một câu trả lời 500."""
-    monkeypatch.setattr(service, "solve_mst", lambda request: 1 / 0)
-    with pytest.raises(ZeroDivisionError):
+@pytest.mark.parametrize("bug", [ZeroDivisionError, ValueError])
+def test_a_bug_is_raised_not_hidden(monkeypatch: pytest.MonkeyPatch, bug: type[Exception]) -> None:
+    """Không có log máy chủ để xem lại, nên lỗi lập trình phải hiện ra: không thành câu trả lời 500,
+    và trang cũng không được báo nhầm là mất kết nối (ValueError là lớp lỗi mà lõi hay ném nhất)."""
+
+    def broken(request: Any) -> Any:
+        raise bug("lỗi cố ý")
+
+    monkeypatch.setattr(service, "solve_mst", broken)
+    with pytest.raises(bug):
         local.post("/mst", json={})
+    monkeypatch.setattr(api, "URL", api.IN_PROCESS)
+    with pytest.raises(bug):
+        api.find_mst({})
 
 
 # --- Trang tĩnh của bản online ---
@@ -96,45 +107,77 @@ def online_page(*arguments: str) -> subprocess.CompletedProcess[str]:
     )
 
 
-def online_values() -> tuple[str, list[str], list[str]]:
+def online_values(folder: Path) -> tuple[str, list[str], list[str]]:
     """Địa chỉ gốc, danh sách tệp và danh sách thư viện mà trang đưa cho stlite."""
-    page = online_page(COMMIT)
-    assert page.returncode == 0, page.stderr
-    (source,) = re.findall(r'^const source = "(.*)";$', page.stdout, re.MULTILINE)
-    (paths,) = re.findall(r"^const paths = (\[.*?\]);$", page.stdout, re.MULTILINE | re.DOTALL)
-    (requirements,) = re.findall(r"^ *requirements: (\[.*\]),$", page.stdout, re.MULTILINE)
-    assert 'path.replace(/^src\\//, "")' in page.stdout  # ba gói phải nằm ở gốc thì `import fibernet_ui` mới chạy
+    target = folder / "index.html"
+    made = online_page(COMMIT, str(target))
+    assert made.returncode == 0 and COMMIT[:7] in made.stdout, made.stderr
+    page = target.read_bytes().decode("utf-8")
+    assert "\r" not in page and "FiberNet – mạng cáp quang nối 34 tỉnh, thành" in page
+    (source,) = re.findall(r'^const source = "(.*)";$', page, re.MULTILINE)
+    (paths,) = re.findall(r"^const paths = (\[.*?\]);$", page, re.MULTILINE | re.DOTALL)
+    (requirements,) = re.findall(r"^ *requirements: (\[.*\]),$", page, re.MULTILINE)
+    assert 'path.replace(/^src\\//, "")' in page  # ba gói phải nằm ở gốc thì `import fibernet_ui` mới chạy
+    # Trang bật chế độ gọi tại chỗ bằng đúng chữ mà giao diện chờ.
+    assert json.dumps(f'os.environ["FIBERNET_API_URL"] = "{api.IN_PROCESS}"')[1:-1] in page
     return source, json.loads(paths), json.loads(requirements)
 
 
-def test_online_page_lists_every_file_of_the_app() -> None:
-    source, paths, _ = online_values()
+def test_online_page_lists_the_files_of_the_app_and_nothing_else(tmp_path: Path) -> None:
+    stray = [ROOT / "src/fibernet_ui/app.py.orig", ROOT / "src/fibernet_ui/Thumbs.db"]
+    try:
+        for path in stray:  # tệp rác của trình soạn thảo không có trên GitHub, kê vào thì trang hỏng
+            path.touch()
+        source, paths, _ = online_values(tmp_path)
+    finally:
+        for path in stray:
+            path.unlink(missing_ok=True)
     assert source == f"https://cdn.jsdelivr.net/gh/kuroro-01/fibernet@{COMMIT}/"
     in_packages = {
         path.relative_to(ROOT).as_posix()
         for package in ("fibernet", "fibernet_api", "fibernet_ui")
-        for path in (ROOT / "src" / package).iterdir()
-        if path.is_file() and not path.name.startswith(".")
+        for path in (ROOT / "src" / package).rglob("*")
+        if path.is_file() and "__pycache__" not in path.parts and not path.name.startswith(".")
     }
     assert sorted(paths) == sorted(in_packages | {"data/processed/provinces_points.json"})
-    assert "src/fibernet_ui/app.py" in paths and "src/fibernet_api/local.py" in paths
+    assert "src/fibernet_ui/app.py" in paths and "src/fibernet_ui/provinces.geojson" in paths
 
 
-def test_online_page_installs_what_pyproject_pins() -> None:
+def test_online_page_installs_what_pyproject_pins(tmp_path: Path) -> None:
     """Trang cài đúng các bản ghim trong pyproject.toml; riêng thư viện có phần biên dịch thì lấy bản của Pyodide."""
     wanted = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["dependencies"]
-    _, _, installed = online_values()
+    _, _, installed = online_values(tmp_path)
     assert {"pydantic", "pandas"} <= set(installed)
     pinned = [line for line in installed if "==" in line]
     assert pinned and set(pinned) <= set(wanted)
-    by_name = {re.split(r"[=<>]", line)[0] for line in wanted}
-    assert {re.split(r"[=<>]", line)[0] for line in installed} == by_name - {"uvicorn", "streamlit"}
-    streamlit = next(line for line in wanted if line.startswith("streamlit=="))
-    assert f"streamlit {streamlit.split('==')[1]}" in SCRIPT.read_text(encoding="utf-8")  # bản mà stlite kèm theo
+    assert not [line for line in installed if line.startswith(("uvicorn", "streamlit=="))]
+    assert len(installed) == len(wanted) - 2  # mọi thư viện còn lại đều có mặt
 
 
-@pytest.mark.parametrize("arguments", [(), ("main",), ("v1.0",), (COMMIT[:7],), (COMMIT, COMMIT)])
-def test_online_page_needs_one_full_commit(arguments: tuple[str, ...]) -> None:
+def test_requirement_names_ignore_extras_versions_and_markers() -> None:
+    script = load_script("make_online_page")
+    lines = ["uvicorn[standard]==0.58.0", "Streamlit ~= 1.69", "pandas>=3; python_version > '3.12'", "httpx @ https://x/y.whl"]
+    assert [script.name_of(line) for line in lines] == ["uvicorn", "streamlit", "pandas", "httpx"]
+
+
+def test_online_page_refuses_a_streamlit_that_stlite_does_not_carry(monkeypatch: pytest.MonkeyPatch) -> None:
+    script = load_script("make_online_page")
+    assert script.requirements()  # bản ghim hiện tại khớp với stlite
+    monkeypatch.setattr(script, "STREAMLIT_IN_STLITE", "0.0.1")
+    with pytest.raises(SystemExit, match="stlite"):
+        script.requirements()
+
+
+@pytest.mark.parametrize(
+    "arguments", [(), (COMMIT,), ("main", "index.html"), ("v1.0", "index.html"), (COMMIT[:7], "index.html")]
+)
+def test_online_page_needs_a_full_commit_and_a_target(arguments: tuple[str, ...], tmp_path: Path) -> None:
     """Tên nhánh hay thẻ thì jsDelivr giữ bản cũ trong bộ đệm; chỉ mã commit đủ 40 ký tự mới cố định."""
-    page = online_page(*arguments)
+    page = online_page(*arguments[:1], *(str(tmp_path / name) for name in arguments[1:]))
     assert page.returncode == 2 and not page.stdout and "40 ký tự" in page.stderr
+    assert not list(tmp_path.iterdir())
+
+
+def test_online_page_says_when_it_cannot_write(tmp_path: Path) -> None:
+    page = online_page(COMMIT, str(tmp_path / "khong-co" / "index.html"))
+    assert page.returncode == 1 and "Không ghi được" in page.stderr and "Traceback" not in page.stderr

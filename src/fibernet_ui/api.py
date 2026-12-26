@@ -126,6 +126,8 @@ def _call(method: str, path: str, fields: frozenset[str], body: dict[str, Any] |
     except httpx.ReadTimeout as error:
         raise TooSlow from error
     except (httpx.HTTPError, httpx.InvalidURL, ValueError) as error:
+        if URL == IN_PROCESS:  # không có mạng nào để hỏng: đây là lỗi lập trình, phải hiện ra chứ không báo mất kết nối
+            raise
         raise Unavailable from error
     rejected = response.status_code == 422
     wanted = frozenset({"errors"}) if rejected else fields

@@ -1,8 +1,10 @@
-"""Tạo trang tĩnh của bản online: python scripts/make_online_page.py <mã commit đủ 40 ký tự> > index.html
+"""Tạo trang tĩnh của bản online: python scripts/make_online_page.py <mã commit đủ 40 ký tự> index.html
 
 Trang chạy cả giao diện lẫn phần tính ngay trong trình duyệt bằng stlite (Streamlit trên Pyodide), không có máy chủ:
 nó tải mã của đúng commit đó từ jsDelivr, và giao diện gọi các hàm của API qua fibernet_api.local.
 Đặt index.html lên bất kỳ nơi nào phát được tệp tĩnh là có địa chỉ công khai.
+
+Danh sách tệp, thư viện và cấu hình lấy từ thư mục đang đứng, nên hãy chạy ở đúng commit đó, đã đẩy lên GitHub.
 """
 from __future__ import annotations
 
@@ -13,7 +15,8 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-STLITE = "https://cdn.jsdelivr.net/npm/@stlite/browser@1.16.0/build"  # bản này kèm sẵn streamlit 1.69.0
+STLITE = "https://cdn.jsdelivr.net/npm/@stlite/browser@1.16.0/build"
+STREAMLIT_IN_STLITE = "1.69.0"  # bản streamlit mà stlite 1.16.0 kèm sẵn; đổi STLITE thì đổi cả số này
 SOURCE = "https://cdn.jsdelivr.net/gh/kuroro-01/fibernet@{commit}/"
 PACKAGES = ("fibernet", "fibernet_api", "fibernet_ui")
 POINTS = "data/processed/provinces_points.json"
@@ -58,19 +61,34 @@ mount(
 </html>"""
 
 
+def name_of(requirement: str) -> str:
+    """Tên gói của một dòng phụ thuộc, bỏ phần chọn thêm, phiên bản và điều kiện."""
+    return re.split(r"[\[(<=>!~;@\s]", requirement.strip(), maxsplit=1)[0].lower()
+
+
 def requirements() -> list[str]:
-    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-    names = {line: re.split(r"[=<>]", line)[0] for line in project["dependencies"]}
-    return [name if name in FROM_PYODIDE else line for line, name in names.items() if name not in NOT_INSTALLED]
+    wanted: list[str] = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["dependencies"]
+    if f"streamlit=={STREAMLIT_IN_STLITE}" not in wanted:
+        sys.exit(
+            f"pyproject.toml không ghim streamlit=={STREAMLIT_IN_STLITE}, là bản mà stlite trong trang kèm sẵn. "
+            "Đổi STLITE và STREAMLIT_IN_STLITE ở đầu tệp này sang bản stlite kèm đúng bản streamlit đang ghim."
+        )
+    return [
+        name_of(line) if name_of(line) in FROM_PYODIDE else line for line in wanted if name_of(line) not in NOT_INSTALLED
+    ]
 
 
 def paths() -> list[str]:
-    """Mọi tệp của ba gói và tệp điểm, tính từ gốc kho."""
-    sources = sorted(
-        path for package in PACKAGES for path in (ROOT / "src" / package).iterdir()
-        if path.is_file() and not path.name.startswith(".")
-    )
-    return [path.relative_to(ROOT).as_posix() for path in sources] + [POINTS]
+    """Tệp .py của ba gói, các tệp kèm theo kê trong pyproject.toml, và tệp điểm; tính từ gốc kho."""
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    extras: dict[str, list[str]] = project["tool"]["setuptools"]["package-data"]
+    sources = {
+        path
+        for package in PACKAGES
+        for pattern in ["**/*.py", *extras.get(package, [])]
+        for path in (ROOT / "src" / package).glob(pattern)
+    }
+    return [path.relative_to(ROOT).as_posix() for path in sorted(sources)] + [POINTS]
 
 
 def streamlit_config() -> dict[str, object]:
@@ -92,17 +110,27 @@ def page(commit: str) -> str:
 
 
 def main() -> int:
-    # Trước Python 3.15, Windows dùng bảng mã cũ khi đầu ra được ghi ra tệp: in dấu là sập (như run_app.py).
+    # Trước Python 3.15, Windows dùng bảng mã cũ khi đầu ra không phải cửa sổ lệnh: in dấu là sập (như run_app.py).
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")
-    if len(sys.argv) != 2 or not re.fullmatch(r"[0-9a-f]{40}", sys.argv[1]):
+    if len(sys.argv) != 3 or not re.fullmatch(r"[0-9a-f]{40}", sys.argv[1]):
         print(
-            "Cần đúng một tham số là mã commit đủ 40 ký tự (git rev-parse HEAD), không nhận tên nhánh hay thẻ: "
+            "Cách dùng: python scripts/make_online_page.py <mã commit> <tệp đích>, ví dụ tệp đích là index.html. "
+            "Mã commit phải đủ 40 ký tự (git rev-parse HEAD), không nhận tên nhánh hay thẻ: "
             "jsDelivr giữ bản cũ của chúng trong bộ đệm.",
             file=sys.stderr,
         )
         return 2
-    print(page(sys.argv[1]))
+    try:
+        content = page(sys.argv[1])
+    except (OSError, ValueError, KeyError) as error:  # thiếu tệp, TOML hỏng, hoặc thiếu mục cần đọc
+        sys.exit(f"Không đọc được pyproject.toml hoặc .streamlit/config.toml của kho: {error!r}. Chạy `git status` xem tệp nào bị sửa.")
+    target = Path(sys.argv[2])
+    try:  # tự ghi tệp: dấu `>` của PowerShell đổi bảng mã của trang
+        target.write_text(content + "\n", encoding="utf-8", newline="\n")
+    except OSError as error:
+        sys.exit(f"Không ghi được {target}: {error}. Kiểm tra đường dẫn và quyền ghi.")
+    print(f"Đã ghi {target}. Trang sẽ tải mã của commit {sys.argv[1][:7]} từ jsDelivr.")
     return 0
 
 

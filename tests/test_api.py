@@ -585,7 +585,10 @@ def mst_requests(draw: st.DrawFn) -> dict[str, Any]:
     """Yêu cầu /mst hợp lệ, có khi cấm đủ tuyến để tách rời mạng."""
     coords = draw(st.lists(
         st.tuples(st.floats(-90, 90), st.floats(-180, 180)), min_size=2, max_size=8,
-        unique_by=lambda point: (round(point[0], 5), round(point[1], 5)),
+        # Cùng luật trùng tọa độ với API: kinh độ 180 và -180 là một, ở hai cực thì mọi kinh độ là một.
+        unique_by=lambda point: (
+            round(point[0], 5), 0.0 if abs(round(point[0], 5)) == 90 else round(point[1], 5) % 360
+        ),
     ))
     n = len(coords)
     pairs = [list(pair) for pair in itertools.combinations(range(n), 2)]

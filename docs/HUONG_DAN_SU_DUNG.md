@@ -12,7 +12,7 @@ Trang báo lỗi thì xem [Lỗi thường gặp và cách sửa](#lỗi-thườ
 
 ## Mở FiberNet
 
-Cách nhanh nhất: mở https://justsomenewbie-fibernet.static.hf.space bằng trình duyệt, không cần cài gì. Lần đầu trang tải khoảng 34 MB nên phải chờ một lúc (khoảng 10 giây với mạng nhanh); cần có Internet. Trang đó chạy cùng mã với bản cài trên máy nên các bước từ mục 1 đến mục 5 làm y như nhau, và tệp bạn tải lên không rời khỏi máy bạn.
+Cách nhanh nhất: mở https://justsomenewbie-fibernet.static.hf.space bằng trình duyệt, không cần cài gì. Lần đầu trang tải khoảng 34 MB nên phải chờ một lúc (khoảng 10 giây trên máy thử, mạng chậm thì lâu hơn); cần có Internet. Trang đã được thử bằng Chromium (nhân của Chrome và Edge) trên máy tính; Firefox, Safari và điện thoại thì chưa thử. Trang đó chạy cùng mã với bản cài trên máy nên các bước từ mục 1 đến mục 5 làm y như nhau, và tệp bạn tải lên không rời khỏi máy bạn.
 
 Muốn chạy trên máy mình, kể cả khi không có Internet, thì làm như sau. Máy phải được cài một lần trước, theo mục [Cài đặt](../README.md#cài-đặt-làm-một-lần) trong README. Nếu chưa quen dùng dòng lệnh, hãy nhờ một bạn trong nhóm làm giúp phần đó.
 
@@ -281,7 +281,7 @@ HN,Đà Nẵng,16.05,
 | Cửa sổ lệnh báo "command not found: python" hoặc "No module named uvicorn" | Chưa bật môi trường ảo, hoặc chưa cài FiberNet | Làm lại bước 2 ở mục [Mở FiberNet](#mở-fibernet). Vẫn báo thì cài lại theo README |
 | Trang báo "Connection error" | Cửa sổ lệnh đã đóng hoặc FiberNet đã tắt | Chạy lại `python scripts/run_app.py` rồi tải lại trang |
 | Trang báo "Không kết nối được với phần tính toán" | Trang đang chạy nhưng phần tính toán thì không | Nhấn Ctrl+C trong cửa sổ lệnh, chạy lại `python scripts/run_app.py` rồi tải lại trang |
-| Trang online tải mãi không hiện gì | Mạng chậm hoặc mất mạng giữa chừng: lần đầu phải tải khoảng 34 MB | Chờ thêm, rồi tải lại trang. Vẫn không được thì dùng bản cài trên máy |
+| Trang online tải mãi không hiện gì | Mạng chậm hoặc mất mạng giữa chừng (lần đầu phải tải khoảng 34 MB), hoặc trình duyệt chưa được thử | Chờ thêm, rồi tải lại trang. Vẫn không được thì mở bằng Chrome hoặc Edge trên máy tính, hoặc dùng bản cài trên máy |
 | Trang online cứ quay mãi sau khi tải một tệp rất lớn | Bản online tính ngay trong trình duyệt và không có giới hạn 3 phút | Chờ, hoặc tải lại trang rồi thử với ít điểm hơn |
 | Trang báo "Phần tính toán vẫn đang chạy nhưng quá 3 phút chưa xong" | Tệp rất lớn kèm ma trận chi phí chỉ có vài mức giá: tìm mạng dự phòng mất nhiều thời gian | Thử lại với ít điểm hơn. Bộ 34 tỉnh, thành tính xong trong chưa tới một giây |
 | Vừa đổi cỡ cửa sổ, vài điểm nằm ngoài khung bản đồ | Bản đồ chỉ tự canh lúc mới mở | Bấm **−** để thu nhỏ bản đồ. Tải lại trang cũng được, nhưng phải chọn lại các ô và tải lại tệp |

@@ -36,6 +36,8 @@ def simplify(source: dict[str, Any]) -> dict[str, Any]:
     provinces = [
         polygons(shapely.make_valid(shapely.geometry.shape(feature["geometry"]))) for feature in source["features"]
     ]
+    if not provinces or not all(provinces):  # tệp điểm hay tệp rỗng: không được ghi đè nền bản đồ bằng hình rỗng
+        raise TypeError("có đối tượng không phải vùng")
     mainland = shapely.union_all([part for parts in provinces for part in parts if part.area >= 0.05])
     large = [
         shapely.MultiPolygon([p for p in parts if p.area >= MIN_ISLET and p.centroid.x <= ARCHIPELAGO_LON])
