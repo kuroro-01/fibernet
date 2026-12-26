@@ -87,7 +87,8 @@ def main(arguments: list[str]) -> int:
     try:
         source = SOURCE.read_text(encoding="utf-8")
     except (OSError, ValueError) as error:
-        sys.exit(f"Không đọc được {SOURCE}: {error}. Lấy lại tệp bằng git restore.")
+        sys.exit(f"Không đọc được {SOURCE}: {error}. Lấy lại tệp này từ fibernet.zip, hoặc chạy "
+                 f"`git restore lean/{SOURCE.name}` nếu tải bằng Git.")
     changed = [change_source(source, variant) for variant in VARIANTS]  # soát đủ các bản rồi mới biên dịch
 
     if lines := error_lines(lean, SOURCE):

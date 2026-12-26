@@ -34,18 +34,19 @@ class CapitalsError(Exception):
 
 
 def read_centre_table(path: Path) -> list[dict[str, str]]:
+    advice = f"Lấy lại tệp này từ fibernet.zip, hoặc chạy `git restore data/raw/{path.name}` nếu tải bằng Git."
     try:
         with open(path, encoding="utf-8", newline="") as file:
             reader = csv.DictReader(file)
             rows, columns = list(reader), reader.fieldnames
     except (OSError, ValueError, csv.Error) as error:
-        raise CapitalsError(f"Không đọc được {path}: {error}. Lấy lại tệp bằng git restore.") from error
+        raise CapitalsError(f"Không đọc được {path}: {error}. {advice}") from error
     if (
         columns != COLUMNS
         or not rows
         or not all(None not in row and all(row.values()) and row["OSM"].count("/") == 1 for row in rows)
     ):
-        raise CapitalsError(f"{path} rỗng hoặc sai cột (cần {', '.join(COLUMNS)}). Lấy lại tệp bằng git restore.")
+        raise CapitalsError(f"{path} rỗng hoặc sai cột (cần {', '.join(COLUMNS)}). {advice}")
     return rows
 
 

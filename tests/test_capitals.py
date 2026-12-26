@@ -131,7 +131,7 @@ def test_missing_or_empty_element_names_the_province(elements: list[dict[str, An
 def test_bad_centre_table_is_reported(tmp_path: Path, table: str | None) -> None:
     if table is not None:
         (tmp_path / "centres.csv").write_text(table, encoding="utf-8")
-    with pytest.raises(CapitalsError, match="centres.csv.*git restore"):
+    with pytest.raises(CapitalsError, match=r"centres\.csv.*fibernet\.zip.*git restore data/raw/centres\.csv"):
         main([], tmp_path)
 
 

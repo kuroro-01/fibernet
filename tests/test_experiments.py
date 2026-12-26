@@ -28,12 +28,15 @@ CHARTS = ("f-danh-doi", "f-ty-so-f3", "f-thoi-gian", "f-low-link")
 
 @pytest.fixture(scope="module")
 def runs(tmp_path_factory: pytest.TempPathFactory) -> list[dict[str, Any]]:
-    module = load_script()
-    documents = []
+    module, documents, notes = load_script(), [], []
+    module.note = notes.append
     for name in ("a", "b"):
         out = tmp_path_factory.mktemp(name)
         (out / "e8_mutation.csv").write_text("lần chạy trước", encoding="utf-8")  # --quick bỏ E8: bảng cũ phải mất
+        (out / "e8_survivors.csv").mkdir()  # thư mục thì không xóa như tệp được: phải báo rồi chạy tiếp
         module.main(["--quick", "--out", str(out)])
+        assert any("Không xóa được bảng cũ e8_survivors.csv" in line for line in notes)
+        (out / "e8_survivors.csv").rmdir()
         assert (out / "e2_plans.csv").is_file()
         assert {path.suffix for path in out.iterdir()} == {".csv", ".json"}  # tệp ghi thử không được sót lại
         document = json.loads((out / "ket-qua.json").read_text(encoding="utf-8"))
@@ -243,9 +246,12 @@ def test_charts_report_bad_input_and_unwritable_output(runs: list[dict[str, Any]
     source = tmp_path / "ket-qua.json"
     with pytest.raises(SystemExit, match="Không đọc được"):
         module.main([str(source)])
-    source.write_text(json.dumps({"results": {}, "timing": {}}), encoding="utf-8")
-    with pytest.raises(SystemExit, match="thiếu số liệu"):
-        module.main([str(source)])
+    timing = {name: rows for name, rows in runs[0]["timing"].items() if name != "e7_bridges"}  # thiếu số của hình cuối
+    for damaged in ({"results": {}, "timing": {}}, {**runs[0], "timing": timing}):
+        source.write_text(json.dumps(damaged), encoding="utf-8")
+        with pytest.raises(SystemExit, match="thiếu số liệu"):
+            module.main([str(source)])
+        assert [path.name for path in tmp_path.iterdir()] == ["ket-qua.json"]  # ba hình vẽ được cũng chưa được ghi
     source.write_text(json.dumps(runs[0]), encoding="utf-8")
     with pytest.raises(SystemExit, match="Không ghi được .*--out"):
         module.main([str(source), "--out", str(source)])

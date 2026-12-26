@@ -33,6 +33,12 @@ def test_missing_lean_says_how_to_install_the_version_ci_uses(tmp_path: Path) ->
     assert f"/releases/download/v{check_lean.LEAN_VERSION}/" in workflow
 
 
+def test_missing_lean_file_says_how_to_get_it_back(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(check_lean, "SOURCE", tmp_path / "UnionFind.lean")
+    with pytest.raises(SystemExit, match=r"Không đọc được .*fibernet\.zip.*git restore lean/UnionFind\.lean"):
+        check_lean.main([sys.executable])
+
+
 @pytest.mark.parametrize("copies", [0, 2])
 def test_text_not_found_exactly_once_stops_the_run(copies: int) -> None:
     variant = check_lean.VARIANTS[0]
