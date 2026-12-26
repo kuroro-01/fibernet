@@ -286,6 +286,8 @@ MST_RULES: list[tuple[dict[str, Any], str, str]] = [
     ({"points": [A, B | {"lon": 180.5}]}, "points[1].lon", "[-180, 180], nhận 180.5"),
     ({"points": [A, B | {"lon": -math.inf}]}, "points[1].lon", "hữu hạn"),
     ({"points": [A, B | {"lat": 10.000004, "lon": 105.999996}]}, "points[1]", "Tọa độ trùng với points[0]"),
+    ({"points": [A | {"lon": 180}, B | {"lat": A["lat"], "lon": -180}]}, "points[1]", "Tọa độ trùng với points[0]"),
+    ({"points": [A | {"lat": 90}, B | {"lat": 90}]}, "points[1]", "Tọa độ trùng với points[0]"),  # cực: kinh độ nào cũng là một điểm
     ({"terrain_factor": 0.99}, "terrain_factor", "[1, 10], nhận 0.99"),
     ({"terrain_factor": 10.01}, "terrain_factor", "[1, 10], nhận 10.01"),
     ({"terrain_factor": "2"}, "terrain_factor", "không phải là số"),

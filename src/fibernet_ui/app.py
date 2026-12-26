@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from decimal import ROUND_HALF_UP, Decimal
 from itertools import combinations
 from typing import Any
 
@@ -150,7 +151,7 @@ def read_sidebar() -> Inputs | None:
 
     body = {
         "points": None if builtin else points,
-        "terrain_factor": round(k, 2),  # ô nhập và trang chỉ hiện hai chữ số
+        "terrain_factor": float(Decimal(k).quantize(Decimal("0.01"), ROUND_HALF_UP)),  # làm tròn như ô nhập: 1,125 thành 1,13
         "cost_matrix": matrix,
         "forbidden_edges": [pairs[pair] for pair in forbidden],
         "algorithm": algorithm.lower(),
@@ -439,6 +440,7 @@ SECTIONS = {
 
 
 def show_problems(problems: Sequence[tuple[str, str]]) -> None:
+    problems = problems[:MAX_ERRORS]
     count = f"ít nhất {MAX_ERRORS}" if len(problems) == MAX_ERRORS else str(len(problems))
     st.error(f"Chưa tính được: dữ liệu vào có {count} lỗi. Sửa các chỗ dưới đây, kết quả sẽ hiện lại.")
     if any(place.startswith(files.PLACES["cost_matrix"]) for place, _ in problems):
@@ -456,6 +458,7 @@ def show_unavailable() -> None:
     except httpx.InvalidURL:  # FIBERNET_API_URL viết sai
         port = 8000
     st.code(f"python -m uvicorn fibernet_api.main:app --port {port}", language="bash")
+    st.markdown("Nếu chạy bằng Docker thì gõ `docker compose up` ở thư mục dự án.")
     st.button("Thử lại")
 
 
@@ -493,6 +496,8 @@ def main() -> None:
                 for error in rejected.errors
             ]
         )
+    except api.TooSlow:
+        st.error("Phần tính toán vẫn đang chạy nhưng quá 3 phút chưa xong. Hãy thử với ít điểm hơn.")
     except api.Unavailable:
         show_unavailable()
     st.session_state["drawn"] = st.session_state["drawing"]

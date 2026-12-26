@@ -55,7 +55,7 @@ def load_built_in_points(path: Path) -> tuple[list[Province], int]:
             reason = str(error)
         raise RuntimeError(
             f"Không đọc được bộ điểm {path}: {reason}. "
-            f"Ở thư mục dự án, chạy `git restore data/processed/{path.name}` để lấy lại tệp rồi khởi động lại."
+            f"Lấy lại tệp này từ fibernet.zip, hoặc chạy `git restore data/processed/{path.name}` nếu tải bằng Git, rồi khởi động lại."
         ) from error
     return provinces, names.index("Hà Nội")
 
