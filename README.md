@@ -6,7 +6,7 @@ FiberNet thiết kế mạng cáp quang nối 34 tỉnh, thành của Việt Nam
 
 ![Trang FiberNet: bảng 33 tuyến cáp ở bên trái, bản đồ Việt Nam với mạng cáp ở bên phải](docs/hinh/mang-re-nhat.png)
 
-Dùng thử ngay, không cần cài gì: mở https://justsomenewbie-fibernet.static.hf.space (xem [Bản chạy online](#bản-chạy-online)).
+Dùng thử ngay, không cần cài gì: mở https://fibernet-de-tai-31.netlify.app (xem [Bản chạy online](#bản-chạy-online)).
 
 Chỉ cần dùng, không lập trình: đọc [Hướng dẫn sử dụng](docs/HUONG_DAN_SU_DUNG.md).
 
@@ -105,19 +105,19 @@ Mở http://127.0.0.1:8501. Nhấn Ctrl+C để dừng, chạy `docker compose d
 
 ### Bản chạy online
 
-Địa chỉ công khai: https://justsomenewbie-fibernet.static.hf.space
+Địa chỉ công khai: https://fibernet-de-tai-31.netlify.app
 
 Bản này không có máy chủ. Trình duyệt tải Python cùng mã của kho rồi chạy cả giao diện lẫn phần tính ngay trên máy người xem, bằng stlite (Streamlit chạy trên Pyodide). Giao diện không gọi API qua HTTP mà gọi thẳng các hàm của API qua `src/fibernet_api/local.py`; `tests/test_local.py` kiểm hai đường trả cùng câu trả lời.
 
-- Cần Internet. Lần mở đầu tải khoảng 34 MB (Python và các thư viện); trên máy thử mất khoảng 10 giây, mạng chậm thì lâu hơn.
+- Cần Internet. Lần mở đầu tải khoảng 34 MB (Python và các thư viện); trên máy thử mất khoảng 11 giây, mạng chậm thì lâu hơn.
 - Tệp CSV bạn tải lên được đọc ngay trong trình duyệt, không gửi đi đâu.
 - Trang chạy mã của đúng một commit: xem mã nguồn trang, dòng `const source` ghi mã commit đó.
 - Khác bản cài trên máy: Python là bản 3.14 của Pyodide; pydantic và pandas là bản Pyodide đóng gói sẵn (2.12.5 và 3.0.2, trong khi bản cài ghim 2.14.4 và 3.1.2), các thư viện khác kê trong `pyproject.toml` đúng bản ghim; không có trang thử API `/docs`; và không có giới hạn chờ 3 phút, tệp nặng thì trang cứ tính tiếp.
 - Mỗi lần mở, trình duyệt tải stlite, Pyodide và mã của kho từ cdn.jsdelivr.net, các gói Python từ pypi.org và files.pythonhosted.org; những máy chủ đó thấy địa chỉ IP của người xem. "Đúng một commit" là nói mã của kho; các gói mà thư viện ghim kéo theo (ví dụ branca của folium) lấy bản mới nhất còn hợp lệ.
-- Tạo lại trang: `python scripts/make_online_page.py <mã commit đủ 40 ký tự> index.html` (lấy mã bằng `git rev-parse HEAD`; chạy ở đúng commit đó, và commit phải đã có trên GitHub), rồi đặt `index.html` lên một nơi phát tệp tĩnh. Bản đang chạy đặt ở Hugging Face Spaces, loại static, miễn phí: https://huggingface.co/spaces/Justsomenewbie/fibernet
+- Tạo lại trang: `python scripts/make_online_page.py <mã commit đủ 40 ký tự> index.html` (lấy mã bằng `git rev-parse HEAD`; chạy ở đúng commit đó, và commit phải đã có trên GitHub), rồi đặt `index.html` lên một nơi phát tệp tĩnh. Bản đang chạy đặt ở Netlify, gói miễn phí, nên góc dưới bên phải trang có nhãn "Powered by Netlify" do Netlify tự chèn. Tệp `index.html` đang phát cũng được lưu ở nhánh `gh-pages` của kho này.
 - Muốn chạy kiểu này trên máy, không mở API: đặt biến môi trường `FIBERNET_API_URL=inprocess` rồi chạy `python -m streamlit run src/fibernet_ui/app.py`.
 
-> **Đã thử đến đâu.** Các lệnh cài đặt, chạy và kiểm thử cho macOS đã chạy ngày 24/12/2026 trên macOS 26.7.3. Phần Docker đã dựng và chạy được ngày 25/12/2026 trong một máy ảo Ubuntu 26.04, cùng lúc với hai nhóm việc Python và Lean của CI. Trên Windows, các bước cài, kiểm thử, kiểm tra kiểu và mở ứng dụng chạy trong CI của kho, trên máy Windows của GitHub, từ ngày 25/12/2026 (Windows Server 2025, Python 3.12.10 và 3.15.3); trước đó chúng mới chạy bằng Python bản Windows qua Wine trên máy Mac (462 bài đạt, 2 bài bỏ qua, trước khi thêm bản cài thứ hai vào lõi). Các lệnh dành riêng cho Windows ở mục cài đặt (tạo và bật môi trường ảo trong PowerShell) **chưa có ai chạy trên một máy Windows thật**. Kết quả từng lượt CI xem ở thẻ Actions của kho. Bản chạy online đã được mở ngày 27/12/2026 bằng Chromium không có bộ đệm, cả ở địa chỉ riêng lẫn trong trang của Hugging Face: năm mục ra đúng số của bản cài, và tải tệp CSV lên chạy được; chưa thử trên Firefox, Safari hay điện thoại.
+> **Đã thử đến đâu.** Các lệnh cài đặt, chạy và kiểm thử cho macOS đã chạy ngày 24/12/2026 trên macOS 26.7.3. Phần Docker đã dựng và chạy được ngày 25/12/2026 trong một máy ảo Ubuntu 26.04, cùng lúc với hai nhóm việc Python và Lean của CI. Trên Windows, các bước cài, kiểm thử, kiểm tra kiểu và mở ứng dụng chạy trong CI của kho, trên máy Windows của GitHub, từ ngày 25/12/2026 (Windows Server 2025, Python 3.12.10 và 3.15.3); trước đó chúng mới chạy bằng Python bản Windows qua Wine trên máy Mac (462 bài đạt, 2 bài bỏ qua, trước khi thêm bản cài thứ hai vào lõi). Các lệnh dành riêng cho Windows ở mục cài đặt (tạo và bật môi trường ảo trong PowerShell) **chưa có ai chạy trên một máy Windows thật**. Kết quả từng lượt CI xem ở thẻ Actions của kho. Bản chạy online đã được mở ngày 27/12/2026 bằng Chromium không có bộ đệm: năm mục ra đúng số của bản cài, và tải tệp CSV lên chạy được; chưa thử trên Firefox, Safari hay điện thoại.
 
 ## Kiểm thử
 
@@ -128,7 +128,7 @@ python -m mypy                     # kiểm tra kiểu tĩnh
 python scripts/benchmark_mst.py    # đo Kruskal và Prim, ghi kết quả vào outputs/step4/
 ```
 
-Kết quả ngày 27/12/2026: 658 bài đạt, 2 bài bỏ qua, độ phủ nhánh của lõi 96,5 % (334/346 nhánh), mypy không báo lỗi. Dòng `TOTAL` mà lệnh `--cov` in ra ghi 98 %: số đó gộp cả dòng lệnh lẫn nhánh (848/860 dòng và 334/346 nhánh), còn 96,5 % chỉ tính nhánh. Riêng năm mô-đun mà ứng dụng dùng được phủ 100 % (220/220 nhánh). Hai bài bỏ qua là bài vẽ biểu đồ, cần matplotlib; cài thêm `.[exp]` như dưới đây thì chúng chạy và đạt (660 bài đạt, như nhau trên Python 3.12 và 3.15).
+Kết quả ngày 27/12/2026: 668 bài đạt, 2 bài bỏ qua, độ phủ nhánh của lõi 96,6 % (338/350 nhánh), mypy không báo lỗi. Dòng `TOTAL` mà lệnh `--cov` in ra ghi 98 %: số đó gộp cả dòng lệnh lẫn nhánh (854/866 dòng và 338/350 nhánh), còn 96,6 % chỉ tính nhánh. Riêng năm mô-đun mà ứng dụng dùng được phủ 100 % (220/220 nhánh). Hai bài bỏ qua là bài vẽ biểu đồ, cần matplotlib; cài thêm `.[exp]` như dưới đây thì chúng chạy và đạt (670 bài đạt, như nhau trên Python 3.12 và 3.15).
 
 Chạy lại toàn bộ thực nghiệm trong báo cáo:
 

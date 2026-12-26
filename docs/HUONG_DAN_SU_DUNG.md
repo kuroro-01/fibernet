@@ -12,7 +12,7 @@ Trang báo lỗi thì xem [Lỗi thường gặp và cách sửa](#lỗi-thườ
 
 ## Mở FiberNet
 
-Cách nhanh nhất: mở https://justsomenewbie-fibernet.static.hf.space bằng trình duyệt, không cần cài gì. Lần đầu trang tải khoảng 34 MB nên phải chờ một lúc (khoảng 10 giây trên máy thử, mạng chậm thì lâu hơn); cần có Internet. Trang đã được thử bằng Chromium (nhân của Chrome và Edge) trên máy tính; Firefox, Safari và điện thoại thì chưa thử. Trang đó chạy cùng mã với bản cài trên máy nên các bước từ mục 1 đến mục 5 làm y như nhau, và tệp bạn tải lên không rời khỏi máy bạn.
+Cách nhanh nhất: mở https://fibernet-de-tai-31.netlify.app bằng trình duyệt, không cần cài gì. Nhãn "Powered by Netlify" ở góc dưới bên phải trang là của dịch vụ lưu trữ, không phải của FiberNet. Lần đầu trang tải khoảng 34 MB nên phải chờ một lúc (khoảng 11 giây trên máy thử, mạng chậm thì lâu hơn); cần có Internet. Trang đã được thử bằng Chromium (nhân của Chrome và Edge) trên máy tính; Firefox, Safari và điện thoại thì chưa thử. Trang đó chạy cùng mã với bản cài trên máy nên các bước từ mục 1 đến mục 5 làm y như nhau, và tệp bạn tải lên không rời khỏi máy bạn.
 
 Muốn chạy trên máy mình, kể cả khi không có Internet, thì làm như sau. Máy phải được cài một lần trước, theo mục [Cài đặt](../README.md#cài-đặt-làm-một-lần) trong README. Nếu chưa quen dùng dòng lệnh, hãy nhờ một bạn trong nhóm làm giúp phần đó.
 
