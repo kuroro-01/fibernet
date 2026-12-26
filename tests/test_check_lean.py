@@ -1,6 +1,7 @@
 """Phần của scripts/check_lean.py không cần Lean. Việc `Lean` của CI chạy tập lệnh này với Lean thật."""
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -12,6 +13,17 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import check_lean
 
 HARMLESS = "đổi chiều so sánh size"
+# Cờ -DwarningAsError của CI bắt `sorry`, nhưng một `axiom` thêm vào thì Lean không cảnh báo: CI chỉ in danh sách tiên đề.
+TAKEN_ON_TRUST = re.compile(
+    r"^\s*(axiom|opaque|unsafe|partial)\b|\b(sorry|admit|native_decide|implemented_by|extern)\b", re.MULTILINE
+)
+
+
+@pytest.mark.parametrize("path", sorted((ROOT / "lean").glob("*.lean")), ids=lambda path: path.name)
+def test_lean_files_prove_everything_they_state(path: Path) -> None:
+    source = path.read_text(encoding="utf-8")
+    assert not TAKEN_ON_TRUST.findall(source)
+    assert TAKEN_ON_TRUST.findall(source + "\naxiom tin_luon : False") and TAKEN_ON_TRUST.findall(source + " sorry")
 
 
 def test_missing_lean_says_how_to_install_the_version_ci_uses(tmp_path: Path) -> None:
