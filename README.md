@@ -8,6 +8,8 @@ FiberNet thiết kế mạng cáp quang nối 34 tỉnh, thành của Việt Nam
 
 Chỉ cần dùng, không lập trình: đọc [Hướng dẫn sử dụng](docs/HUONG_DAN_SU_DUNG.md).
 
+Video demo (dưới 5 phút) nộp kèm hồ sơ, tệp `Video_demo_FiberNet.mp4`; tệp video không nằm trong kho này.
+
 ## Đã làm tới đâu
 
 | Mã | Yêu cầu của đề | Trạng thái |
@@ -112,7 +114,7 @@ python -m mypy                     # kiểm tra kiểu tĩnh
 python scripts/benchmark_mst.py    # đo Kruskal và Prim, ghi kết quả vào outputs/step4/
 ```
 
-Kết quả ngày 25/12/2026: 485 bài đạt, 2 bài bỏ qua, độ phủ nhánh của lõi 95,1 % (331/348 nhánh), mypy không báo lỗi; như nhau trên Python 3.12 và 3.15. Riêng năm mô-đun mà ứng dụng dùng được phủ 100 % (220/220 nhánh). Hai bài bỏ qua là bài vẽ biểu đồ, cần matplotlib; cài thêm `.[exp]` như dưới đây thì chúng chạy và đạt.
+Kết quả ngày 26/12/2026: 502 bài đạt, 2 bài bỏ qua, độ phủ nhánh của lõi 95,1 % (331/348 nhánh), mypy không báo lỗi. Dòng `TOTAL` mà lệnh `--cov` in ra ghi 97 %: số đó gộp cả dòng lệnh lẫn nhánh (839/858 dòng và 331/348 nhánh), còn 95,1 % chỉ tính nhánh. Riêng năm mô-đun mà ứng dụng dùng được phủ 100 % (220/220 nhánh). Hai bài bỏ qua là bài vẽ biểu đồ, cần matplotlib; cài thêm `.[exp]` như dưới đây thì chúng chạy và đạt (504 bài đạt, như nhau trên Python 3.12 và 3.15).
 
 Chạy lại toàn bộ thực nghiệm trong báo cáo:
 
@@ -122,10 +124,10 @@ python scripts/experiments.py         # khoảng 18 phút trên máy 12 lõi, gh
 python scripts/plot_experiments.py    # vẽ bốn biểu đồ từ các bảng đó, ghi vào cùng thư mục
 ```
 
-- Chỉ muốn thử xem lệnh có chạy không: `python scripts/experiments.py --quick`, chưa tới một phút. Bản này lấy ít mẫu hơn nên vài con số khác báo cáo, và nó ghi đè kết quả cũ trong `outputs/experiments/`.
+- Chỉ muốn thử xem lệnh có chạy không: `python scripts/experiments.py --quick`, chưa tới một phút. Bản này lấy ít mẫu hơn nên vài con số khác báo cáo, và nó ghi đè kết quả cũ trong `outputs/experiments/` (bảng cũ của phần bị bỏ qua thì bị xóa).
 - Kiểm thử đột biến (sửa sai một chỗ trong lõi rồi xem bài kiểm thử có phát hiện không) là phần E8 của lệnh `experiments.py`, không có lệnh riêng. Phần này cần mutmut và hệ điều hành có `fork`, nên trên Windows nó tự bỏ qua. `--quick` cũng bỏ qua phần này.
 
-Lần chạy dùng trong báo cáo được giữ ở [`docs/thuc-nghiem/`](docs/thuc-nghiem/): `ket-qua.json` là kết quả đầy đủ, 21 tệp CSV là các bảng, bốn tệp PNG là biểu đồ. Máy chạy là Apple M4 Pro (12 lõi, RAM 24 GB), macOS 26.7.3, Python 3.15.2. Ngày giờ và bản mã của lần chạy nằm ở phần `meta` đầu tệp `ket-qua.json`, hai trường `date` và `commit`.
+Lần chạy dùng trong báo cáo được giữ ở [`docs/thuc-nghiem/`](docs/thuc-nghiem/): `ket-qua.json` là kết quả đầy đủ, 21 tệp CSV là các bảng, bốn tệp PNG là biểu đồ. Máy chạy là Apple M4 Pro (12 lõi, RAM 24 GiB), macOS 26.7.3, Python 3.15.2. Ngày giờ và bản mã của lần chạy nằm ở phần `meta` đầu tệp `ket-qua.json`, hai trường `date` và `commit`.
 
 Muốn đối chiếu, so `ket-qua.json` bạn vừa tạo với tệp này. Phần `results` phải giống hệt khi dùng cùng phiên bản thư viện ghi ở phần `meta`, trừ `max_distance_formula_difference_km` ở E1: đó là sai số làm tròn, cỡ 10⁻¹² km, mỗi hệ điều hành cho một số. Phần `timing` là thời gian đo nên đổi theo máy.
 
@@ -153,7 +155,10 @@ src/fibernet/        Lõi: khoảng cách, hợp–tìm, Kruskal, Prim, thiệt 
                      mạng dự phòng, thêm r tuyến, giới hạn cổng. Chỉ dùng thư viện chuẩn của Python.
                      Bốn tệp failure_analysis.py, backup_network.py, resilience_greedy.py và
                      degree_limited.py là bản cài thứ hai của bốn phần sau cùng: có bài kiểm thử
-                     riêng, ứng dụng không gọi tới
+                     riêng, ứng dụng không gọi tới. Trên 34 điểm, hai bản cho cùng kết quả ở phần
+                     cắt cáp (F4) và giới hạn cổng. Ở F3 bản thứ hai ra mạng dài hơn (4689,66 km so
+                     với 4216,91 km); ở F5 nó thêm một tuyến rồi dừng ở 2/34. Vì vậy báo cáo và ứng
+                     dụng chỉ dùng số của resilience.py và ports.py
 src/fibernet_api/    Dịch vụ FastAPI: kiểm tra dữ liệu vào rồi gọi lõi
 src/fibernet_ui/     Trang Streamlit và bản đồ: chỉ nói chuyện với API qua HTTP
 data/raw/            Bảng nơi đặt trung tâm, các phần tử tải từ OpenStreetMap,

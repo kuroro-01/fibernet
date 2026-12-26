@@ -1,4 +1,4 @@
-"""Thiệt hại khi đứt một tuyến, mạng dự phòng và thêm r tuyến (vai trò 2: F3, F4, F5)."""
+"""Thiệt hại khi đứt một tuyến, mạng dự phòng và thêm r tuyến (F3, F4, F5)."""
 from __future__ import annotations
 
 import heapq
@@ -149,7 +149,7 @@ def _links_outside_tree(edges: list[Edge], tree: list[Edge], up: list[int]) -> l
 def _greedy_cover(links: list[_Link], need: int, penalty: float) -> list[_Link]:
     """COVER(N, λ): tham lam phủ tập, mỗi lần lấy tuyến có (w + λ) / số cạnh mới che được nhỏ nhất.
 
-    Tỷ số của một tuyến chỉ tăng khi N co lại, nên đống ưu tiên tính lại muộn cho đúng tuyến mà quét toàn bộ sẽ chọn.
+    Tỷ số của một tuyến không giảm khi N co lại, nên đống ưu tiên tính lại muộn cho đúng tuyến mà quét toàn bộ sẽ chọn.
     Mọi cạnh trong `need` phải có tuyến che được. Thời gian xấu nhất O(nm(log m + ⌈n/64⌉)), bộ nhớ O(m⌈n/64⌉).
     """
     heap = [((e.weight_km + penalty) / (mask & need).bit_count(), i) for i, (e, mask) in enumerate(links) if mask & need]

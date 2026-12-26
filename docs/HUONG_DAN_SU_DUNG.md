@@ -147,7 +147,7 @@ Muốn loại một tuyến rồi tính lại:
 
 Sau khi cấm tuyến này, mạng dự phòng dài 4269,30 km (+57,0 % so với mạng rẻ nhất) và vẫn không nơi nào mất kết nối. Nhưng cấm một tuyến chưa đủ: với r = 1, máy chọn ngay một tuyến dài khác là Sơn La – Cần Thơ (1270,62 km), và lúc xấu nhất vẫn mất 2/34. Ngoài Sơn La – An Giang còn tám tuyến khác đạt mức 2/34 này. Chúng đều nối Sơn La, Điện Biên hoặc Lai Châu với An Giang, Cần Thơ hoặc Cà Mau, và đều có chưa tới một phần tư chiều dài nằm trong ranh giới các tỉnh. Cấm lần lượt 12 tuyến dài thì máy vẫn chọn một tuyến dài hơn 1200 km, nên cách cấm tay chỉ hợp với vài tuyến cụ thể. Hãy xem lại bản đồ sau mỗi lần cấm.
 
-Có một phép thử loại hết các tuyến như vậy: chỉ cho phép tuyến có ít nhất một nửa chiều dài trong ranh giới tỉnh. Mức một nửa là lựa chọn của phép thử, không phải quy định nào. Khi đó mạng dự phòng dài 4344,65 km (thêm 59,8 %) và vẫn không nơi nào mất kết nối. Còn thêm 1 tuyến thì chỉ giảm được xuống 8/34, không phải 2/34. Trang không có ô cho phép thử này; nó là phần E9 của `scripts/experiments.py` (chạy cả tệp mất khoảng 17 phút), cách chạy ghi ở mục [Kiểm thử](../README.md#kiểm-thử) trong README.
+Có một phép thử loại hết các tuyến như vậy: chỉ cho phép tuyến có ít nhất một nửa chiều dài trong ranh giới tỉnh. Mức một nửa là lựa chọn của phép thử, không phải quy định nào. Khi đó mạng dự phòng dài 4344,65 km (thêm 59,8 %) và vẫn không nơi nào mất kết nối. Còn thêm 1 tuyến thì chỉ giảm được xuống 8/34, không phải 2/34. Trang không có ô cho phép thử này; nó là phần E9 của `scripts/experiments.py` (chạy cả tệp mất khoảng 18 phút), cách chạy ghi ở mục [Kiểm thử](../README.md#kiểm-thử) trong README.
 
 ## 4. Cắt thử một tuyến cáp
 
@@ -279,6 +279,7 @@ HN,Đà Nẵng,16.05,
 | Cửa sổ lệnh báo "command not found: python" hoặc "No module named uvicorn" | Chưa bật môi trường ảo, hoặc chưa cài FiberNet | Làm lại bước 2 ở mục [Mở FiberNet](#mở-fibernet). Vẫn báo thì cài lại theo README |
 | Trang báo "Connection error" | Cửa sổ lệnh đã đóng hoặc FiberNet đã tắt | Chạy lại `python scripts/run_app.py` rồi tải lại trang |
 | Trang báo "Không kết nối được với phần tính toán" | Trang đang chạy nhưng phần tính toán thì không | Nhấn Ctrl+C trong cửa sổ lệnh, chạy lại `python scripts/run_app.py` rồi tải lại trang |
+| Trang báo "Phần tính toán vẫn đang chạy nhưng quá 3 phút chưa xong" | Tệp rất lớn kèm ma trận chi phí chỉ có vài mức giá: tìm mạng dự phòng mất nhiều thời gian | Thử lại với ít điểm hơn. Bộ 34 tỉnh, thành tính xong trong chưa tới một giây |
 | Vừa đổi cỡ cửa sổ, vài điểm nằm ngoài khung bản đồ | Bản đồ chỉ tự canh lúc mới mở | Bấm **−** để thu nhỏ bản đồ. Tải lại trang cũng được, nhưng phải chọn lại các ô và tải lại tệp |
 
 ### Lỗi ở tệp điểm
