@@ -286,6 +286,8 @@ MST_RULES: list[tuple[dict[str, Any], str, str]] = [
     ({"points": [A, B | {"lon": 180.5}]}, "points[1].lon", "[-180, 180], nhận 180.5"),
     ({"points": [A, B | {"lon": -math.inf}]}, "points[1].lon", "hữu hạn"),
     ({"points": [A, B | {"lat": 10.000004, "lon": 105.999996}]}, "points[1]", "Tọa độ trùng với points[0]"),
+    ({"points": [A | {"lon": 180}, B | {"lat": A["lat"], "lon": -180}]}, "points[1]", "Tọa độ trùng với points[0]"),
+    ({"points": [A | {"lat": 90}, B | {"lat": 90}]}, "points[1]", "Tọa độ trùng với points[0]"),  # cực: kinh độ nào cũng là một điểm
     ({"terrain_factor": 0.99}, "terrain_factor", "[1, 10], nhận 0.99"),
     ({"terrain_factor": 10.01}, "terrain_factor", "[1, 10], nhận 10.01"),
     ({"terrain_factor": "2"}, "terrain_factor", "không phải là số"),
@@ -583,7 +585,10 @@ def mst_requests(draw: st.DrawFn) -> dict[str, Any]:
     """Yêu cầu /mst hợp lệ, có khi cấm đủ tuyến để tách rời mạng."""
     coords = draw(st.lists(
         st.tuples(st.floats(-90, 90), st.floats(-180, 180)), min_size=2, max_size=8,
-        unique_by=lambda point: (round(point[0], 5), round(point[1], 5)),
+        # Cùng luật trùng tọa độ với API: kinh độ 180 và -180 là một, ở hai cực thì mọi kinh độ là một.
+        unique_by=lambda point: (
+            round(point[0], 5), 0.0 if abs(round(point[0], 5)) == 90 else round(point[1], 5) % 360
+        ),
     ))
     n = len(coords)
     pairs = [list(pair) for pair in itertools.combinations(range(n), 2)]

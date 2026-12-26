@@ -106,6 +106,26 @@ def problems(at: AppTest) -> list[tuple[str, str]]:
     return [(re.sub(r"\\(.)", r"\1", place), re.sub(r"\\(.)", r"\1", message)) for place, message in rows]
 
 
+def test_page_without_a_server_shows_the_same(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Bản chạy trong trình duyệt gọi thẳng các hàm của API; mọi mục phải ra đúng chữ, bảng và số tuyến như qua HTTP."""
+
+    def shown() -> list[tuple[str, list[Any], list[int]]]:
+        at = ok(AppTest.from_file(fibernet_ui.app.__file__, default_timeout=60).run())
+        sections = []
+        for name in fibernet_ui.app.SECTIONS:
+            open_section(at, name)
+            tables = [frame.value.to_dict() for frame in (*at.dataframe, *at.table)]
+            maps_drawn = [json.loads(m.proto.json_args)["feature_group"] for m in at.get("component_instance")]
+            sections.append((text(at), tables, [code.count("L.polyline(") for code in maps_drawn]))
+        return sections
+
+    monkeypatch.setattr(api, "URL", api.IN_PROCESS)
+    alone = shown()
+    assert "33 tuyến cáp, tổng chiều dài 2718,86 km" in alone[0][0] and alone[0][2] == [33]
+    monkeypatch.setattr(api, "open_client", lambda: TestClient(app))
+    assert alone == shown()
+
+
 # --- Mạng rẻ nhất ---
 
 
@@ -165,10 +185,11 @@ def test_terrain_factor_changes_the_total(page: AppTest) -> None:
     assert "k = 1,40" in text(page)
 
 
-def test_terrain_factor_is_used_exactly_as_shown(page: AppTest) -> None:
-    ok(terrain_factor(page).set_value(1.234).run())
-    total = raw("/mst", {"terrain_factor": 1.23})["total_weight"]
-    assert wording.number(total) in page.subheader[0].value and "k = 1,23" in text(page)
+@pytest.mark.parametrize(("typed", "shown"), [(1.234, 1.23), (1.125, 1.13), (1.005, 1.0)])  # ô nhập làm tròn nửa lên
+def test_terrain_factor_is_used_exactly_as_shown(page: AppTest, typed: float, shown: float) -> None:
+    ok(terrain_factor(page).set_value(typed).run())
+    total = raw("/mst", {"terrain_factor": shown})["total_weight"]
+    assert wording.number(total) in page.subheader[0].value and f"k = {wording.number(shown)}" in text(page)
 
 
 def test_map_puts_points_and_links_at_their_coordinates(page: AppTest) -> None:
@@ -524,6 +545,9 @@ def test_unusable_files_say_what_to_fix(page: AppTest, content: str | bytes, pla
 def test_long_list_of_errors_does_not_claim_to_be_complete(page: AppTest) -> None:
     with_own_points(page, "code,name,lat,lon\n" + "".join(f"T{i},Trạm {i},{91 + i},100\n" for i in range(60)))
     assert len(problems(page)) == 50 and "dữ liệu vào có ít nhất 50 lỗi." in page.error[0].value
+    # Lỗi do trang tự tìm (số thập phân viết bằng dấu phẩy) cũng phải dừng ở 50 dòng.
+    upload(page, "Tệp điểm", "code,name,lat,lon\n" + "".join(f"T{i},Trạm {i},21,0{i % 9},105,8\n" for i in range(60)))
+    assert len(problems(page)) == 50
 
 
 def test_forgotten_matrix_says_how_to_remove_it(page: AppTest) -> None:
@@ -559,8 +583,12 @@ def answer_with(monkeypatch: pytest.MonkeyPatch, answer: Callable[[httpx.Request
 
 @pytest.mark.parametrize(
     "answer",
-    [refuse, lambda _: httpx.Response(500, json={"errors": []}), lambda _: httpx.Response(200, text="<html>")],
-    ids=["tắt", "lỗi máy chủ", "không phải API"],
+    [
+        refuse, lambda _: httpx.Response(500, json={"errors": []}), lambda _: httpx.Response(200, text="<html>"),
+        lambda _: httpx.Response(200, json={"message": "Hello World"}), lambda _: httpx.Response(200, json=[]),
+        lambda _: httpx.Response(422, json={"detail": []}),
+    ],
+    ids=["tắt", "lỗi máy chủ", "không phải API", "JSON của chương trình khác", "danh sách", "422 của chương trình khác"],
 )
 def test_unreachable_api_says_how_to_start_it(
     page: AppTest, monkeypatch: pytest.MonkeyPatch, answer: Callable[[httpx.Request], httpx.Response]
@@ -580,6 +608,22 @@ def test_unreachable_api_says_how_to_start_it(
     monkeypatch.setattr(api, "open_client", alive)
     ok(widget(page.button, "Thử lại").click().run())
     assert not page.error and "2718,86 km" in page.subheader[0].value
+
+
+def test_slow_api_is_not_called_unreachable(page: AppTest, monkeypatch: pytest.MonkeyPatch) -> None:
+    def slow(request: httpx.Request) -> httpx.Response:
+        raise httpx.ReadTimeout("quá lâu", request=request)
+
+    answer_with(monkeypatch, slow)
+    ok(page.run())
+    assert "vẫn đang chạy" in page.error[0].value and not page.code
+
+
+def test_waiting_time_is_the_one_the_page_and_the_guide_name() -> None:
+    with api.open_client() as client:
+        assert (client.timeout.connect, client.timeout.read) == (5, 180)
+    guide = (ROOT / "docs/HUONG_DAN_SU_DUNG.md").read_text(encoding="utf-8")
+    assert all("quá 3 phút chưa xong" in place for place in (guide, Path(fibernet_ui.app.__file__).read_text(encoding="utf-8")))
 
 
 def test_choices_survive_an_outage(page: AppTest, monkeypatch: pytest.MonkeyPatch) -> None:

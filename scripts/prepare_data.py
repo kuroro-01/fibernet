@@ -117,6 +117,8 @@ if __name__ == "__main__":
     except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError) as e:
         sys.exit(f"Không đọc được {sys.argv[1]}: {e!r}. Cần Provincial_capitals.geojson (make_capitals.py tạo) hoặc Provinces.geojson của Free-GIS-Data.")
     target = Path(sys.argv[2])
+    if not target.name:  # ".", "/" hay chuỗi rỗng
+        sys.exit(f"Không ghi được {sys.argv[2]!r}: đây là thư mục, cần tên tệp. Ví dụ data/processed/provinces_points.json")
     temporary = target.with_name(target.name + ".tmp")
     try:  # ghi ra tệp tạm rồi đổi tên, để lỗi giữa chừng không làm hỏng bộ điểm đang có
         temporary.write_text(json.dumps(pts, ensure_ascii=False, indent=1), encoding="utf-8")

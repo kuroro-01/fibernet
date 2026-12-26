@@ -7,6 +7,8 @@ from __future__ import annotations
 import heapq
 import importlib.util
 import json
+import os
+import subprocess
 import sys
 from itertools import combinations
 from pathlib import Path
@@ -30,6 +32,7 @@ def runs(tmp_path_factory: pytest.TempPathFactory) -> list[dict[str, Any]]:
     documents = []
     for name in ("a", "b"):
         out = tmp_path_factory.mktemp(name)
+        (out / "e8_mutation.csv").write_text("lần chạy trước", encoding="utf-8")  # --quick bỏ E8: bảng cũ phải mất
         module.main(["--quick", "--out", str(out)])
         assert (out / "e2_plans.csv").is_file()
         assert {path.suffix for path in out.iterdir()} == {".csv", ".json"}  # tệp ghi thử không được sót lại
@@ -197,6 +200,20 @@ def test_prim_baselines_choose_the_links_of_prim(script: Any, graph: tuple[int, 
     assert mst.heapq is heapq  # đo xong phải trả lại đống thật
 
 
+def test_benchmark_says_what_it_wrote(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    folder = tmp_path / "data/processed"
+    folder.mkdir(parents=True)
+    (folder / "provinces_points.json").write_bytes((SCRIPTS.parent / "data/processed/provinces_points.json").read_bytes())
+    monkeypatch.chdir(tmp_path)  # script ghi vào outputs/step4 của thư mục đang đứng
+    load_script("benchmark_mst").main()
+    assert "cho 5 mức k, và trace mẫu ở k = 1." in capsys.readouterr().out
+    table, trace = tmp_path / "outputs/step4/mst_benchmark.csv", tmp_path / "outputs/step4/trace_sample_k1.json"
+    assert len(table.read_text(encoding="utf-8").splitlines()) == 1 + 5 * 2
+    assert set(json.loads(trace.read_text(encoding="utf-8"))) == {"kruskal_first_10", "prim_first_10"}
+
+
 def test_solvers_on_the_smallest_inputs() -> None:
     module = load_script()
     assert module.brute_port_cost(1, [], 2) == 0.0
@@ -239,3 +256,18 @@ def test_missing_matplotlib_says_how_to_install_it(monkeypatch: pytest.MonkeyPat
     monkeypatch.setitem(sys.modules, "matplotlib", None)
     with pytest.raises(SystemExit, match=r"matplotlib.*pip install -e.*\[exp\]"):
         load_script("plot_experiments")
+
+
+def test_make_provinces_explains_a_missing_library_and_a_wrong_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setitem(sys.modules, "shapely", None)
+    with pytest.raises(SystemExit, match=r"shapely.*pip install shapely=="):
+        load_script("make_provinces")
+    (tmp_path / "shapely").mkdir()  # tệp sai bị từ chối trước khi dùng tới shapely, nên một gói rỗng trùng tên là đủ
+    for name in ("__init__.py", "geometry.py"):
+        (tmp_path / "shapely" / name).touch()
+    done = subprocess.run(
+        [sys.executable, "-B", str(SCRIPTS / "make_provinces.py"), str(SCRIPTS.parent / "data/raw/osm_seats.json"), "ra.geojson"],
+        cwd=tmp_path, capture_output=True, encoding="utf-8", check=False, env=os.environ | {"PYTHONPATH": str(tmp_path)},
+    )
+    assert done.returncode == 1 and "không phải tệp ranh giới tỉnh" in done.stderr and "Traceback" not in done.stderr
+    assert not (tmp_path / "ra.geojson").exists()

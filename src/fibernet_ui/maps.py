@@ -61,7 +61,7 @@ def _bundled(name: str) -> str:
     try:
         return (HERE / name).read_text(encoding="utf-8")
     except OSError as error:
-        advice = f"Ở thư mục dự án, chạy `git restore src/fibernet_ui/{name}` để lấy lại tệp rồi khởi động lại."
+        advice = f"Lấy lại tệp này từ fibernet.zip, hoặc chạy `git restore src/fibernet_ui/{name}` nếu tải bằng Git, rồi khởi động lại."
         raise RuntimeError(f"Không đọc được tệp {name} đi kèm mã nguồn. {advice}") from error
 
 

@@ -149,6 +149,15 @@ def test_bad_source_keeps_the_old_output(tmp_path: Path, source: str | None) -> 
     assert (tmp_path / "Provincial_capitals.geojson").read_text(encoding="utf-8") == "cũ"
 
 
+def test_prepare_data_asks_for_a_file_name(tmp_path: Path) -> None:
+    done = subprocess.run(
+        [sys.executable, "-B", str(ROOT / "scripts/prepare_data.py"), str(ROOT / "data/raw/Provincial_capitals.geojson"), "."],
+        cwd=tmp_path, capture_output=True, encoding="utf-8", check=False,
+    )
+    assert done.returncode == 1 and "cần tên tệp" in done.stderr and "Traceback" not in done.stderr
+    assert not list(tmp_path.iterdir())
+
+
 def test_unwritable_target_is_reported(tmp_path: Path) -> None:
     (tmp_path / "output").mkdir()  # đích là thư mục nên không thay được
     with pytest.raises(CapitalsError, match="Không ghi được .*output"):

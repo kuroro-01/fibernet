@@ -6,7 +6,11 @@ FiberNet thiết kế mạng cáp quang nối 34 tỉnh, thành của Việt Nam
 
 ![Trang FiberNet: bảng 33 tuyến cáp ở bên trái, bản đồ Việt Nam với mạng cáp ở bên phải](docs/hinh/mang-re-nhat.png)
 
+Dùng thử ngay, không cần cài gì: mở https://justsomenewbie-fibernet.static.hf.space (xem [Bản chạy online](#bản-chạy-online)).
+
 Chỉ cần dùng, không lập trình: đọc [Hướng dẫn sử dụng](docs/HUONG_DAN_SU_DUNG.md).
+
+Video demo (dưới 5 phút) nộp kèm hồ sơ, tệp `Video_demo_FiberNet.mp4`; tệp video không nằm trong kho này.
 
 ## Đã làm tới đâu
 
@@ -45,8 +49,6 @@ Không có bản nén thì tải từ GitHub, cần cài Git trước:
 git clone https://github.com/kuroro-01/fibernet.git
 cd fibernet
 ```
-
-Thư mục tải về không có `pyproject.toml` thì kho chưa có bản đầy đủ; hãy dùng bản nén.
 
 **2. Tạo môi trường ảo và bật nó lên**
 
@@ -101,7 +103,21 @@ docker compose up --build
 
 Mở http://127.0.0.1:8501. Nhấn Ctrl+C để dừng, chạy `docker compose down` để dọn hai container.
 
-> **Đã thử đến đâu.** Các lệnh cài đặt, chạy và kiểm thử cho macOS đã chạy ngày 24/12/2026 trên macOS 26.7.3. Phần Docker đã dựng và chạy được ngày 25/12/2026 trong một máy ảo Ubuntu 26.04, cùng lúc với hai nhóm việc Python và Lean của CI. Trên Windows, các bước cài, kiểm thử, kiểm tra kiểu và mở ứng dụng chạy trong CI của kho, trên máy Windows của GitHub, từ ngày 25/12/2026 (Windows Server 2025, Python 3.12.10 và 3.15.3); trước đó chúng mới chạy bằng Python bản Windows qua Wine trên máy Mac (462 bài đạt, 2 bài bỏ qua, trước khi thêm bản cài thứ hai vào lõi). Các lệnh dành riêng cho Windows ở mục cài đặt (tạo và bật môi trường ảo trong PowerShell) **chưa có ai chạy trên một máy Windows thật**. Kết quả từng lượt CI xem ở thẻ Actions của kho.
+### Bản chạy online
+
+Địa chỉ công khai: https://justsomenewbie-fibernet.static.hf.space
+
+Bản này không có máy chủ. Trình duyệt tải Python cùng mã của kho rồi chạy cả giao diện lẫn phần tính ngay trên máy người xem, bằng stlite (Streamlit chạy trên Pyodide). Giao diện không gọi API qua HTTP mà gọi thẳng các hàm của API qua `src/fibernet_api/local.py`; `tests/test_local.py` kiểm hai đường trả cùng câu trả lời.
+
+- Cần Internet. Lần mở đầu tải khoảng 34 MB (Python và các thư viện); trên máy thử mất khoảng 10 giây, mạng chậm thì lâu hơn.
+- Tệp CSV bạn tải lên được đọc ngay trong trình duyệt, không gửi đi đâu.
+- Trang chạy mã của đúng một commit: xem mã nguồn trang, dòng `const source` ghi mã commit đó.
+- Khác bản cài trên máy: Python là bản 3.14 của Pyodide; pydantic và pandas là bản Pyodide đóng gói sẵn (2.12.5 và 3.0.2, trong khi bản cài ghim 2.14.4 và 3.1.2), các thư viện khác kê trong `pyproject.toml` đúng bản ghim; không có trang thử API `/docs`; và không có giới hạn chờ 3 phút, tệp nặng thì trang cứ tính tiếp.
+- Mỗi lần mở, trình duyệt tải stlite, Pyodide và mã của kho từ cdn.jsdelivr.net, các gói Python từ pypi.org và files.pythonhosted.org; những máy chủ đó thấy địa chỉ IP của người xem. "Đúng một commit" là nói mã của kho; các gói mà thư viện ghim kéo theo (ví dụ branca của folium) lấy bản mới nhất còn hợp lệ.
+- Tạo lại trang: `python scripts/make_online_page.py <mã commit đủ 40 ký tự> index.html` (lấy mã bằng `git rev-parse HEAD`; chạy ở đúng commit đó, và commit phải đã có trên GitHub), rồi đặt `index.html` lên một nơi phát tệp tĩnh. Bản đang chạy đặt ở Hugging Face Spaces, loại static, miễn phí: https://huggingface.co/spaces/Justsomenewbie/fibernet
+- Muốn chạy kiểu này trên máy, không mở API: đặt biến môi trường `FIBERNET_API_URL=inprocess` rồi chạy `python -m streamlit run src/fibernet_ui/app.py`.
+
+> **Đã thử đến đâu.** Các lệnh cài đặt, chạy và kiểm thử cho macOS đã chạy ngày 24/12/2026 trên macOS 26.7.3. Phần Docker đã dựng và chạy được ngày 25/12/2026 trong một máy ảo Ubuntu 26.04, cùng lúc với hai nhóm việc Python và Lean của CI. Trên Windows, các bước cài, kiểm thử, kiểm tra kiểu và mở ứng dụng chạy trong CI của kho, trên máy Windows của GitHub, từ ngày 25/12/2026 (Windows Server 2025, Python 3.12.10 và 3.15.3); trước đó chúng mới chạy bằng Python bản Windows qua Wine trên máy Mac (462 bài đạt, 2 bài bỏ qua, trước khi thêm bản cài thứ hai vào lõi). Các lệnh dành riêng cho Windows ở mục cài đặt (tạo và bật môi trường ảo trong PowerShell) **chưa có ai chạy trên một máy Windows thật**. Kết quả từng lượt CI xem ở thẻ Actions của kho. Bản chạy online đã được mở ngày 27/12/2026 bằng Chromium không có bộ đệm, cả ở địa chỉ riêng lẫn trong trang của Hugging Face: năm mục ra đúng số của bản cài, và tải tệp CSV lên chạy được; chưa thử trên Firefox, Safari hay điện thoại.
 
 ## Kiểm thử
 
@@ -112,7 +128,7 @@ python -m mypy                     # kiểm tra kiểu tĩnh
 python scripts/benchmark_mst.py    # đo Kruskal và Prim, ghi kết quả vào outputs/step4/
 ```
 
-Kết quả ngày 25/12/2026: 485 bài đạt, 2 bài bỏ qua, độ phủ nhánh của lõi 95,1 % (331/348 nhánh), mypy không báo lỗi; như nhau trên Python 3.12 và 3.15. Riêng năm mô-đun mà ứng dụng dùng được phủ 100 % (220/220 nhánh). Hai bài bỏ qua là bài vẽ biểu đồ, cần matplotlib; cài thêm `.[exp]` như dưới đây thì chúng chạy và đạt.
+Kết quả ngày 27/12/2026: 658 bài đạt, 2 bài bỏ qua, độ phủ nhánh của lõi 96,5 % (334/346 nhánh), mypy không báo lỗi. Dòng `TOTAL` mà lệnh `--cov` in ra ghi 98 %: số đó gộp cả dòng lệnh lẫn nhánh (848/860 dòng và 334/346 nhánh), còn 96,5 % chỉ tính nhánh. Riêng năm mô-đun mà ứng dụng dùng được phủ 100 % (220/220 nhánh). Hai bài bỏ qua là bài vẽ biểu đồ, cần matplotlib; cài thêm `.[exp]` như dưới đây thì chúng chạy và đạt (660 bài đạt, như nhau trên Python 3.12 và 3.15).
 
 Chạy lại toàn bộ thực nghiệm trong báo cáo:
 
@@ -122,10 +138,10 @@ python scripts/experiments.py         # khoảng 18 phút trên máy 12 lõi, gh
 python scripts/plot_experiments.py    # vẽ bốn biểu đồ từ các bảng đó, ghi vào cùng thư mục
 ```
 
-- Chỉ muốn thử xem lệnh có chạy không: `python scripts/experiments.py --quick`, chưa tới một phút. Bản này lấy ít mẫu hơn nên vài con số khác báo cáo, và nó ghi đè kết quả cũ trong `outputs/experiments/`.
+- Chỉ muốn thử xem lệnh có chạy không: `python scripts/experiments.py --quick`, chưa tới một phút. Bản này lấy ít mẫu hơn nên vài con số khác báo cáo, và nó ghi đè kết quả cũ trong `outputs/experiments/` (bảng cũ của phần bị bỏ qua thì bị xóa).
 - Kiểm thử đột biến (sửa sai một chỗ trong lõi rồi xem bài kiểm thử có phát hiện không) là phần E8 của lệnh `experiments.py`, không có lệnh riêng. Phần này cần mutmut và hệ điều hành có `fork`, nên trên Windows nó tự bỏ qua. `--quick` cũng bỏ qua phần này.
 
-Lần chạy dùng trong báo cáo được giữ ở [`docs/thuc-nghiem/`](docs/thuc-nghiem/): `ket-qua.json` là kết quả đầy đủ, 21 tệp CSV là các bảng, bốn tệp PNG là biểu đồ. Máy chạy là Apple M4 Pro (12 lõi, RAM 24 GB), macOS 26.7.3, Python 3.15.2. Ngày giờ và bản mã của lần chạy nằm ở phần `meta` đầu tệp `ket-qua.json`, hai trường `date` và `commit`.
+Lần chạy dùng trong báo cáo được giữ ở [`docs/thuc-nghiem/`](docs/thuc-nghiem/): `ket-qua.json` là kết quả đầy đủ, 21 tệp CSV là các bảng, bốn tệp PNG là biểu đồ. Máy chạy là Apple M4 Pro (12 lõi, RAM 24 GiB), macOS 26.7.3, Python 3.15.2. Ngày giờ và bản mã của lần chạy nằm ở phần `meta` đầu tệp `ket-qua.json`, hai trường `date` và `commit`.
 
 Muốn đối chiếu, so `ket-qua.json` bạn vừa tạo với tệp này. Phần `results` phải giống hệt khi dùng cùng phiên bản thư viện ghi ở phần `meta`, trừ `max_distance_formula_difference_km` ở E1: đó là sai số làm tròn, cỡ 10⁻¹² km, mỗi hệ điều hành cho một số. Phần `timing` là thời gian đo nên đổi theo máy.
 
@@ -153,15 +169,23 @@ src/fibernet/        Lõi: khoảng cách, hợp–tìm, Kruskal, Prim, thiệt 
                      mạng dự phòng, thêm r tuyến, giới hạn cổng. Chỉ dùng thư viện chuẩn của Python.
                      Bốn tệp failure_analysis.py, backup_network.py, resilience_greedy.py và
                      degree_limited.py là bản cài thứ hai của bốn phần sau cùng: có bài kiểm thử
-                     riêng, ứng dụng không gọi tới
-src/fibernet_api/    Dịch vụ FastAPI: kiểm tra dữ liệu vào rồi gọi lõi
-src/fibernet_ui/     Trang Streamlit và bản đồ: chỉ nói chuyện với API qua HTTP
+                     riêng, ứng dụng không gọi tới. Trên 34 điểm, hai bản cho cùng kết quả ở phần
+                     cắt cáp (F4) và giới hạn cổng. Ở F3 bản thứ hai ra mạng dài hơn (4689,66 km so
+                     với 4216,91 km). Ở F5 hai bản hạ thiệt hại xuống cùng mức, nhưng bản thứ hai
+                     tốn cáp hơn: với trung tâm Hà Nội là 1480,09 so với 1263,61 km khi r = 1, và
+                     1694,18 so với 1391,07 km khi r = 2. Vì vậy báo cáo và ứng dụng chỉ dùng số của
+                     resilience.py và ports.py
+src/fibernet_api/    Dịch vụ FastAPI: kiểm tra dữ liệu vào rồi gọi lõi. local.py trả lời cùng các yêu cầu
+                     ngay trong tiến trình, cho bản chạy online
+src/fibernet_ui/     Trang Streamlit và bản đồ: chỉ nói chuyện với API, qua HTTP hoặc qua local.py
 data/raw/            Bảng nơi đặt trung tâm, các phần tử tải từ OpenStreetMap,
                      34 điểm GeoNames để đối chiếu
 data/processed/      Tọa độ 34 điểm dùng để tính
 data/README.md       Nguồn và cách tạo lại dữ liệu
 scripts/             Mở ứng dụng, chuẩn bị dữ liệu, đo thời gian; chạy thực nghiệm (experiments.py),
-                     vẽ biểu đồ (plot_experiments.py), thử các bản Lean viết sai (check_lean.py)
+                     vẽ biểu đồ (plot_experiments.py), thử các bản Lean viết sai (check_lean.py),
+                     in hai bản cài cạnh nhau (compare_implementations.py),
+                     tạo trang của bản chạy online (make_online_page.py)
 tests/               Kiểm thử của cả ba lớp
 lean/                Chứng minh hợp–tìm bằng Lean 4
 docs/                Hướng dẫn sử dụng, ảnh, tệp CSV mẫu và kết quả thực nghiệm (thuc-nghiem/)
@@ -209,6 +233,7 @@ Cách chọn điểm, mã SHA-256 và cách tải lại từ OpenStreetMap ghi t
 2. Sửa xong thì chạy `python -m pytest` và `python -m mypy`.
 3. Đẩy nhánh lên, mở pull request vào `main`, điền đủ mẫu có sẵn.
 4. Chờ CI đạt và ít nhất một thành viên khác duyệt rồi mới gộp. Không đẩy thẳng vào `main`.
+5. Nếu đã sửa `src/`, `data/processed/`, `.streamlit/` hoặc danh sách thư viện thì sau khi gộp, tạo lại trang của [bản chạy online](#bản-chạy-online) và đặt lên chỗ cũ. Không làm thì trang công khai vẫn chạy mã cũ.
 
 CI gồm ba nhóm việc: Python (cài, kiểm thử, độ phủ, mypy, mở ứng dụng; trên Ubuntu và Windows, với Python 3.12 và 3.15), Lean và Docker.
 

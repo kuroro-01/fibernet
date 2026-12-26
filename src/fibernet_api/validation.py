@@ -170,7 +170,9 @@ def _points(errors: InputErrors, raw: Any) -> tuple[list[Province], int | None]:
         name = errors.text(point.get("name"), f"{field}.name", "Tên điểm", 80)
         lat = errors.number(point.get("lat"), f"{field}.lat", "Vĩ độ", -90, 90)
         lon = errors.number(point.get("lon"), f"{field}.lon", "Kinh độ", -180, 180)
-        coords = None if lat is None or lon is None else (round(lat, 5), round(lon, 5))
+        # Kinh độ 180 và -180 là một; ở hai cực thì mọi kinh độ là một.
+        coords = None if lat is None or lon is None else (
+            round(lat, 5), 0.0 if abs(round(lat, 5)) == 90 else round(lon, 5) % 360)
         for suffix, label, value in (
             (".code", "Mã điểm", code), (".name", "Tên điểm", name), ("", "Tọa độ", coords)
         ):
