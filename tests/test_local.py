@@ -13,13 +13,22 @@ from typing import Any
 import httpx
 import pytest
 from fastapi.testclient import TestClient
+from test_api import (
+    BAD_BODIES,
+    FAILURES_RULES,
+    JSON_HEADERS,
+    MST_RULES,
+    NETWORK,
+    A,
+    B,
+    C,
+)
+from test_experiments import load_script
 
 from fibernet_api import service
 from fibernet_api.local import Transport
 from fibernet_api.main import app
 from fibernet_ui import api
-from test_api import BAD_BODIES, FAILURES_RULES, JSON_HEADERS, MST_RULES, NETWORK, A, B, C
-from test_experiments import load_script
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "make_online_page.py"
