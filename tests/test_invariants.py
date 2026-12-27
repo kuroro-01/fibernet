@@ -6,9 +6,8 @@ biểu. Tệp để riêng vì `scripts/experiments.py` đo đột biến bằng
 """
 from __future__ import annotations
 
-from itertools import combinations
-
 import heapq
+from itertools import combinations
 
 import networkx as nx
 import pytest
@@ -144,6 +143,7 @@ def test_union_find_sizes_stay_positive_and_grow_towards_the_root(sequence: tupl
 
 @given(graphs(min_n=3))
 def test_4_7_backup_network_has_at_most_2n_minus_2_links(graph: tuple[int, list[Edge]]) -> None:
+    """Mục 4.7: mạng dự phòng có nhiều nhất 2(n - 1) tuyến. Số 4.7 ở tên bài là số mục; mệnh đề 4.7 có bài riêng."""
     n, edges = graph
     try:
         network = two_edge_connected(n, edges, kruskal_mst(n, edges).edges)

@@ -12,6 +12,7 @@ import json
 import sys
 import unicodedata
 from contextlib import suppress
+from itertools import pairwise
 from pathlib import Path
 
 NAME_KEYS = ("TinhThanh", "ten_tinh", "TenTinh", "name", "Name", "NAME")
@@ -37,7 +38,7 @@ def _pick(props, keys, what):
 def _ring_centroid(ring):
     """Diện tích có dấu và tâm của một vòng đa giác (phẳng, đủ chính xác ở quy mô tỉnh)."""
     a = cx = cy = 0.0
-    for (x0, y0), (x1, y1) in zip(ring, ring[1:]):
+    for (x0, y0), (x1, y1) in pairwise(ring):
         k = x0 * y1 - x1 * y0
         a += k
         cx += (x0 + x1) * k

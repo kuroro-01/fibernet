@@ -1,3 +1,4 @@
+# ruff: noqa: B023  (mọi lambda được gọi ngay trong lượt lặp tạo ra nó)
 from __future__ import annotations
 
 import csv

@@ -111,7 +111,8 @@ def open_client() -> httpx.Client:
     trust_env=False: API chạy tại chỗ, không được đi vòng qua proxy khai báo trên máy.
     """
     if URL == IN_PROCESS:
-        from fibernet_api.local import Transport  # nạp ở đây để bản chạy thường không kéo cả API vào trang
+        # nạp ở đây để bản chạy thường không kéo cả API vào trang
+        from fibernet_api.local import Transport
 
         return httpx.Client(base_url="http://fibernet.invalid", transport=Transport())
     return httpx.Client(base_url=URL, timeout=httpx.Timeout(180, connect=5), trust_env=False)

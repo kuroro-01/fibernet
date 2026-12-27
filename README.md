@@ -12,6 +12,8 @@ Chỉ cần dùng, không lập trình: đọc [Hướng dẫn sử dụng](docs
 
 Video demo (dưới 5 phút) nộp kèm hồ sơ, tệp `Video_demo_FiberNet.mp4`; tệp video không nằm trong kho này.
 
+Sản phẩm của từng giai đoạn (đề cương, lõi, bản thử nghiệm, bản hoàn thiện) nằm ở đâu: xem [docs/giai-doan/](docs/giai-doan/README.md).
+
 ## Đã làm tới đâu
 
 | Mã | Yêu cầu của đề | Trạng thái |
@@ -188,7 +190,8 @@ scripts/             Mở ứng dụng, chuẩn bị dữ liệu, đo thời gia
                      tạo trang của bản chạy online (make_online_page.py)
 tests/               Kiểm thử của cả ba lớp
 lean/                Chứng minh hợp–tìm bằng Lean 4
-docs/                Hướng dẫn sử dụng, ảnh, tệp CSV mẫu và kết quả thực nghiệm (thuc-nghiem/)
+docs/                Hướng dẫn sử dụng, ảnh, tệp CSV mẫu, kết quả thực nghiệm (thuc-nghiem/),
+                     sản phẩm của từng giai đoạn (giai-doan/)
 .github/             CI và mẫu pull request
 ```
 
@@ -197,6 +200,7 @@ docs/                Hướng dẫn sử dụng, ảnh, tệp CSV mẫu và kế
 **Tọa độ 34 điểm**, `data/processed/provinces_points.json`. Mỗi tỉnh, thành (đơn vị từ 1/7/2025) được đại diện bằng trụ sở cấp tỉnh tại nơi đặt trung tâm hành chính.
 
 - Nguồn: OpenStreetMap, qua Overpass API (https://overpass-api.de/api/interpreter), trạng thái 24/12/2026 lúc 06:00 UTC, truy cập ngày 2026-12-24.
+- Nơi đặt trung tâm hành chính: theo phụ lục Nghị quyết 60-NQ/TW và Quyết định 759/QĐ-TTg (đường dẫn ở [data/README.md](data/README.md)), truy cập ngày 2026-12-24.
 - Giấy phép: Open Database License (ODbL) 1.0. Khi dùng lại, ghi câu sau:
 
   > © những người đóng góp OpenStreetMap (OpenStreetMap contributors), dữ liệu theo giấy phép ODbL
