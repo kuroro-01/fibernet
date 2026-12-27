@@ -1,8 +1,11 @@
 import pytest
-from fibernet.mst import Edge
+
 from fibernet.backup_network import (
-    find_candidate_edges, validate_two_edge_connectivity, build_backup_network,
+    build_backup_network,
+    find_candidate_edges,
+    validate_two_edge_connectivity,
 )
+from fibernet.mst import Edge
 
 
 def test_candidate_filter_and_cycle_backup():

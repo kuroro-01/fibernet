@@ -1,8 +1,11 @@
 import pytest
-from fibernet.mst import Edge
+
 from fibernet.degree_limited import (
-    check_degree_limit, degree_limited_kruskal, validate_degree_limited_tree,
+    check_degree_limit,
+    degree_limited_kruskal,
+    validate_degree_limited_tree,
 )
+from fibernet.mst import Edge
 
 
 def test_degree_limited_kruskal_on_complete_graph():

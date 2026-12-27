@@ -72,7 +72,7 @@ def save_figure(figure: Figure, folder: Path, name: str) -> None:
     plt.close(figure)
 
 
-def draw_trade_off(data: dict[str, Any], folder: Path) -> None:
+def draw_trade_off(data: dict[str, Any]) -> Figure:
     plans = {r["plan"]: r for r in data["results"]["e2_plans"] if r["center"] == "Hà Nội"}
     exact = [r for r in data["results"]["e4_provinces"] if r["center"] == "Hà Nội" and "optimum_km" in r]
     figure, axes = plt.subplots(figsize=(6.4, 3.8))
@@ -101,10 +101,10 @@ def draw_trade_off(data: dict[str, Any], folder: Path) -> None:
     axes.set_ylim(-2.8, tree["worst_lost"] + 2)
     axes.set_xlim(left=-80)
     axes.legend(loc="upper right")
-    save_figure(figure, folder, "f-danh-doi")
+    return figure
 
 
-def draw_f3_ratio(data: dict[str, Any], folder: Path) -> None:
+def draw_f3_ratio(data: dict[str, Any]) -> Figure:
     results = data["results"]
     by_n: dict[int, tuple[float, float, float]] = {}
     for row in results["e3_small"]:
@@ -130,10 +130,10 @@ def draw_f3_ratio(data: dict[str, Any], folder: Path) -> None:
     axes.yaxis.set_major_formatter(NUMBERS)
     axes.set_ylim(0.98, None)
     axes.legend(ncols=2, loc="lower center", bbox_to_anchor=(0.5, 1.0))
-    save_figure(figure, folder, "f-ty-so-f3")
+    return figure
 
 
-def draw_timing(data: dict[str, Any], folder: Path) -> None:
+def draw_timing(data: dict[str, Any]) -> Figure:
     runs = data["timing"]["e6_runs"]
     lines = (("kruskal", "Kruskal", FIRST), ("prim", "Prim (đống nhị phân)", SECOND),
              ("prim_dense", "Prim (mảng)", THIRD))
@@ -154,10 +154,10 @@ def draw_timing(data: dict[str, Any], folder: Path) -> None:
         axes.yaxis.set_major_formatter(NUMBERS)
     panels[0].set_ylabel("Thời gian trung vị (ms, thang log)")
     figure.legend(*panels[0].get_legend_handles_labels(), ncols=3, loc="lower center", bbox_to_anchor=(0.5, 0.98))
-    save_figure(figure, folder, "f-thoi-gian")
+    return figure
 
 
-def draw_low_link(data: dict[str, Any], folder: Path) -> None:
+def draw_low_link(data: dict[str, Any]) -> Figure:
     rows = sorted(data["timing"]["e7_bridges"], key=lambda r: (r["n"], r["links"]))
     labels = [f"{r['network']}, n = {r['n']}, {vietnamese_number(r['links'])} tuyến" for r in rows]
     figure, axes = plt.subplots(figsize=(6.6, 0.3 * len(rows) + 1.2))
@@ -172,7 +172,7 @@ def draw_low_link(data: dict[str, Any], folder: Path) -> None:
     axes.xaxis.set_major_formatter(NUMBERS)
     axes.set_xlabel("Thời gian trung vị (ms, thang log)")
     axes.legend(ncols=2, loc="lower center", bbox_to_anchor=(0.4, 1.0))
-    save_figure(figure, folder, "f-low-link")
+    return figure
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -187,11 +187,16 @@ def main(argv: list[str] | None = None) -> None:
         data = json.loads(source.read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:
         sys.exit(f"Không đọc được {source}: {error}. Chạy python scripts/experiments.py trước.")
-    try:
-        for draw in (draw_trade_off, draw_f3_ratio, draw_timing, draw_low_link):
-            draw(data, folder)
-    except (KeyError, TypeError) as error:
+    charts = {"f-danh-doi": draw_trade_off, "f-ty-so-f3": draw_f3_ratio,
+              "f-thoi-gian": draw_timing, "f-low-link": draw_low_link}
+    try:  # vẽ đủ bốn hình rồi mới ghi: thiếu số liệu thì hình mới không nằm lẫn với hình cũ
+        figures = {name: draw(data) for name, draw in charts.items()}
+        for figure in figures.values():
+            figure.draw_without_rendering()  # bảng rỗng thì tới lúc dựng hình mới lộ lỗi
+    except (KeyError, TypeError, ValueError) as error:
         sys.exit(f"{source} thiếu số liệu để vẽ: {error!r}. Chạy lại python scripts/experiments.py.")
+    for name, figure in figures.items():
+        save_figure(figure, folder, name)
     print(f"Đã ghi 4 biểu đồ, mỗi hình một PNG và một SVG, vào {folder}")
 
 

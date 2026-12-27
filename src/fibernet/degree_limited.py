@@ -2,8 +2,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from .mst import Edge
+
 from .dsu import DisjointSetUnion
+from .mst import Edge
 
 
 @dataclass(frozen=True)
